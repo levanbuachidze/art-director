@@ -1,0 +1,293 @@
+[
+  {
+    "id": "landing-asymmetric-editorial",
+    "name": "Asymmetric Editorial Landing",
+    "pageType": "landing",
+    "summary": "Replaces the generic centered hero + 3-icon-card template with an asymmetric 12-column editorial composition.",
+    "gridSystem": "12-column CSS Grid, 24px gutter, max-width 1240px, 24px outer padding on mobile / 48px on desktop.",
+    "aboveTheFoldRule": "Headline, concrete value proposition, primary CTA, and one real product artifact or visual must fit within 1440x900 without vertical clipping.",
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Compact Utility Bar",
+        "grid": "Single row, max 5 links, 64px height, 1px bottom hairline",
+        "purpose": "Immediate orientation without mega-menu clutter",
+        "antiClicheRule": "Never pack 8+ links or a search input into a marketing header.",
+        "elements": ["Wordmark", "3-4 top-level links", "Single primary action button"]
+      },
+      {
+        "id": "hero",
+        "name": "Asymmetric Split Hero",
+        "grid": "7 columns left (copy + action) / 5 columns right (real product frame or editorial visual)",
+        "purpose": "Establish what the product does in under 5 seconds",
+        "antiClicheRule": "No centered hero with a glowing pill badge ('Introducing v2.0') above a purple gradient headline.",
+        "elements": ["Left-aligned H1 (max 10 words)", "Concrete 2-line subcopy", "Primary + secondary action", "Framed live preview or crisp diagram"]
+      },
+      {
+        "id": "proof-ledger",
+        "name": "Quantitative Proof Strip",
+        "grid": "4-column bordered ledger with 1px vertical dividers",
+        "purpose": "Replace generic greyed-out logo soup with verifiable metrics or named customers",
+        "antiClicheRule": "No infinite scrolling marquee of fake or illegible logos.",
+        "elements": ["3-4 tabular metrics with units", "Short factual context line per metric"]
+      },
+      {
+        "id": "capability-matrix",
+        "name": "Indexed Capability Rows",
+        "grid": "Full-width stacked rows: 2-col index (01) + 4-col title + 6-col concrete detail and visual",
+        "purpose": "Explain core workflows with depth instead of shallow 3-column icon cards",
+        "antiClicheRule": "Ban the 3-card symmetrical icon-in-a-circle grid.",
+        "elements": ["Monospace section index", "Specific capability headline", "Concrete outcome copy", "Code or UI snippet"]
+      },
+      {
+        "id": "closing-cta",
+        "name": "Direct Conversion Band",
+        "grid": "8-col statement + 4-col action stack inside a single framed surface",
+        "purpose": "Clear next step without manipulative urgency",
+        "antiClicheRule": "No full-width neon gradient CTA banner.",
+        "elements": ["Direct headline", "Single primary CTA", "Transparent pricing or install command"]
+      },
+      {
+        "id": "footer",
+        "name": "Colophon Footer",
+        "grid": "4 columns: brand/colophon + 3 concise link groups",
+        "purpose": "Clean navigation and legal links",
+        "antiClicheRule": "No bloated 6-column SEO link farms.",
+        "elements": ["Wordmark + one-line summary", "Product links", "Docs links", "Legal + copyright"]
+      }
+    ],
+    "avoid": [
+      "Centered purple gradient hero with floating 3D shapes",
+      "Three identical rounded cards with Lucide icons in tinted circles",
+      "Fake testimonial carousels with stock headshots",
+      "Horizontal scrolling overflow on any viewport width"
+    ]
+  },
+  {
+    "id": "saas-product-showcase",
+    "name": "Product-First SaaS Showcase",
+    "pageType": "saas",
+    "summary": "Leads with real software craft, interactive workflow tabs, and transparent pricing tables.",
+    "gridSystem": "12-column CSS Grid, 24px gutter, max-width 1280px, strict 8px baseline rhythm.",
+    "aboveTheFoldRule": "Show the actual application interface or terminal workflow above the fold alongside a crisp value statement.",
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Fixed Minimal Header",
+        "grid": "60px height, wordmark left, 4 links center, Sign In + Primary CTA right",
+        "purpose": "Fast navigation to docs, pricing, and signup",
+        "antiClicheRule": "Avoid transparent headers that lose contrast over scrolling content.",
+        "elements": ["Logo", "Product / Docs / Pricing / Changelog", "Sign in link", "Start button"]
+      },
+      {
+        "id": "hero",
+        "name": "Left-Aligned Statement + Framed Workspace",
+        "grid": "Full 12-col: 8-col headline block followed by 12-col framed app screenshot/demo with 1px border",
+        "purpose": "Prove the software is real and well-crafted immediately",
+        "antiClicheRule": "Never use abstract wavy illustrations in place of the actual product UI.",
+        "elements": ["Direct H1", "1-sentence capability summary", "Primary CTA + CLI/demo trigger", "High-resolution product frame"]
+      },
+      {
+        "id": "workflow-tabs",
+        "name": "Interactive Workflow Breakdown",
+        "grid": "4-col vertical step selector on left / 8-col live state preview on right",
+        "purpose": "Walk through 3-4 real user jobs sequentially",
+        "antiClicheRule": "Do not repeat identical alternating left/right zig-zag walls of text.",
+        "elements": ["Selectable step list", "Contextual visual/code pane", "Key constraint or latency metric"]
+      },
+      {
+        "id": "comparison-table",
+        "name": "Transparent Tier Matrix",
+        "grid": "3 columns max with clear feature rows and aligned numbers",
+        "purpose": "Make pricing and limits immediately scannable",
+        "antiClicheRule": "No dark-pattern hidden enterprise limits or blinking 'MOST POPULAR' badges.",
+        "elements": ["Tier name + flat price", "Concrete usage limits", "Single action button per tier"]
+      },
+      {
+        "id": "footer",
+        "name": "Compact Utility Footer",
+        "grid": "4-column grid with system status and documentation links",
+        "purpose": "Secondary navigation and trust signals",
+        "antiClicheRule": "No newsletter popup modals.",
+        "elements": ["Brand", "Documentation", "Security / Status", "Legal"]
+      }
+    ],
+    "avoid": [
+      "Vague headlines like 'Revolutionize Your Workflow with AI'",
+      "Bento grids crammed with decorative filler tiles",
+      "Tiny unreadable screenshots with faux-blur effects"
+    ]
+  },
+  {
+    "id": "developer-docs-hub",
+    "name": "Developer Documentation Hub",
+    "pageType": "docs",
+    "summary": "Three-pane reading architecture built for instant scanning, copyable snippets, and zero visual noise.",
+    "gridSystem": "3-column layout: 240px sticky sidebar / minmax(0, 720px) content / 200px sticky TOC.",
+    "aboveTheFoldRule": "Page title, one-line purpose, and the first runnable command or code example visible without scrolling.",
+    "sections": [
+      {
+        "id": "topbar",
+        "name": "Docs Utility Bar",
+        "grid": "56px sticky bar with breadcrumb, keyboard search trigger (Cmd+K), and GitHub link",
+        "purpose": "Instant navigation and search",
+        "antiClicheRule": "Keep marketing banners out of documentation headers.",
+        "elements": ["Project mark", "Version selector", "Search trigger", "Repository link"]
+      },
+      {
+        "id": "sidebar",
+        "name": "Structured Section Rail",
+        "grid": "240px fixed left rail, grouped headings, 32px row height",
+        "purpose": "Persistent mental model of the API and guides",
+        "antiClicheRule": "Never hide primary navigation behind nested hover-only menus.",
+        "elements": ["Category labels", "Active page indicator", "Collapsible sub-groups"]
+      },
+      {
+        "id": "content",
+        "name": "Prose and Code Column",
+        "grid": "Max 68ch prose measure, full-width code blocks with copy button",
+        "purpose": "High-legibility technical reference",
+        "antiClicheRule": "No decorative hero illustrations above technical docs.",
+        "elements": ["H1 + lead summary", "Copyable install/usage block", "Parameter table", "Callout notes"]
+      },
+      {
+        "id": "toc",
+        "name": "On-This-Page Index",
+        "grid": "200px sticky right rail",
+        "purpose": "Fast jump links for long reference pages",
+        "antiClicheRule": "Keep TOC minimal; omit on short pages.",
+        "elements": ["Section anchor links", "Active scroll highlight"]
+      }
+    ],
+    "avoid": [
+      "Full-bleed marketing hero sections inside docs",
+      "Line lengths exceeding 75 characters in prose",
+      "Low-contrast syntax highlighting in code blocks"
+    ]
+  },
+  {
+    "id": "portfolio-monograph",
+    "name": "Monograph Portfolio",
+    "pageType": "portfolio",
+    "summary": "Typographic discipline and indexed project ledger that lets real work speak without gimmicks.",
+    "gridSystem": "12-column grid, 32px gutter, max-width 1240px, generous vertical rhythm.",
+    "aboveTheFoldRule": "Clear name, role, location/availability, and the start of the selected work index visible immediately.",
+    "sections": [
+      {
+        "id": "masthead",
+        "name": "Typographic Masthead",
+        "grid": "8-col statement + 4-col metadata ledger (role, location, contact)",
+        "purpose": "Immediate identity without self-indulgent filler",
+        "antiClicheRule": "No 'Hi, I am a passionate full-stack ninja' waving-hand hero.",
+        "elements": ["Name and focus", "2-line positioning statement", "Direct email and links"]
+      },
+      {
+        "id": "work-index",
+        "name": "Selected Work Ledger",
+        "grid": "2-column asymmetric showcase cards or full-width indexed rows (Year / Project / Role / Outcome)",
+        "purpose": "Present real shipped work with measurable context",
+        "antiClicheRule": "No skill-percentage progress bars (e.g. 'React 95%').",
+        "elements": ["Project thumbnail", "Title and year", "Concrete problem + outcome", "Live / repo link"]
+      },
+      {
+        "id": "colophon",
+        "name": "Experience and Colophon",
+        "grid": "6-col timeline ledger + 6-col direct contact block",
+        "purpose": "Scannable background and low-friction contact",
+        "antiClicheRule": "No multi-step contact forms when a direct email link works better.",
+        "elements": ["Chronological roles", "Direct contact link", "Source/typeface colophon"]
+      }
+    ],
+    "avoid": [
+      "Skill percentage bars or radial gauges",
+      "Custom lagging mouse cursors that break usability",
+      "Heavy scroll-jacking animations"
+    ]
+  },
+  {
+    "id": "ecommerce-atelier",
+    "name": "Atelier Product Page",
+    "pageType": "ecommerce",
+    "summary": "High-trust editorial commerce layout with sticky purchase rail, real specifications, and zero dark patterns.",
+    "gridSystem": "12-column grid: 7-column media gallery / 5-column sticky purchase column.",
+    "aboveTheFoldRule": "Primary product photo, title, price, key variant selector, and Add to Cart CTA all visible at 1440x900.",
+    "sections": [
+      {
+        "id": "header",
+        "name": "Clean Storefront Bar",
+        "grid": "64px height: brand left, 3-4 category links center, search + bag count right",
+        "purpose": "Unobstructed shopping navigation",
+        "antiClicheRule": "No stacked promotional announcement bars eating 120px of vertical space.",
+        "elements": ["Brand mark", "Primary categories", "Bag button with item count"]
+      },
+      {
+        "id": "pdp-split",
+        "name": "Gallery and Sticky Purchase Rail",
+        "grid": "7-col stacked high-res gallery + 5-col sticky buy box",
+        "purpose": "Frictionless inspection and purchase decision",
+        "antiClicheRule": "No fake countdown timers or '14 people are viewing this right now' banners.",
+        "elements": ["Crisp product photography", "Title + price", "Accessible variant swatches", "44px+ Add to Cart button", "Shipping and return facts"]
+      },
+      {
+        "id": "specs",
+        "name": "Materials and Specification Ledger",
+        "grid": "2-column structured key-value table with 1px dividers",
+        "purpose": "Answer technical buyer questions directly",
+        "antiClicheRule": "No walls of marketing fluff hiding dimensions and materials.",
+        "elements": ["Dimensions", "Materials", "Care / warranty"]
+      }
+    ],
+    "avoid": [
+      "Fake urgency timers and exit-intent popups",
+      "Tiny unclickable color swatches under 36px",
+      "Carousel-only galleries that hide detail shots"
+    ]
+  },
+  {
+    "id": "dashboard-operational",
+    "name": "Operational Dashboard",
+    "pageType": "dashboard",
+    "summary": "High-signal analytical workspace with slim navigation rail, tabular KPI strip, and scannable data table.",
+    "gridSystem": "220px collapsible left rail + fluid workspace (12-column inner grid, 16px gutter).",
+    "aboveTheFoldRule": "Page title, date/filter controls, top KPI strip, and primary chart or table visible without scrolling.",
+    "sections": [
+      {
+        "id": "rail",
+        "name": "Slim Navigation Rail",
+        "grid": "220px fixed rail, 1px right border, grouped operational views",
+        "purpose": "Predictable switching between core workflows",
+        "antiClicheRule": "Do not bloat the sidebar with marketing upsell cards.",
+        "elements": ["Workspace switcher", "5-7 primary nav items", "Settings / account anchor"]
+      },
+      {
+        "id": "kpi-strip",
+        "name": "Tabular KPI Strip",
+        "grid": "4 equal columns, 1px border, compact 16px padding",
+        "purpose": "At-a-glance operational health",
+        "antiClicheRule": "No giant decorative gradient cards with meaningless sparklines.",
+        "elements": ["Metric label", "Tabular numeral value", "Period delta with semantic color + arrow"]
+      },
+      {
+        "id": "primary-canvas",
+        "name": "Primary Data View",
+        "grid": "8-col primary chart/canvas + 4-col activity or breakdown panel",
+        "purpose": "Deep inspection of the main operational signal",
+        "antiClicheRule": "Limit chart palettes to 2-3 restrained colors; never use rainbow multi-series charts.",
+        "elements": ["Filter controls", "Clean axis-labeled chart", "Actionable breakdown list"]
+      },
+      {
+        "id": "data-table",
+        "name": "Structured Operations Table",
+        "grid": "Full 12-col sticky-header table with right-aligned numbers and clear row hover",
+        "purpose": "Fast scanning, sorting, and row-level actions",
+        "antiClicheRule": "No cramped tables with truncated primary identifiers or tiny icon-only buttons.",
+        "elements": ["Sortable column headers", "Status badges with text", "Accessible row actions"]
+      }
+    ],
+    "avoid": [
+      "Rainbow pie charts and 3D gauges",
+      "Excessive card nesting (cards inside cards inside cards)",
+      "Unaligned numeric columns without font-variant-numeric: tabular-nums"
+    ]
+  }
+]

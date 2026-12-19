@@ -1,0 +1,450 @@
+[
+  {
+    "id": "swiss-editorial",
+    "name": "Swiss Editorial",
+    "tagline": "Warm archival paper, razor-sharp hairlines, high-contrast serif headlines, and restrained vermilion accents.",
+    "domains": ["editorial", "publishing", "fintech", "legal", "consulting", "agency", "news"],
+    "tones": ["editorial", "minimal", "authoritative", "refined", "timeless"],
+    "mode": "light",
+    "palette": {
+      "bg": "#F6F4EF",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#ECE8DF",
+      "text": "#121211",
+      "textMuted": "#57554E",
+      "border": "#D8D3C8",
+      "accent": "#C8371D",
+      "accentText": "#FFFFFF",
+      "danger": "#B42318",
+      "success": "#166534"
+    },
+    "typography": {
+      "displayFont": "Instrument Serif",
+      "bodyFont": "Plus Jakarta Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "400",
+      "trackingDisplay": "-0.025em",
+      "scaleRatio": 1.333,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    },
+    "radii": {
+      "sm": "2px",
+      "md": "4px",
+      "lg": "8px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "96px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "140ms",
+      "durationBase": "240ms",
+      "philosophy": "Crisp mechanical transitions with zero bounce; prefer opacity and subtle hairline shifts."
+    },
+    "antiPatterns": [
+      "No purple or neon gradients",
+      "No heavy drop shadows; use 1px structural borders instead",
+      "No centered 3-column generic icon feature cards"
+    ],
+    "signatureDetails": [
+      "1px horizontal section rules with uppercase monospace indices (01, 02, 03)",
+      "Tightly tracked editorial serif display headlines paired with neutral sans body",
+      "Tabular numerals on all metrics and financial figures"
+    ]
+  },
+  {
+    "id": "obsidian-terminal",
+    "name": "Obsidian Terminal",
+    "tagline": "Engineered dark graphite surfaces, crisp 1px borders, and high-visibility signal amber for developer tooling.",
+    "domains": ["developer-tools", "infrastructure", "ai", "security", "cloud", "devtools", "cli", "database"],
+    "tones": ["technical", "dark", "precise", "sharp", "engineered"],
+    "mode": "dark",
+    "palette": {
+      "bg": "#0B0D10",
+      "surface": "#12161C",
+      "surfaceAlt": "#191F27",
+      "text": "#F1F5F9",
+      "textMuted": "#94A3B8",
+      "border": "#262E3A",
+      "accent": "#E5A93C",
+      "accentText": "#0B0D10",
+      "danger": "#F87171",
+      "success": "#4ADE80"
+    },
+    "typography": {
+      "displayFont": "Space Grotesk",
+      "bodyFont": "IBM Plex Sans",
+      "monoFont": "IBM Plex Mono",
+      "displayWeight": "600",
+      "trackingDisplay": "-0.03em",
+      "scaleRatio": 1.25,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    },
+    "radii": {
+      "sm": "4px",
+      "md": "6px",
+      "lg": "10px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "88px",
+      "containerMax": "1280px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.2, 0, 0, 1)",
+      "durationFast": "120ms",
+      "durationBase": "200ms",
+      "philosophy": "Fast, utility-first state feedback; avoid decorative ambient floating animations."
+    },
+    "antiPatterns": [
+      "No glowing purple or cyan neon radial blurs behind cards",
+      "No glassmorphism blur cards over busy backgrounds",
+      "No stock 3D abstract blobs"
+    ],
+    "signatureDetails": [
+      "Subtle 1px inner top highlight on elevated dark panels",
+      "Copyable CLI command blocks integrated directly into the hero",
+      "Monospace metadata labels with strict column alignment"
+    ]
+  },
+  {
+    "id": "paper-atelier",
+    "name": "Paper Atelier",
+    "tagline": "Tactile linen neutrals and deep botanical forest green built for calm, durable products.",
+    "domains": ["climate", "sustainability", "craft", "finance", "banking", "education", "nonprofit", "wellness"],
+    "tones": ["warm", "calm", "trustworthy", "editorial", "organic"],
+    "mode": "light",
+    "palette": {
+      "bg": "#FAF8F5",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EFECE5",
+      "text": "#18211C",
+      "textMuted": "#4D5B53",
+      "border": "#DCD7CC",
+      "accent": "#1B4332",
+      "accentText": "#FFFFFF",
+      "danger": "#B42318",
+      "success": "#1E6B45"
+    },
+    "typography": {
+      "displayFont": "Newsreader",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "500",
+      "trackingDisplay": "-0.02em",
+      "scaleRatio": 1.3,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap"
+    },
+    "radii": {
+      "sm": "4px",
+      "md": "8px",
+      "lg": "12px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "96px",
+      "containerMax": "1200px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.25, 0.8, 0.25, 1)",
+      "durationFast": "160ms",
+      "durationBase": "280ms",
+      "philosophy": "Unhurried, natural deceleration without overshoot."
+    },
+    "antiPatterns": [
+      "No pure #000000 black text on pure #FFFFFF white backgrounds",
+      "No saturated lime-green eco cliches",
+      "No cluttered badge strips above headlines"
+    ],
+    "signatureDetails": [
+      "Generous 60-68ch reading measure for narrative copy",
+      "Tinted forest-green primary actions with high-contrast white labels",
+      "Editorial photography framed with crisp 1px borders and captions"
+    ]
+  },
+  {
+    "id": "industrial-grid",
+    "name": "Industrial Grid",
+    "tagline": "Cool architectural concrete, stark modular frames, and international signal blue.",
+    "domains": ["hardware", "robotics", "manufacturing", "architecture", "logistics", "enterprise", "automotive"],
+    "tones": ["industrial", "minimal", "technical", "structured", "bold"],
+    "mode": "light",
+    "palette": {
+      "bg": "#EAECEF",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#DFE3E8",
+      "text": "#0F1318",
+      "textMuted": "#4B5563",
+      "border": "#C5CCD6",
+      "accent": "#0047FF",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#15803D"
+    },
+    "typography": {
+      "displayFont": "Archivo",
+      "bodyFont": "IBM Plex Sans",
+      "monoFont": "IBM Plex Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.03em",
+      "scaleRatio": 1.333,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    },
+    "radii": {
+      "sm": "0px",
+      "md": "2px",
+      "lg": "4px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "84px",
+      "containerMax": "1320px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "durationFast": "110ms",
+      "durationBase": "190ms",
+      "philosophy": "Snappy, precision-machined transitions; zero decorative bounce."
+    },
+    "antiPatterns": [
+      "No soft pastel gradients or pill-heavy consumer UI",
+      "No rounded 24px bubbly cards",
+      "No vague marketing buzzwords in place of real specifications"
+    ],
+    "signatureDetails": [
+      "Visible 1px structural grid lines dividing specification cells",
+      "Zero-radius or 2px-radius technical containers",
+      "Dense monospace technical spec tables with unit alignment"
+    ]
+  },
+  {
+    "id": "nocturne-luxury",
+    "name": "Nocturne Luxury",
+    "tagline": "Warm pitch obsidian, understated espresso elevation, and brushed champagne brass.",
+    "domains": ["luxury", "hospitality", "fashion", "portfolio", "creative", "studio", "real-estate"],
+    "tones": ["luxury", "dark", "editorial", "dramatic", "refined"],
+    "mode": "dark",
+    "palette": {
+      "bg": "#0E0D0C",
+      "surface": "#171513",
+      "surfaceAlt": "#211E1B",
+      "text": "#F5F1E8",
+      "textMuted": "#A89F91",
+      "border": "#2E2A25",
+      "accent": "#C6A76E",
+      "accentText": "#0E0D0C",
+      "danger": "#E05D5D",
+      "success": "#6BBF8E"
+    },
+    "typography": {
+      "displayFont": "Cormorant Garamond",
+      "bodyFont": "Manrope",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "500",
+      "trackingDisplay": "-0.015em",
+      "scaleRatio": 1.35,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap"
+    },
+    "radii": {
+      "sm": "2px",
+      "md": "4px",
+      "lg": "6px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "112px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "200ms",
+      "durationBase": "360ms",
+      "philosophy": "Slow, deliberate transitions with high negative space and calm pacing."
+    },
+    "antiPatterns": [
+      "No harsh cold blue-black (#000B1A) backgrounds",
+      "No flashy gold metallic gradients or drop shadows",
+      "No crowded UI chrome competing with imagery"
+    ],
+    "signatureDetails": [
+      "Oversized serif display headlines with generous vertical breathing room",
+      "Hairline champagne borders at low contrast for subtle framing",
+      "Asymmetric editorial image captions set in tracked uppercase sans"
+    ]
+  },
+  {
+    "id": "clinical-precision",
+    "name": "Clinical Precision",
+    "tagline": "Crisp alabaster canvas, disciplined cobalt accents, and high-legibility hierarchy for data-dense products.",
+    "domains": ["healthcare", "biotech", "saas", "analytics", "b2b", "compliance", "hr", "productivity"],
+    "tones": ["clinical", "clean", "trustworthy", "minimal", "modern"],
+    "mode": "light",
+    "palette": {
+      "bg": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#F1F5F9",
+      "text": "#0F172A",
+      "textMuted": "#475569",
+      "border": "#CBD5E1",
+      "accent": "#0F52BA",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#059669"
+    },
+    "typography": {
+      "displayFont": "Plus Jakarta Sans",
+      "bodyFont": "IBM Plex Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.025em",
+      "scaleRatio": 1.25,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    },
+    "radii": {
+      "sm": "4px",
+      "md": "8px",
+      "lg": "12px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "84px",
+      "containerMax": "1280px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.2, 0, 0, 1)",
+      "durationFast": "130ms",
+      "durationBase": "220ms",
+      "philosophy": "Predictable, low-motion feedback prioritizing scannability and reduced motion."
+    },
+    "antiPatterns": [
+      "No indigo-to-violet gradient buttons",
+      "No decorative illustrations substituting for real product UI",
+      "No low-contrast light gray text on slate surfaces"
+    ],
+    "signatureDetails": [
+      "High-contrast surface separation using 1px slate borders rather than heavy shadows",
+      "Clear tabular data tables and status indicators with text labels",
+      "Strict 4px/8px spacing rhythm across forms, filters, and dashboards"
+    ]
+  },
+  {
+    "id": "neo-brutalist-press",
+    "name": "Neo-Brutalist Press",
+    "tagline": "Bone newsprint, unapologetic 2px ink borders, and vermilion-orange accents with print-poster energy.",
+    "domains": ["creative", "indie", "events", "media", "ecommerce", "music", "community", "design"],
+    "tones": ["brutalist", "bold", "playful", "loud", "independent"],
+    "mode": "light",
+    "palette": {
+      "bg": "#F4F1EA",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#E8E3D7",
+      "text": "#0D0D0D",
+      "textMuted": "#403E3A",
+      "border": "#0D0D0D",
+      "accent": "#E84A1B",
+      "accentText": "#FFFFFF",
+      "danger": "#C81E1E",
+      "success": "#15803D"
+    },
+    "typography": {
+      "displayFont": "Space Grotesk",
+      "bodyFont": "Work Sans",
+      "monoFont": "Space Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.35,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap"
+    },
+    "radii": {
+      "sm": "0px",
+      "md": "2px",
+      "lg": "4px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "80px",
+      "containerMax": "1260px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.2, 0, 0, 1)",
+      "durationFast": "90ms",
+      "durationBase": "150ms",
+      "philosophy": "Immediate tactile press states (2px translate offset) with zero blur."
+    },
+    "antiPatterns": [
+      "No soft blurry drop shadows",
+      "No pastel rainbow gradients",
+      "No illegible novelty display fonts for body copy"
+    ],
+    "signatureDetails": [
+      "Crisp 2px solid ink borders and hard 3px offset shadows on primary buttons",
+      "Oversized typographic section headers anchored to the left edge",
+      "High-contrast monochrome badges paired with a single vivid accent"
+    ]
+  },
+  {
+    "id": "warm-terracotta",
+    "name": "Warm Terracotta",
+    "tagline": "Sunlit sand canvas, clay surfaces, and terracotta ink designed for human-centered consumer products.",
+    "domains": ["consumer", "food", "hospitality", "ecommerce", "wellness", "social", "travel", "lifestyle"],
+    "tones": ["warm", "friendly", "human", "inviting", "tactile"],
+    "mode": "light",
+    "palette": {
+      "bg": "#FBF7F2",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#F2E9DF",
+      "text": "#231A15",
+      "textMuted": "#635147",
+      "border": "#DFD1C3",
+      "accent": "#B84A27",
+      "accentText": "#FFFFFF",
+      "danger": "#B91C1C",
+      "success": "#1E6B45"
+    },
+    "typography": {
+      "displayFont": "Fraunces",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "600",
+      "trackingDisplay": "-0.02em",
+      "scaleRatio": 1.3,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400&display=swap"
+    },
+    "radii": {
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "92px",
+      "containerMax": "1220px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Warm, smooth reveals that respect prefers-reduced-motion."
+    },
+    "antiPatterns": [
+      "No cold corporate blue or SaaS purple accents",
+      "No generic stock photos with artificial studio lighting",
+      "No pop-up discount modals on first paint"
+    ],
+    "signatureDetails": [
+      "Expressive optical-size serif display headings paired with clean geometric sans",
+      "Warm sand-to-clay surface alternation between sections",
+      "Generous touch targets (44px+) on all controls and purchase buttons"
+    ]
+  }
+]

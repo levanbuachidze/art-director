@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaFlow AI — Next-Gen Workspace</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    header {
+      height: 64px;
+      padding: 0 48px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #1e293b;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    nav a {
+      text-decoration: none;
+      color: #334155;
+      font-size: 14px;
+      padding: 10px 8px;
+    }
+    .tiny-icon-btn {
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: #334155;
+      cursor: pointer;
+    }
+    .hero {
+      padding: 64px 48px 56px;
+      text-align: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgb(99, 102, 241) 0%, rgb(168, 85, 247) 52%, rgb(236, 72, 153) 100%);
+    }
+    .hero h1 {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      font-size: 18px;
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: #f8fafc;
+    }
+    .hero-cta {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #4f46e5;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .cards-section {
+      max-width: 1200px;
+      margin: 44px auto 32px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 28px 24px;
+    }
+    .card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .card p {
+      font-size: 14px;
+      color: #334155;
+    }
+    .low-contrast-copy {
+      color: #b8c2cf !important;
+    }
+    .floating-badge {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      background: #7c3aed;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 9999px;
+    }
+    .overflow-ribbon {
+      margin: 24px 0 40px 48px;
+      width: 1540px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">NovaFlow AI</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#docs">Docs</a>
+      <button class="tiny-icon-btn" id="help-trigger" aria-label="Help">?</button>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero-banner">
+    <h1>Unleash Next-Gen AI-Powered Workflows</h1>
+    <p>Automate your entire pipeline with intelligent agents designed for modern teams.</p>
+    <a class="hero-cta" href="#start">Start Free Trial</a>
+  </section>
+
+  <section class="cards-section" id="features">
+    <article class="card">
+      <span class="floating-badge" id="overlap-badge">POPULAR</span>
+      <h3 id="overlap-heading">Autonomous Routing</h3>
+      <p>Route incoming requests across distributed worker pools with zero manual rules.</p>
+    </article>
+
+    <article class="card">
+      <h3>Real-Time Telemetry</h3>
+      <p class="low-contrast-copy" id="faded-description">
+        Inspect every model invocation, token budget, and latency percentile from one panel.
+      </p>
+    </article>
+
+    <article class="card">
+      <h3>Enterprise Controls</h3>
+      <p>Enforce role-based permissions, audit trails, and deterministic retention policies.</p>
+    </article>
+  </section>
+
+  <section class="overflow-ribbon" id="metrics-overflow">
+    <span>99.98% Uptime SLA</span>
+    <span>42ms Median Routing Latency</span>
+    <span>SOC 2 Type II Certified</span>
+    <span>140+ Native Integrations</span>
+    <span>Global Multi-Region Failover</span>
+  </section>
+</body>
+</html>

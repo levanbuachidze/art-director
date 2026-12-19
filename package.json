@@ -1,0 +1,49 @@
+{
+  "name": "art-director",
+  "version": "1.0.0",
+  "description": "Deterministic design systems, anti-cliche layout blueprints, and Playwright visual/DOM UI auditing for coding agents.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "art-director": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "verify": "npm run build && tsx tests/verify.ts"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "design-system",
+    "ui-audit",
+    "playwright",
+    "coding-agent"
+  ],
+  "author": "Levan Buachidze",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/levanbuachidze/art-director.git"
+  },
+  "homepage": "https://github.com/levanbuachidze/art-director#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "playwright": "^1.52.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
