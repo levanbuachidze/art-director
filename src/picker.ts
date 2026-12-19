@@ -51,6 +51,14 @@ export function generateCssVariables(style: DesignStyle): string {
   return [
     `:root {`,
     `  /* Palette (${style.name}) */`,
+    `  --bg: ${palette.bg};`,
+    `  --surface: ${palette.surface};`,
+    `  --surface-alt: ${palette.surfaceAlt};`,
+    `  --ink: ${palette.text};`,
+    `  --muted: ${palette.textMuted};`,
+    `  --border: ${palette.border};`,
+    `  --accent: ${palette.accent};`,
+    `  --accent-fg: ${palette.accentText};`,
     `  --color-bg: ${palette.bg};`,
     `  --color-surface: ${palette.surface};`,
     `  --color-surface-alt: ${palette.surfaceAlt};`,
@@ -288,5 +296,6 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     score: Math.max(0, chosen.score),
     matchedReasons,
     wireframe: buildWireframe(chosen.layout, density),
+    tailwindSkeleton: chosen.layout.tailwindSkeleton,
   };
 }

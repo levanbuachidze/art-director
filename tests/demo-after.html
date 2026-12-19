@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meterline — API Usage Telemetry &amp; Billing</title>
+  <style>
+    :root {
+      --bg: #0B0D10;
+      --surface: #12161C;
+      --surface-alt: #191F27;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #262E3A;
+      --accent: #E5A93C;
+      --accent-fg: #0B0D10;
+      --success: #4ADE80;
+      --radius: 6px;
+      --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+      --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .nav-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 8px 4px 8px 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: inline-block;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 4px;
+    }
+    .nav-cta {
+      background: var(--accent);
+      color: var(--accent-fg) !important;
+      padding: 9px 16px !important;
+      border-radius: var(--radius);
+      font-weight: 600 !important;
+      font-size: 13px !important;
+    }
+    .hero {
+      padding: 52px 0 44px;
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 16ch;
+    }
+    .lead {
+      margin-top: 18px;
+      max-width: 52ch;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 20px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .ledger-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .ledger-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .status-ok {
+      color: var(--success);
+    }
+    .ledger-body {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.9fr;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger-row:last-child {
+      border-bottom: none;
+    }
+    .ledger-row.head {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-top: 0;
+    }
+    .num { text-align: right; }
+    .amber { color: var(--accent); }
+    .proof-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .proof-cell {
+      padding: 18px 20px;
+      border-right: 1px solid var(--border);
+    }
+    .proof-cell:first-child { padding-left: 0; }
+    .proof-cell:last-child { border-right: none; }
+    .proof-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .proof-lbl {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .capabilities {
+      padding: 12px 0 36px;
+    }
+    .cap-row {
+      display: grid;
+      grid-template-columns: 72px 260px 1fr;
+      gap: 24px;
+      align-items: baseline;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cap-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .cap-row h2 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .cap-row p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="/" class="brand"><span class="brand-mark"></span>METERLINE</a>
+      <nav>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#docs">Docs</a>
+        <a href="#start" class="nav-cta">Start metering</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="kicker">USAGE TELEMETRY &amp; BILLING ENGINE</div>
+        <h1>Meter API usage and enforce billing limits in real time.</h1>
+        <p class="lead">Ingest high-volume API events, cap tenant spend before overages hit, and sync deterministic usage invoices directly to Stripe.</p>
+        <div class="actions">
+          <a href="#start" class="btn-primary">Start metering</a>
+          <a href="#docs" class="btn-secondary">Read API docs</a>
+        </div>
+      </div>
+
+      <div class="ledger-panel">
+        <div class="ledger-bar">
+          <span>meterline / live-ledger</span>
+          <span class="status-ok">SYNCED &bull; 0.4ms</span>
+        </div>
+        <div class="ledger-body">
+          <div class="ledger-row head">
+            <span>Tenant</span>
+            <span class="num">Events (24h)</span>
+            <span class="num">Accrued</span>
+          </div>
+          <div class="ledger-row">
+            <span>org_acme_prod</span>
+            <span class="num">4,812,940</span>
+            <span class="num amber">$1,443.88</span>
+          </div>
+          <div class="ledger-row">
+            <span>org_linear_eu</span>
+            <span class="num">2,190,410</span>
+            <span class="num">$657.12</span>
+          </div>
+          <div class="ledger-row">
+            <span>org_kestrel_ai</span>
+            <span class="num">9,405,120</span>
+            <span class="num amber">$2,821.54</span>
+          </div>
+          <div class="ledger-row">
+            <span>org_verge_ops</span>
+            <span class="num">884,200</span>
+            <span class="num">$265.26</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof-strip">
+      <div class="proof-cell">
+        <div class="proof-val">0.4ms</div>
+        <div class="proof-lbl">p99 ingest latency</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-val">99.995%</div>
+        <div class="proof-lbl">ledger parity</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-val">14M/s</div>
+        <div class="proof-lbl">sustained events</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-val">0</div>
+        <div class="proof-lbl">dropped billing events</div>
+      </div>
+    </section>
+
+    <section class="capabilities" id="capabilities">
+      <div class="cap-row">
+        <span class="cap-idx">01</span>
+        <h2>Sub-millisecond ingestion</h2>
+        <p>Idempotent HTTP and gRPC ingestion deduplicates retries automatically with zero dropped billing events.</p>
+      </div>
+      <div class="cap-row">
+        <span class="cap-idx">02</span>
+        <h2>Real-time spend caps</h2>
+        <p>Evaluate per-tenant token and request budgets inline so runaway workloads trigger webhooks instantly.</p>
+      </div>
+      <div class="cap-row">
+        <span class="cap-idx">03</span>
+        <h2>Deterministic Stripe sync</h2>
+        <p>Reconcile aggregated usage windows against Stripe subscriptions with auditable line-item proofs.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -77,6 +77,7 @@ export interface LayoutBlueprint {
   aboveTheFoldRule: string;
   sections: LayoutSection[];
   avoid: string[];
+  tailwindSkeleton: string;
 }
 
 export interface PickStyleInput {
@@ -106,6 +107,7 @@ export interface GetLayoutResult {
   score: number;
   matchedReasons: string[];
   wireframe: string;
+  tailwindSkeleton: string;
 }
 
 export type AuditSeverity = "error" | "warning";
@@ -118,7 +120,9 @@ export type AuditCategory =
   | "typography"
   | "ai-slop"
   | "accessibility"
-  | "media";
+  | "media"
+  | "alignment"
+  | "hierarchy";
 
 export interface AuditRect {
   x: number;
@@ -135,6 +139,14 @@ export interface AuditIssue {
   message: string;
   details: string;
   rect?: AuditRect;
+}
+
+export interface AuditDiff {
+  previousScore: number;
+  scoreDelta: number;
+  fixedCount: number;
+  newRegressions: string[];
+  remainingCount: number;
 }
 
 export interface ViewportSize {
@@ -168,6 +180,59 @@ export interface CheckUiResult {
     total: number;
   };
   issues: AuditIssue[];
+  diff?: AuditDiff;
   screenshotPath?: string;
   metrics: CheckUiMetrics;
+}
+
+export type ExtractViewportPreset = "desktop" | "mobile";
+
+export interface ExtractStyleInput {
+  url: string;
+  viewport?: ExtractViewportPreset;
+  timeoutMs?: number;
+}
+
+export interface ExtractedTypographyRole {
+  fontFamily: string;
+  fontSize: string;
+  lineHeight: string;
+  fontWeight: string;
+}
+
+export interface ExtractedPalette {
+  bg: string;
+  surface: string;
+  ink: string;
+  muted: string;
+  border: string;
+  accent: string;
+}
+
+export interface ExtractedGeometry {
+  radii: string[];
+  dominantRadius: string;
+  surfaceTreatment: "hairline-borders" | "elevated-shadows" | "mixed";
+  containerMaxWidth: string;
+}
+
+export interface ExtractStyleResult {
+  url: string;
+  viewport: ViewportSize;
+  mode: ColorMode;
+  palette: ExtractedPalette;
+  typography: {
+    displayFont: string;
+    bodyFont: string;
+    monoFont: string | null;
+    scale: {
+      h1: ExtractedTypographyRole | null;
+      h2: ExtractedTypographyRole | null;
+      body: ExtractedTypographyRole;
+    };
+  };
+  geometry: ExtractedGeometry;
+  cssVariables: string;
+  tailwindTheme: string;
+  styleContract: string[];
 }

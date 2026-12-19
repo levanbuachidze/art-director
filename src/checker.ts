@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import type {
+  AuditDiff,
   AuditIssue,
   CheckUiMetrics,
   CheckUiOptions,
@@ -12,11 +13,36 @@ import type {
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
 const DEFAULT_TIMEOUT_MS = 25000;
 
+interface AuditSnapshot {
+  score: number;
+  issueKeys: Set<string>;
+}
+
+const sessionAudits = new Map<string, AuditSnapshot>();
+
+export function clearAuditSession(): void {
+  sessionAudits.clear();
+}
+
 function normalizeTargetUrl(rawUrl: string): string {
   if (/^(https?|file):\/\//i.test(rawUrl)) {
     return rawUrl;
   }
   return pathToFileURL(resolve(rawUrl)).href;
+}
+
+function normalizeAuditKey(url: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.hash = "";
+    return parsed.href.toLowerCase();
+  } catch {
+    return url.toLowerCase();
+  }
+}
+
+function issueFingerprint(issue: AuditIssue): string {
+  return `${issue.category}::${issue.selector}`;
 }
 
 interface RawDomAudit {
@@ -201,6 +227,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
       // 1. Horizontal Overflow
       const viewportW = window.innerWidth;
+      const viewportH = window.innerHeight;
       const horizontalOverflowPx = Math.max(
         0,
         Math.round(document.documentElement.scrollWidth - viewportW),
@@ -240,7 +267,10 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               rect: {
                 x: Math.max(0, Math.round(r.left + window.scrollX)),
                 y: Math.round(r.top + window.scrollY),
-                width: Math.min(Math.round(r.width), Math.max(40, viewportW - Math.max(0, Math.round(r.left)) - 4)),
+                width: Math.min(
+                  Math.round(r.width),
+                  Math.max(40, viewportW - Math.max(0, Math.round(r.left)) - 4),
+                ),
                 height: Math.round(r.height),
               },
             });
@@ -401,7 +431,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             category: "ai-slop",
             selector: buildSelector(el),
             message: `Generic AI-template purple/indigo gradient detected`,
-            details: `Replace cliché purple gradient with a deliberate surface palette from pick_style.`,
+            details: `Replace cliche purple gradient with a deliberate surface palette from pick_style.`,
             rect: toRect(el.getBoundingClientRect()),
           });
         }
@@ -419,7 +449,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             severity: "warning",
             category: "ai-slop",
             selector: buildSelector(h),
-            message: `Generic AI cliché headline phrase ("${match[0]}")`,
+            message: `Generic AI cliche headline phrase ("${match[0]}")`,
             details: `Replace vague marketing filler with concrete product capabilities.`,
             rect: toRect(h.getBoundingClientRect()),
           });
@@ -427,7 +457,194 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         }
       }
 
-      // 6. Media & Accessibility
+      // 6. Layout Geometry & Alignment (v2)
+      // 6a. Uneven sibling card heights in horizontal flex/grid rows (> 20px difference)
+      let unevenRowsReported = 0;
+      for (const container of allElements) {
+        if (unevenRowsReported >= 3) break;
+        const style = window.getComputedStyle(container);
+        if (!/(flex|grid)/i.test(style.display)) continue;
+
+        const children = Array.from(container.children).filter((child) => {
+          if (!isVisible(child)) return false;
+          const r = child.getBoundingClientRect();
+          const cStyle = window.getComputedStyle(child);
+          const hasCardVisual =
+            child.tagName.toLowerCase() === "article" ||
+            child.classList.contains("card") ||
+            parseFloat(cStyle.borderTopWidth) > 0 ||
+            (cStyle.backgroundColor !== "rgba(0, 0, 0, 0)" && cStyle.backgroundColor !== "transparent");
+          return hasCardVisual && r.width >= 140 && r.height >= 60;
+        });
+
+        if (children.length < 2) continue;
+
+        // Group children into horizontal rows by similar top Y coordinate
+        const rows: Element[][] = [];
+        for (const child of children) {
+          const top = child.getBoundingClientRect().top;
+          const existingRow = rows.find((row) => Math.abs(row[0].getBoundingClientRect().top - top) <= 10);
+          if (existingRow) {
+            existingRow.push(child);
+          } else {
+            rows.push([child]);
+          }
+        }
+
+        for (const row of rows) {
+          if (row.length < 2) continue;
+          const heights = row.map((el) => Math.round(el.getBoundingClientRect().height));
+          const minH = Math.min(...heights);
+          const maxH = Math.max(...heights);
+          const delta = maxH - minH;
+          if (delta > 20) {
+            unevenRowsReported += 1;
+            const cRect = container.getBoundingClientRect();
+            issues.push({
+              id: nextId("align"),
+              severity: "warning",
+              category: "alignment",
+              selector: buildSelector(container),
+              message: `Uneven sibling card heights in row (${minH}px vs ${maxH}px, delta ${delta}px)`,
+              details: `Use align-items: stretch (or CSS Grid equal row sizing) so cards in the same row share uniform height.`,
+              rect: toRect(cRect),
+            });
+            break;
+          }
+        }
+      }
+
+      // 6b. Inconsistent left-edge micro-misalignment (4px-16px) among stacked section containers
+      const containerCandidates = Array.from(
+        document.querySelectorAll("header, main > section, body > section, footer, .container, [data-container]"),
+      ).filter((el) => {
+        if (!isVisible(el)) return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 320 && r.height >= 40;
+      });
+
+      // Deduplicate nested section/container pairs (keep inner container if it sits inside a full-bleed section)
+      const stackedContainers = containerCandidates.filter((el) => {
+        const r = el.getBoundingClientRect();
+        const isFullBleed = r.left <= 2 && r.width >= viewportW - 4;
+        if (!isFullBleed) return true;
+        // Keep full-bleed header/section only if it does not wrap another candidate container
+        return !containerCandidates.some((other) => other !== el && el.contains(other));
+      });
+
+      const contentLeftEdge = (el: Element): number => {
+        const r = el.getBoundingClientRect();
+        const s = window.getComputedStyle(el);
+        const padLeft = parseFloat(s.paddingLeft) || 0;
+        const isFullBleed = r.left <= 2 && r.width >= viewportW - 4;
+        return Math.round(isFullBleed ? r.left + padLeft : r.left);
+      };
+
+      const leftEdges = stackedContainers
+        .map((el) => ({ el, left: contentLeftEdge(el), top: el.getBoundingClientRect().top }))
+        .filter((item) => item.left > 0 && item.left < viewportW * 0.45)
+        .sort((a, b) => a.top - b.top);
+
+      if (leftEdges.length >= 2) {
+        // Find modal (most common) left edge
+        const counts = new Map<number, number>();
+        for (const item of leftEdges) {
+          counts.set(item.left, (counts.get(item.left) ?? 0) + 1);
+        }
+        const anchorLeft = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+
+        let alignReported = 0;
+        for (const item of leftEdges) {
+          if (alignReported >= 2) break;
+          const diff = Math.abs(item.left - anchorLeft);
+          if (diff >= 4 && diff <= 16) {
+            alignReported += 1;
+            issues.push({
+              id: nextId("align"),
+              severity: "warning",
+              category: "alignment",
+              selector: buildSelector(item.el),
+              message: `Section left-edge micro-misalignment (${diff}px off ${anchorLeft}px grid rail)`,
+              details: `${buildSelector(item.el)} starts at x=${item.left}px while primary container rail is x=${anchorLeft}px.`,
+              rect: toRect(item.el.getBoundingClientRect()),
+            });
+          }
+        }
+      }
+
+      // 7. Above-the-Fold Hierarchy (v2, desktop viewports >= 1024px)
+      const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
+      if (viewportW >= 1024) {
+        const aboveFoldH1 = h1s.find((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= -10 && r.top < viewportH && r.bottom > 0;
+        });
+
+        if (!aboveFoldH1) {
+          issues.push({
+            id: nextId("hierarchy"),
+            severity: "error",
+            category: "hierarchy",
+            selector: h1s[0] ? buildSelector(h1s[0]) : "body",
+            message: `No visible <h1> appears above the fold (${viewportW}x${viewportH})`,
+            details: `Place the primary <h1> headline within the initial ${viewportH}px desktop viewport.`,
+            rect: h1s[0] ? toRect(h1s[0].getBoundingClientRect()) : undefined,
+          });
+        }
+
+        const aboveFoldInteractive = interactiveEls.filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.top < viewportH && r.bottom <= viewportH + 40;
+        });
+
+        if (aboveFoldInteractive.length === 0) {
+          issues.push({
+            id: nextId("hierarchy"),
+            severity: "error",
+            category: "hierarchy",
+            selector: "body",
+            message: `No primary interactive CTA appears above the fold (${viewportW}x${viewportH})`,
+            details: `Provide a clear primary action button or link within the initial viewport.`,
+          });
+        }
+
+        // Count visually competing primary buttons above the fold (filled CTA buttons)
+        const competingPrimaryCtas = aboveFoldInteractive.filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 72 || r.height < 30) return false;
+          const style = window.getComputedStyle(el);
+          const bg = parseColor(style.backgroundColor);
+          if (!bg || bg.a < 0.7) return false;
+          const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) : null;
+          if (!parentBg) return true;
+          const dist = Math.hypot(bg.r - parentBg.r, bg.g - parentBg.g, bg.b - parentBg.b);
+          return dist >= 35;
+        });
+
+        if (competingPrimaryCtas.length > 3) {
+          const firstRect = competingPrimaryCtas[0].getBoundingClientRect();
+          issues.push({
+            id: nextId("hierarchy"),
+            severity: "warning",
+            category: "hierarchy",
+            selector: buildSelector(competingPrimaryCtas[0]),
+            message: `CTA bloat: ${competingPrimaryCtas.length} competing primary buttons above the fold (max 3)`,
+            details: `Keep 1 primary CTA and at most 1-2 secondary actions in the initial viewport.`,
+            rect: toRect(firstRect),
+          });
+        }
+      } else if (h1s.length === 0) {
+        issues.push({
+          id: nextId("a11y"),
+          severity: "warning",
+          category: "accessibility",
+          selector: "body",
+          message: `Page is missing a visible <h1> heading`,
+          details: `Provide a single semantic <h1> to anchor page hierarchy.`,
+        });
+      }
+
+      // 8. Media & Accessibility
       let brokenImages = 0;
       const imgs = Array.from(document.querySelectorAll("img"));
       for (const img of imgs) {
@@ -455,18 +672,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         }
       }
 
-      const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
-      if (h1s.length === 0) {
-        issues.push({
-          id: nextId("a11y"),
-          severity: "warning",
-          category: "accessibility",
-          selector: "body",
-          message: `Page is missing a visible <h1> heading`,
-          details: `Provide a single semantic <h1> to anchor page hierarchy.`,
-        });
-      }
-
       return {
         issues,
         metrics: {
@@ -482,6 +687,44 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
     const warnings = rawAudit.issues.filter((i) => i.severity === "warning").length;
     const score = Math.max(0, Math.min(100, 100 - errors * 15 - warnings * 5));
     const passed = errors === 0 && score >= 80;
+
+    // Session audit diffing
+    const auditKey = normalizeAuditKey(targetUrl);
+    const currentKeys = new Set(rawAudit.issues.map(issueFingerprint));
+    const previous = sessionAudits.get(auditKey);
+    let diff: AuditDiff | undefined;
+
+    if (previous) {
+      let fixedCount = 0;
+      let remainingCount = 0;
+      for (const prevKey of previous.issueKeys) {
+        if (currentKeys.has(prevKey)) {
+          remainingCount += 1;
+        } else {
+          fixedCount += 1;
+        }
+      }
+
+      const newRegressions: string[] = [];
+      const seenNew = new Set<string>();
+      for (const issue of rawAudit.issues) {
+        const key = issueFingerprint(issue);
+        if (!previous.issueKeys.has(key) && !seenNew.has(key)) {
+          seenNew.add(key);
+          newRegressions.push(`[${issue.category}] ${issue.selector}: ${issue.message}`);
+        }
+      }
+
+      diff = {
+        previousScore: previous.score,
+        scoreDelta: score - previous.score,
+        fixedCount,
+        newRegressions,
+        remainingCount,
+      };
+    }
+
+    sessionAudits.set(auditKey, { score, issueKeys: currentKeys });
 
     let resolvedScreenshotPath: string | undefined;
 
@@ -610,6 +853,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         total: rawAudit.issues.length,
       },
       issues: rawAudit.issues,
+      diff,
       screenshotPath: resolvedScreenshotPath,
       metrics: rawAudit.metrics,
     };
