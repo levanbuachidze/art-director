@@ -1,6 +1,6 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Deterministic design systems, live URL token extraction, anti-cliche layout skeletons, and Playwright redline UI auditing for coding agents.",
   "type": "module",
   "main": "dist/index.js",

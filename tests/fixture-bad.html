@@ -10,6 +10,7 @@
       font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #f8fafc;
       color: #0f172a;
+      font-size: 16px;
       line-height: 1.5;
     }
     header {
@@ -66,36 +67,65 @@
       cursor: pointer;
     }
     .hero {
-      padding: 58px 48px 50px;
+      padding: 46px 48px 42px;
       text-align: center;
       color: #ffffff;
       background: linear-gradient(135deg, rgb(99, 102, 241) 0%, rgb(168, 85, 247) 52%, rgb(236, 72, 153) 100%);
     }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+    .eyebrow-dark {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 4px;
+    }
     .hero h1 {
-      font-size: 46px;
+      font-size: 34px;
       font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
     }
     .hero p {
-      font-size: 18px;
-      max-width: 640px;
-      margin: 0 auto 24px;
+      font-size: 16px;
+      max-width: 960px;
+      margin: 0 auto 22px;
       color: #f8fafc;
     }
     .hero-cta {
       display: inline-block;
-      padding: 14px 28px;
+      padding: 12px 26px;
       border-radius: 9999px;
       background: #ffffff;
       color: #4f46e5;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       text-decoration: none;
     }
+    .stat-strip {
+      max-width: 1200px;
+      margin: 24px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .stat-cell {
+      padding: 14px 20px;
+      border-right: 1px solid #e2e8f0;
+    }
+    .stat-cell:last-child { border-right: none; }
     .cards-section {
       max-width: 1200px;
-      margin: 40px auto 28px;
+      margin: 24px auto 20px;
       padding: 0 32px;
       display: flex;
       align-items: flex-start;
@@ -105,22 +135,30 @@
       flex: 1;
       position: relative;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #cbd5e1;
       border-radius: 26px;
-      padding: 26px 24px;
+      padding: 24px;
     }
     .card.tall-card {
-      min-height: 185px;
+      min-height: 190px;
     }
     .card.alpha-card {
       background: rgba(255, 255, 255, 0.55);
       min-height: 132px;
     }
+    .nested-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      min-height: 64px;
+    }
     .card h3 {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .card p {
       font-size: 14px;
@@ -140,13 +178,27 @@
       padding: 5px 12px;
       border-radius: 9999px;
     }
+    .indexed-list {
+      max-width: 1200px;
+      margin: 12px auto 16px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .idx-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
     .overflow-ribbon {
-      margin: 20px 0 36px 48px;
+      margin: 14px 0 28px 48px;
       width: 1540px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 18px 28px;
+      padding: 14px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -172,19 +224,29 @@
   </header>
 
   <section class="hero" id="hero-banner">
+    <span class="eyebrow">NEXT GEN PLATFORM</span>
     <h1>Unleash Next-Gen AI-Powered Workflows</h1>
-    <p>Automate your entire pipeline with intelligent agents designed for modern teams.</p>
+    <p id="wide-prose">Automate your entire operational pipeline with autonomous cloud agents engineered to orchestrate complex distributed workloads across enterprise teams without manual configuration overhead.</p>
     <a class="hero-cta" href="#start">Start Free Trial</a>
+  </section>
+
+  <section class="stat-strip" id="cliche-stats">
+    <div class="stat-cell"><strong>18ms</strong><div>Latency</div></div>
+    <div class="stat-cell"><strong>99.99%</strong><div>Uptime</div></div>
+    <div class="stat-cell"><strong>1.2s</strong><div>Deploy</div></div>
+    <div class="stat-cell"><strong>0 B</strong><div>Overhead</div></div>
   </section>
 
   <section class="cards-section" id="features">
     <article class="card tall-card">
+      <span class="eyebrow-dark">ROUTING LAYER</span>
       <span class="floating-badge" id="overlap-badge">POPULAR</span>
       <h3 id="overlap-heading">Autonomous Routing</h3>
-      <p>Route incoming requests across distributed worker pools with zero manual rules and full failover diagnostics.</p>
+      <div class="nested-box" id="nested-inner">Route incoming requests across worker pools.</div>
     </article>
 
     <article class="card alpha-card">
+      <span class="eyebrow-dark">TELEMETRY SUITE</span>
       <h3>Real-Time Telemetry</h3>
       <p class="low-contrast-copy" id="faded-description">
         Inspect every model invocation, token budget, and latency percentile from one panel.
@@ -192,9 +254,18 @@
     </article>
 
     <article class="card">
-      <h4 id="skipped-heading" style="font-size:19px;font-weight:700;color:#0f172a;margin-bottom:10px;">Enterprise Controls</h4>
-      <p>Enforce role-based permissions, audit trails, and deterministic retention policies.</p>
+      <span class="eyebrow-dark">SECURITY CORE</span>
+      <h4 id="skipped-heading" style="font-size:18px;font-weight:700;color:#0f172a;margin-bottom:8px;">Enterprise Controls</h4>
+      <p>Enforce role-based permissions and retention policies.</p>
+      <img class="missing-alt-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='20' height='20' fill='%236366f1'/%3E%3C/svg%3E" width="20" height="20" />
+      <img class="missing-alt-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='20' height='20' fill='%236366f1'/%3E%3C/svg%3E" width="20" height="20" />
     </article>
+  </section>
+
+  <section class="indexed-list" id="cliche-indices">
+    <div class="idx-item"><span>01</span><strong>Edge ingest</strong></div>
+    <div class="idx-item"><span>02</span><strong>Live limits</strong></div>
+    <div class="idx-item"><span>03</span><strong>Audit sync</strong></div>
   </section>
 
   <section class="overflow-ribbon" id="metrics-overflow">

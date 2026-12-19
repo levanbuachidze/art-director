@@ -153,6 +153,7 @@ export interface AuditIssue {
   message: string;
   details: string;
   suggestedFix: string;
+  count?: number;
   rect?: AuditRect;
 }
 
@@ -182,6 +183,8 @@ export interface CheckUiOptions {
   viewport?: ViewportSize;
   viewportPreset?: ViewportPreset;
   screenshotPath?: string;
+  cleanScreenshotPath?: string;
+  annotate?: boolean;
   fullPage?: boolean;
   timeoutMs?: number;
   styleId?: string;
@@ -194,6 +197,9 @@ export interface CheckUiMetrics {
   loadedFonts: string[];
   failedFonts: string[];
   brokenImages: number;
+  h1FontSizePx: number | null;
+  bodyFontSizePx: number;
+  borderedBoxCount: number;
   totalElementsChecked: number;
 }
 
@@ -210,6 +216,9 @@ export interface CheckUiResult {
   issues: AuditIssue[];
   diff?: AuditDiff;
   screenshotPath?: string;
+  cleanScreenshotPath?: string;
+  visualCritiqueChecklist: string[];
+  critiqueReminder: string;
   metrics: CheckUiMetrics;
 }
 

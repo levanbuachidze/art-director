@@ -2,15 +2,15 @@
   {
     "id": "swiss-editorial",
     "name": "Swiss Editorial",
-    "tagline": "Warm archival paper, razor-sharp hairlines, high-contrast serif headlines, and restrained vermilion accents.",
-    "domains": ["editorial", "publishing", "fintech", "legal", "consulting", "agency", "news"],
-    "tones": ["editorial", "minimal", "authoritative", "refined", "timeless"],
+    "tagline": "Warm archival paper, commanding 72px-112px serif display type, generous negative space, and restrained vermilion accents.",
+    "domains": ["editorial", "publishing", "fintech", "developer-tools", "saas", "ai", "legal", "consulting", "agency", "news"],
+    "tones": ["editorial", "minimal", "authoritative", "refined", "timeless", "light"],
     "mode": "light",
     "palette": {
       "bg": "#F6F4EF",
       "surface": "#FFFFFF",
       "surfaceAlt": "#ECE8DF",
-      "text": "#121211",
+      "text": "#111110",
       "textMuted": "#57554E",
       "border": "#D8D3C8",
       "accent": "#C8371D",
@@ -23,44 +23,104 @@
       "bodyFont": "Plus Jakarta Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "400",
-      "trackingDisplay": "-0.025em",
-      "scaleRatio": 1.333,
+      "trackingDisplay": "-0.03em",
+      "scaleRatio": 1.414,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     },
     "radii": {
       "sm": "2px",
       "md": "4px",
-      "lg": "8px",
+      "lg": "6px",
       "pill": "9999px"
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "96px",
+      "sectionY": "112px",
       "containerMax": "1240px"
     },
     "motion": {
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "140ms",
       "durationBase": "240ms",
-      "philosophy": "Crisp mechanical transitions with zero bounce; prefer opacity and subtle hairline shifts."
+      "philosophy": "Crisp editorial transitions with zero bounce; let typography and negative space hold tension."
     },
     "antiPatterns": [
-      "No purple or neon gradients",
-      "No heavy drop shadows; use 1px structural borders instead",
-      "No centered 3-column generic icon feature cards"
+      "No purple gradients, glowing orbs, or centered 3-column icon cards",
+      "No small ALL-CAPS eyebrow labels repeated above every section heading",
+      "No 01-04 indexed capability lists or 4-column single-metric stat strips below the hero",
+      "No wrapping every text block in uniform 1px bordered boxes or nested cards",
+      "No dead static CSS bar charts or fake telemetry sparklines"
     ],
     "signatureDetails": [
-      "1px horizontal section rules with uppercase monospace indices (01, 02, 03)",
-      "Tightly tracked editorial serif display headlines paired with neutral sans body",
-      "Tabular numerals on all metrics and financial figures"
+      "Oversized display H1 (68px-104px, >= 4x body size) anchored directly on open warm paper",
+      "Borderless asymmetric two-column editorial spreads separated by generous whitespace and occasional full-bleed rules",
+      "Restrained vermilion accent reserved strictly for the primary action and active interactive state"
+    ]
+  },
+  {
+    "id": "architectural-mono",
+    "name": "Architectural Mono",
+    "tagline": "Stark gallery white, deep carbon ink, hairline technical dividers, and international cobalt with zero card clutter.",
+    "domains": ["developer-tools", "infrastructure", "ai", "hardware", "robotics", "systems", "cloud", "database", "architecture"],
+    "tones": ["minimal", "technical", "precise", "architectural", "clean", "light"],
+    "mode": "light",
+    "palette": {
+      "bg": "#FFFFFF",
+      "surface": "#F5F6F8",
+      "surfaceAlt": "#EBEEF2",
+      "text": "#0A0B0D",
+      "textMuted": "#4B525E",
+      "border": "#D4D9E1",
+      "accent": "#0047FF",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#15803D"
+    },
+    "typography": {
+      "displayFont": "Archivo",
+      "bodyFont": "IBM Plex Sans",
+      "monoFont": "IBM Plex Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.35,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    },
+    "radii": {
+      "sm": "0px",
+      "md": "2px",
+      "lg": "4px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "104px",
+      "containerMax": "1280px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "durationFast": "110ms",
+      "durationBase": "190ms",
+      "philosophy": "Direct, zero-overshoot state changes built for engineering clarity."
+    },
+    "antiPatterns": [
+      "No generic dark-slate dev-tool clone boxes with glowing accents",
+      "No repeated ALL-CAPS micro-eyebrow labels above every heading",
+      "No 01-04 numbered feature rows or 4-column KPI strips under the hero",
+      "No nested bordered containers or bubbly 24px card grids",
+      "No fake static progress bars or faux-live telemetry charts"
+    ],
+    "signatureDetails": [
+      "High-impact geometric sans H1 (64px-88px) set tight directly on pure white",
+      "Full-bleed tonal band (#F5F6F8) housing one real interactive code/state explorer",
+      "Open typographic feature spreads with zero card chrome and strict 62ch prose measure"
     ]
   },
   {
     "id": "obsidian-terminal",
-    "name": "Obsidian Terminal",
-    "tagline": "Engineered dark graphite surfaces, crisp 1px borders, and high-visibility signal amber for developer tooling.",
-    "domains": ["developer-tools", "infrastructure", "ai", "security", "cloud", "devtools", "cli", "database"],
-    "tones": ["technical", "dark", "precise", "sharp", "engineered"],
+    "name": "Obsidian Studio",
+    "tagline": "Layered studio obsidian with subtle directional depth, commanding light display type, and disciplined amber focus.",
+    "domains": ["developer-tools", "infrastructure", "security", "devtools", "cli", "database", "gaming", "audio"],
+    "tones": ["dark", "studio", "engineered", "dramatic", "sharp"],
     "mode": "dark",
     "palette": {
       "bg": "#0B0D10",
@@ -79,8 +139,8 @@
       "bodyFont": "IBM Plex Sans",
       "monoFont": "IBM Plex Mono",
       "displayWeight": "600",
-      "trackingDisplay": "-0.03em",
-      "scaleRatio": 1.25,
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.35,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     },
     "radii": {
@@ -91,24 +151,26 @@
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "88px",
+      "sectionY": "104px",
       "containerMax": "1280px"
     },
     "motion": {
       "easing": "cubic-bezier(0.2, 0, 0, 1)",
       "durationFast": "120ms",
-      "durationBase": "200ms",
-      "philosophy": "Fast, utility-first state feedback; avoid decorative ambient floating animations."
+      "durationBase": "220ms",
+      "philosophy": "Crisp interactive state transitions; zero ambient floating blobs or decorative pulse rings."
     },
     "antiPatterns": [
-      "No glowing purple or cyan neon radial blurs behind cards",
-      "No glassmorphism blur cards over busy backgrounds",
-      "No stock 3D abstract blobs"
+      "No flat 1px gray boxes around every paragraph or box-inside-box clutter",
+      "No 4-column stat strips or 01-04 indexed capability rows",
+      "No repeated ALL-CAPS eyebrow tags above every section heading",
+      "No purple/cyan neon radial glows or glassmorphism blur cards",
+      "No dead static CSS charts pretending to be live telemetry"
     ],
     "signatureDetails": [
-      "Subtle 1px inner top highlight on elevated dark panels",
-      "Copyable CLI command blocks integrated directly into the hero",
-      "Monospace metadata labels with strict column alignment"
+      "Subtle top-lit directional surface depth reserved for a single focal interactive workspace",
+      "Bold 56px-80px open display typography without surrounding card frames",
+      "Signal amber used sparingly for primary action and active interactive controls"
     ]
   },
   {
@@ -135,8 +197,8 @@
       "bodyFont": "DM Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "500",
-      "trackingDisplay": "-0.02em",
-      "scaleRatio": 1.3,
+      "trackingDisplay": "-0.025em",
+      "scaleRatio": 1.35,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap"
     },
     "radii": {
@@ -147,7 +209,7 @@
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "96px",
+      "sectionY": "104px",
       "containerMax": "1200px"
     },
     "motion": {
@@ -157,22 +219,23 @@
       "philosophy": "Unhurried, natural deceleration without overshoot."
     },
     "antiPatterns": [
-      "No pure #000000 black text on pure #FFFFFF white backgrounds",
-      "No saturated lime-green eco cliches",
-      "No cluttered badge strips above headlines"
+      "No purple gradients or saturated lime-green eco cliches",
+      "No eyebrow spam or pill badges stacked above headlines",
+      "No 4-stat strips, 01-04 indexed lists, or uniform card grids",
+      "No box-inside-box borders or fake animated gauges"
     ],
     "signatureDetails": [
-      "Generous 60-68ch reading measure for narrative copy",
-      "Tinted forest-green primary actions with high-contrast white labels",
-      "Editorial photography framed with crisp 1px borders and captions"
+      "Expressive optical-size Newsreader headlines (60px-88px) with 60ch-65ch narrative prose",
+      "Tonal linen-to-stone full-bleed section rhythm rather than boxed cards",
+      "Deep forest-green primary actions with crisp white contrast"
     ]
   },
   {
-    "id": "industrial-grid",
-    "name": "Industrial Grid",
-    "tagline": "Cool architectural concrete, stark modular frames, and international signal blue.",
-    "domains": ["hardware", "robotics", "manufacturing", "architecture", "logistics", "enterprise", "automotive"],
-    "tones": ["industrial", "minimal", "technical", "structured", "bold"],
+    "id": "hardware-manual",
+    "name": "Hardware Manual",
+    "tagline": "Concrete field-manual utility, stark unrounded diagrams, and utilitarian international orange.",
+    "domains": ["hardware", "manufacturing", "logistics", "enterprise", "automotive", "aerospace", "industrial"],
+    "tones": ["industrial", "utilitarian", "bold", "structured", "raw"],
     "mode": "light",
     "palette": {
       "bg": "#EAECEF",
@@ -180,8 +243,8 @@
       "surfaceAlt": "#DFE3E8",
       "text": "#0F1318",
       "textMuted": "#4B5563",
-      "border": "#C5CCD6",
-      "accent": "#0047FF",
+      "border": "#BCC4CF",
+      "accent": "#D9480F",
       "accentText": "#FFFFFF",
       "danger": "#DC2626",
       "success": "#15803D"
@@ -203,30 +266,31 @@
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "84px",
+      "sectionY": "92px",
       "containerMax": "1320px"
     },
     "motion": {
       "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
-      "durationFast": "110ms",
-      "durationBase": "190ms",
-      "philosophy": "Snappy, precision-machined transitions; zero decorative bounce."
+      "durationFast": "100ms",
+      "durationBase": "180ms",
+      "philosophy": "Mechanical snap transitions; zero decorative bounce."
     },
     "antiPatterns": [
-      "No soft pastel gradients or pill-heavy consumer UI",
-      "No rounded 24px bubbly cards",
-      "No vague marketing buzzwords in place of real specifications"
+      "No soft pastel gradients, rounded 24px cards, or pill-heavy consumer UI",
+      "No repeated ALL-CAPS eyebrow clutter above every heading",
+      "No 01-04 boilerplate feature lists or generic 4-stat strips",
+      "No fake static telemetry widgets substituting for real specifications"
     ],
     "signatureDetails": [
-      "Visible 1px structural grid lines dividing specification cells",
-      "Zero-radius or 2px-radius technical containers",
-      "Dense monospace technical spec tables with unit alignment"
+      "Zero-radius architectural bands alternating concrete and pure white",
+      "Dense tabular specification sheets paired with crisp schematic diagrams",
+      "Oversized left-anchored typography with high visual hierarchy"
     ]
   },
   {
     "id": "nocturne-luxury",
     "name": "Nocturne Luxury",
-    "tagline": "Warm pitch obsidian, understated espresso elevation, and brushed champagne brass.",
+    "tagline": "Warm pitch obsidian, understated espresso depth, and brushed champagne brass with gallery pacing.",
     "domains": ["luxury", "hospitality", "fashion", "portfolio", "creative", "studio", "real-estate"],
     "tones": ["luxury", "dark", "editorial", "dramatic", "refined"],
     "mode": "dark",
@@ -247,8 +311,8 @@
       "bodyFont": "Manrope",
       "monoFont": "JetBrains Mono",
       "displayWeight": "500",
-      "trackingDisplay": "-0.015em",
-      "scaleRatio": 1.35,
+      "trackingDisplay": "-0.02em",
+      "scaleRatio": 1.4,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap"
     },
     "radii": {
@@ -259,30 +323,30 @@
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "112px",
+      "sectionY": "120px",
       "containerMax": "1240px"
     },
     "motion": {
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "200ms",
       "durationBase": "360ms",
-      "philosophy": "Slow, deliberate transitions with high negative space and calm pacing."
+      "philosophy": "Slow, deliberate editorial pacing with high negative space."
     },
     "antiPatterns": [
-      "No harsh cold blue-black (#000B1A) backgrounds",
-      "No flashy gold metallic gradients or drop shadows",
-      "No crowded UI chrome competing with imagery"
+      "No cold blue-black SaaS dashboards or glowing purple blurs",
+      "No eyebrow spam, 01-04 feature lists, or 4-column metric banners",
+      "No cluttered bordered cards competing with imagery"
     ],
     "signatureDetails": [
-      "Oversized serif display headlines with generous vertical breathing room",
-      "Hairline champagne borders at low contrast for subtle framing",
-      "Asymmetric editorial image captions set in tracked uppercase sans"
+      "Monumental serif display headlines (72px-112px) with generous vertical breathing room",
+      "Borderless editorial photo and text spreads separated by calm negative space",
+      "Warm champagne accent reserved for single focal interactions"
     ]
   },
   {
     "id": "clinical-precision",
     "name": "Clinical Precision",
-    "tagline": "Crisp alabaster canvas, disciplined cobalt accents, and high-legibility hierarchy for data-dense products.",
+    "tagline": "Crisp alabaster canvas, disciplined cobalt accents, and effortless legibility for data-dense products.",
     "domains": ["healthcare", "biotech", "saas", "analytics", "b2b", "compliance", "hr", "productivity"],
     "tones": ["clinical", "clean", "trustworthy", "minimal", "modern"],
     "mode": "light",
@@ -303,100 +367,45 @@
       "bodyFont": "IBM Plex Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "700",
-      "trackingDisplay": "-0.025em",
-      "scaleRatio": 1.25,
+      "trackingDisplay": "-0.03em",
+      "scaleRatio": 1.333,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
     },
     "radii": {
       "sm": "4px",
-      "md": "8px",
-      "lg": "12px",
+      "md": "6px",
+      "lg": "10px",
       "pill": "9999px"
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "84px",
+      "sectionY": "96px",
       "containerMax": "1280px"
     },
     "motion": {
       "easing": "cubic-bezier(0.2, 0, 0, 1)",
       "durationFast": "130ms",
       "durationBase": "220ms",
-      "philosophy": "Predictable, low-motion feedback prioritizing scannability and reduced motion."
+      "philosophy": "Predictable, low-motion feedback prioritizing scannability."
     },
     "antiPatterns": [
-      "No indigo-to-violet gradient buttons",
-      "No decorative illustrations substituting for real product UI",
-      "No low-contrast light gray text on slate surfaces"
+      "No indigo-to-violet gradient buttons or decorative illustrations",
+      "No box-inside-box nested containers or repeated micro-eyebrow labels",
+      "No 01-04 boilerplate lists or generic 4-stat strips below the hero",
+      "No fake static sparklines substituting for interactive product UI"
     ],
     "signatureDetails": [
-      "High-contrast surface separation using 1px slate borders rather than heavy shadows",
-      "Clear tabular data tables and status indicators with text labels",
-      "Strict 4px/8px spacing rhythm across forms, filters, and dashboards"
-    ]
-  },
-  {
-    "id": "neo-brutalist-press",
-    "name": "Neo-Brutalist Press",
-    "tagline": "Bone newsprint, unapologetic 2px ink borders, and vermilion-orange accents with print-poster energy.",
-    "domains": ["creative", "indie", "events", "media", "ecommerce", "music", "community", "design"],
-    "tones": ["brutalist", "bold", "playful", "loud", "independent"],
-    "mode": "light",
-    "palette": {
-      "bg": "#F4F1EA",
-      "surface": "#FFFFFF",
-      "surfaceAlt": "#E8E3D7",
-      "text": "#0D0D0D",
-      "textMuted": "#403E3A",
-      "border": "#0D0D0D",
-      "accent": "#E84A1B",
-      "accentText": "#FFFFFF",
-      "danger": "#C81E1E",
-      "success": "#15803D"
-    },
-    "typography": {
-      "displayFont": "Space Grotesk",
-      "bodyFont": "Work Sans",
-      "monoFont": "Space Mono",
-      "displayWeight": "700",
-      "trackingDisplay": "-0.035em",
-      "scaleRatio": 1.35,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap"
-    },
-    "radii": {
-      "sm": "0px",
-      "md": "2px",
-      "lg": "4px",
-      "pill": "9999px"
-    },
-    "spacing": {
-      "baseUnit": "8px",
-      "sectionY": "80px",
-      "containerMax": "1260px"
-    },
-    "motion": {
-      "easing": "cubic-bezier(0.2, 0, 0, 1)",
-      "durationFast": "90ms",
-      "durationBase": "150ms",
-      "philosophy": "Immediate tactile press states (2px translate offset) with zero blur."
-    },
-    "antiPatterns": [
-      "No soft blurry drop shadows",
-      "No pastel rainbow gradients",
-      "No illegible novelty display fonts for body copy"
-    ],
-    "signatureDetails": [
-      "Crisp 2px solid ink borders and hard 3px offset shadows on primary buttons",
-      "Oversized typographic section headers anchored to the left edge",
-      "High-contrast monochrome badges paired with a single vivid accent"
+      "Clean alabaster-to-white tonal shifts instead of heavy border boxes",
+      "Interactive product workflows with tabular numerals and clear states",
+      "Strict 60ch-68ch prose measure on all narrative copy"
     ]
   },
   {
     "id": "warm-terracotta",
     "name": "Warm Terracotta",
     "tagline": "Sunlit sand canvas, clay surfaces, and terracotta ink designed for human-centered consumer products.",
-    "domains": ["consumer", "food", "hospitality", "ecommerce", "wellness", "social", "travel", "lifestyle"],
-    "tones": ["warm", "friendly", "human", "inviting", "tactile"],
+    "domains": ["consumer", "food", "hospitality", "ecommerce", "wellness", "social", "travel", "lifestyle", "creative", "indie"],
+    "tones": ["warm", "friendly", "human", "inviting", "tactile", "bold"],
     "mode": "light",
     "palette": {
       "bg": "#FBF7F2",
@@ -415,36 +424,36 @@
       "bodyFont": "DM Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "600",
-      "trackingDisplay": "-0.02em",
-      "scaleRatio": 1.3,
+      "trackingDisplay": "-0.025em",
+      "scaleRatio": 1.35,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400&display=swap"
     },
     "radii": {
-      "sm": "6px",
-      "md": "10px",
-      "lg": "16px",
+      "sm": "4px",
+      "md": "8px",
+      "lg": "12px",
       "pill": "9999px"
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "92px",
+      "sectionY": "104px",
       "containerMax": "1220px"
     },
     "motion": {
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "150ms",
       "durationBase": "260ms",
-      "philosophy": "Warm, smooth reveals that respect prefers-reduced-motion."
+      "philosophy": "Warm, calm reveals that respect prefers-reduced-motion."
     },
     "antiPatterns": [
-      "No cold corporate blue or SaaS purple accents",
-      "No generic stock photos with artificial studio lighting",
-      "No pop-up discount modals on first paint"
+      "No cold corporate blue, SaaS purple gradients, or pop-up modals",
+      "No repeated ALL-CAPS eyebrow labels or 01-04 feature lists",
+      "No uniform 3-card icon grids or 4-column stat strips"
     ],
     "signatureDetails": [
-      "Expressive optical-size serif display headings paired with clean geometric sans",
-      "Warm sand-to-clay surface alternation between sections",
-      "Generous touch targets (44px+) on all controls and purchase buttons"
+      "Commanding optical-size Fraunces display headlines (64px-92px) on warm sand",
+      "Full-bleed sand-to-clay tonal section alternation with minimal borders",
+      "Generous touch targets (44px+) on consumer controls"
     ]
   }
 ]

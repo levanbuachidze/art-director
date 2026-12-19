@@ -12,6 +12,8 @@ function parseCliArgs(argv: string[]): {
   mode: "mcp" | "check" | "extract" | "init" | "help";
   url?: string;
   out?: string;
+  cleanOut?: string;
+  annotate?: boolean;
   styleId?: string;
   width?: number;
   height?: number;
@@ -86,6 +88,8 @@ function parseCliArgs(argv: string[]): {
       mode: "check",
       url: argv[checkIdx + 1],
       out: getFlagValue("--out"),
+      cleanOut: getFlagValue("--clean-out"),
+      annotate: argv.includes("--no-annotate") || argv.includes("--clean") ? false : true,
       styleId: getFlagValue("--style"),
       width: widthRaw ? Number(widthRaw) : undefined,
       height: heightRaw ? Number(heightRaw) : undefined,
@@ -141,6 +145,8 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
       args.width && args.height ? { width: args.width, height: args.height } : undefined,
     viewportPreset: args.viewportPreset,
     screenshotPath: args.out,
+    cleanScreenshotPath: args.cleanOut,
+    annotate: args.annotate,
     fullPage: args.fullPage,
     styleId: args.styleId,
   });
@@ -158,17 +164,20 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
             category: i.category,
             selector: i.selector,
             message: i.message,
+            ...(i.count && i.count > 1 ? { count: i.count } : {}),
             suggestedFix: i.suggestedFix,
           })),
+          visualCritiqueChecklist: result.visualCritiqueChecklist,
         }
       : result;
     process.stdout.write(`${serializeJson(payload, args.compact)}\n`);
   } else if (args.compact) {
     const status = result.passed ? "PASS" : "FAIL";
     const summaryLine = `${status} ${result.score}/100 (${result.summary.errors}E/${result.summary.warnings}W) ${result.url}`;
-    const issueLines = result.issues.map(
-      (i) => `- [${i.severity[0].toUpperCase()}:${i.category}] ${i.selector}: ${i.message} -> ${i.suggestedFix}`,
-    );
+    const issueLines = result.issues.map((i) => {
+      const countSuffix = i.count && i.count > 1 ? ` (x${i.count})` : "";
+      return `- [${i.severity[0].toUpperCase()}:${i.category}] ${i.selector}${countSuffix}: ${i.message} -> ${i.suggestedFix}`;
+    });
     process.stdout.write(`${[summaryLine, ...issueLines].join("\n")}\n`);
   } else {
     const lines: string[] = [
@@ -186,20 +195,25 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
       );
     }
 
+    if (result.cleanScreenshotPath) {
+      lines.push(`Clean:    ${result.cleanScreenshotPath}`);
+    }
     if (result.screenshotPath) {
-      lines.push(`Redline:  ${result.screenshotPath}`);
+      lines.push(`${args.annotate === false ? "Preview" : "Redline"}:  ${result.screenshotPath}`);
     }
 
     if (result.issues.length > 0) {
       lines.push("");
       result.issues.forEach((issue, index) => {
+        const countSuffix = issue.count && issue.count > 1 ? ` (x${issue.count})` : "";
         lines.push(
-          `  #${index + 1} [${issue.severity.toUpperCase()}] [${issue.category}] ${issue.selector}: ${issue.message}`,
+          `  #${index + 1} [${issue.severity.toUpperCase()}] [${issue.category}] ${issue.selector}${countSuffix}: ${issue.message}`,
         );
         lines.push(`      Fix: ${issue.suggestedFix}`);
       });
     }
 
+    lines.push("", `Critique: ${result.critiqueReminder}`);
     process.stdout.write(`${lines.join("\n")}\n`);
   }
 
@@ -270,7 +284,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "0.3.0",
+    version: "0.4.0",
   });
 
   server.registerTool(
@@ -381,12 +395,20 @@ async function startMcpServer(): Promise<void> {
         screenshotPath: z
           .string()
           .optional()
-          .describe("Optional output path to save a redline-annotated PNG screenshot"),
+          .describe("Optional output path to save a screenshot (annotated redline by default; set annotate: false for clean)"),
+        cleanScreenshotPath: z
+          .string()
+          .optional()
+          .describe("Optional output path to save a clean, unannotated preview screenshot (never includes audit HUD)"),
+        annotate: z
+          .boolean()
+          .optional()
+          .describe("Whether to draw redline boxes and audit HUD on screenshotPath (default: true; set false for clean preview)"),
         fullPage: z.boolean().optional().describe("Capture full scrollable page when saving screenshot"),
         styleId: z
           .string()
           .optional()
-          .describe("Optional style ID (e.g. obsidian-craft, obsidian-terminal, swiss-editorial) to enforce palette, font, and radius compliance"),
+          .describe("Optional style ID (e.g. swiss-editorial, architectural-mono, obsidian-craft) to enforce palette, font, and radius compliance"),
         expectedTokens: z
           .object({
             allowedColors: z.array(z.string()).optional(),
@@ -397,12 +419,14 @@ async function startMcpServer(): Promise<void> {
           .describe("Optional custom token compliance rules (allowedColors hex list, allowedFonts, maxRadiusPx)"),
       },
     },
-    async ({ url, viewport, width, height, screenshotPath, fullPage, styleId, expectedTokens }) => {
+    async ({ url, viewport, width, height, screenshotPath, cleanScreenshotPath, annotate, fullPage, styleId, expectedTokens }) => {
       const result = await checkUi({
         url,
         viewport: width && height ? { width, height } : undefined,
         viewportPreset: viewport,
         screenshotPath,
+        cleanScreenshotPath,
+        annotate,
         fullPage,
         styleId,
         expectedTokens,
@@ -438,8 +462,10 @@ async function main(): Promise<void> {
         "  --json             Output machine-readable JSON",
         "",
         "Options for --check:",
-        "  --out <path>       Save redline-annotated PNG screenshot",
-        "  --style <id>       Enforce style compliance (e.g. obsidian-craft, swiss-editorial)",
+        "  --out <path>       Save screenshot (redline overlay by default; pass --clean for unannotated)",
+        "  --clean-out <path> Save a clean unannotated preview screenshot (zero HUD)",
+        "  --clean            Disable redline boxes and audit HUD on --out",
+        "  --style <id>       Enforce style compliance (e.g. swiss-editorial, obsidian-craft)",
         "  --viewport <mode>  desktop (1440x900) | tablet (768x1024) | mobile (390x844)",
         "  --width <px>       Custom viewport width",
         "  --height <px>      Custom viewport height",

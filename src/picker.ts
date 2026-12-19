@@ -24,6 +24,8 @@ export function loadStyles(): DesignStyle[] {
 
 const STYLE_ID_ALIASES: Record<string, string> = {
   "obsidian-craft": "obsidian-terminal",
+  "obsidian-studio": "obsidian-terminal",
+  "industrial-grid": "hardware-manual",
 };
 
 export function getStyleById(styleId: string): DesignStyle | undefined {

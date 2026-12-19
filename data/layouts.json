@@ -1,124 +1,119 @@
 [
   {
     "id": "landing-asymmetric-editorial",
-    "name": "Asymmetric Editorial Landing",
+    "name": "Editorial Asymmetric Landing",
     "pageType": "landing",
-    "summary": "Replaces the generic centered hero + 3-icon-card template with an asymmetric 12-column editorial composition.",
-    "gridSystem": "12-column CSS Grid, 24px gutter, max-width 1240px, 24px outer padding on mobile / 48px on desktop.",
-    "aboveTheFoldRule": "Headline, concrete value proposition, primary CTA, and one real product artifact or visual must fit within 1440x900 without vertical clipping.",
+    "summary": "Varied-rhythm architectural landing page pairing monumental display typography with a real interactive showcase and borderless narrative spreads.",
+    "gridSystem": "12-column CSS Grid, 32px gutter, max-width 1240px, alternating open whitespace and full-bleed tonal bands.",
+    "aboveTheFoldRule": "Commanding H1 (>= 64px, >= 3.5x body size), concise value statement, single primary CTA, and the start of a real interactive artifact must anchor 1440x900.",
     "sections": [
       {
         "id": "nav",
-        "name": "Compact Utility Bar",
-        "grid": "Single row, max 5 links, 64px height, 1px bottom hairline",
-        "purpose": "Immediate orientation without mega-menu clutter",
-        "antiClicheRule": "Never pack 8+ links or a search input into a marketing header.",
-        "elements": ["Wordmark", "3-4 top-level links", "Single primary action button"]
+        "name": "Quiet Utility Header",
+        "grid": "Single row, max 4 links, 64px height, subtle bottom hairline",
+        "purpose": "Immediate orientation with zero mega-menu clutter",
+        "antiClicheRule": "Never cram announcement bars, search boxes, or 8+ links into a marketing nav.",
+        "elements": ["Wordmark", "3 concise links", "1 primary action"]
       },
       {
         "id": "hero",
-        "name": "Asymmetric Split Hero",
-        "grid": "7 columns left (copy + action) / 5 columns right (real product frame or editorial visual)",
-        "purpose": "Establish what the product does in under 5 seconds",
-        "antiClicheRule": "No centered hero with a glowing pill badge ('Introducing v2.0') above a purple gradient headline.",
-        "elements": ["Left-aligned H1 (max 10 words)", "Concrete 2-line subcopy", "Primary + secondary action", "Framed live preview or crisp diagram"]
+        "name": "Monumental Typographic Split",
+        "grid": "7 columns open display typography / 5 columns live interactive control panel (zero eyebrow pill above H1)",
+        "purpose": "Establish unmistakable visual hierarchy and prove the software works immediately",
+        "antiClicheRule": "No timid 40px headline, no floating pill badge above H1, no dead static CSS bar chart.",
+        "elements": ["Monumental H1 (64px-96px)", "Tight 50ch lead paragraph", "Primary CTA + plain secondary link", "Interactive state-switching product demo"]
       },
       {
-        "id": "proof-ledger",
-        "name": "Quantitative Proof Strip",
-        "grid": "4-column bordered ledger with 1px vertical dividers",
-        "purpose": "Replace generic greyed-out logo soup with verifiable metrics or named customers",
-        "antiClicheRule": "No infinite scrolling marquee of fake or illegible logos.",
-        "elements": ["3-4 tabular metrics with units", "Short factual context line per metric"]
+        "id": "tonal-band",
+        "name": "Full-Bleed Interactive Proof Band",
+        "grid": "Full-bleed tonal shift (var(--surface-alt)) containing a 5/7 split: concrete thesis left, interactive scenario/code switcher right",
+        "purpose": "Break vertical monotony with a full-bleed surface change and real user-driven proof",
+        "antiClicheRule": "Ban the 4-column single-metric stat strip directly under the hero.",
+        "elements": ["Short thesis heading (no ALL-CAPS eyebrow)", "Interactive mode/scenario tabs", "Live output/state panel"]
       },
       {
-        "id": "capability-matrix",
-        "name": "Indexed Capability Rows",
-        "grid": "Full-width stacked rows: 2-col index (01) + 4-col title + 6-col concrete detail and visual",
-        "purpose": "Explain core workflows with depth instead of shallow 3-column icon cards",
-        "antiClicheRule": "Ban the 3-card symmetrical icon-in-a-circle grid.",
-        "elements": ["Monospace section index", "Specific capability headline", "Concrete outcome copy", "Code or UI snippet"]
+        "id": "narrative-spread",
+        "name": "Borderless Editorial Spread",
+        "grid": "Asymmetric 4-column sticky headline left / 7-column open prose + pull-quote + spec callouts right (zero card borders)",
+        "purpose": "Explain architecture and trade-offs with depth and generous whitespace",
+        "antiClicheRule": "Ban 01-04 indexed capability lists, 3-column icon cards, and wrapping every block in 1px boxes.",
+        "elements": ["Left-anchored section title", "2-3 concise open narrative blocks (<= 62ch)", "Single crisp technical table or pull metric"]
       },
       {
-        "id": "closing-cta",
-        "name": "Direct Conversion Band",
-        "grid": "8-col statement + 4-col action stack inside a single framed surface",
-        "purpose": "Clear next step without manipulative urgency",
-        "antiClicheRule": "No full-width neon gradient CTA banner.",
-        "elements": ["Direct headline", "Single primary CTA", "Transparent pricing or install command"]
-      },
-      {
-        "id": "footer",
-        "name": "Colophon Footer",
-        "grid": "4 columns: brand/colophon + 3 concise link groups",
-        "purpose": "Clean navigation and legal links",
-        "antiClicheRule": "No bloated 6-column SEO link farms.",
-        "elements": ["Wordmark + one-line summary", "Product links", "Docs links", "Legal + copyright"]
+        "id": "closing-band",
+        "name": "Direct Conversion Colophon",
+        "grid": "Full-width top hairline, 8-column statement + 4-column action stack, compact 3-column footer below",
+        "purpose": "Clear next step and quiet navigation",
+        "antiClicheRule": "No neon gradient CTA banner or bloated 6-column link farm.",
+        "elements": ["Direct headline", "Primary CTA", "Copyable install or transparent pricing note", "Compact footer links"]
       }
     ],
     "avoid": [
-      "Centered purple gradient hero with floating 3D shapes",
-      "Three identical rounded cards with Lucide icons in tinted circles",
-      "Fake testimonial carousels with stock headshots",
-      "Horizontal scrolling overflow on any viewport width"
+      "Centered purple gradient hero or floating 3D blobs",
+      "4-column single-metric stat strip directly below the hero",
+      "01-04 numbered capability rows",
+      "Small ALL-CAPS eyebrow labels above every section heading",
+      "Wrapping every section and paragraph in uniform 1px bordered boxes",
+      "Dead static CSS mock charts with no real interactivity"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6 lg:px-12\">\n      <a href=\"/\" class=\"font-mono text-sm font-semibold tracking-tight\">BRAND</a>\n      <nav class=\"flex items-center gap-7 text-sm text-[var(--muted)]\">\n        <a href=\"#capabilities\" class=\"hover:text-[var(--ink)]\">Capabilities</a>\n        <a href=\"#pricing\" class=\"hover:text-[var(--ink)]\">Pricing</a>\n        <a href=\"#docs\" class=\"hover:text-[var(--ink)]\">Docs</a>\n        <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-fg)]\">Get started</a>\n      </nav>\n    </div>\n  </header>\n  <main class=\"mx-auto max-w-[1240px] px-6 lg:px-12\">\n    <section class=\"grid grid-cols-1 items-center gap-12 py-16 lg:grid-cols-12\">\n      <div class=\"lg:col-span-7\">\n        <h1 class=\"text-5xl font-semibold leading-[1.05] tracking-tight\">Concrete headline in under ten words.</h1>\n        <p class=\"mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--muted)]\">Specific value proposition stating what the software does and for whom.</p>\n        <div class=\"mt-8 flex items-center gap-4\">\n          <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-fg)]\">Start free</a>\n          <a href=\"#docs\" class=\"rounded border border-[var(--border)] px-5 py-3 text-sm font-medium\">Read documentation</a>\n        </div>\n      </div>\n      <div class=\"rounded border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-5\">\n        <!-- Live product frame or real telemetry ledger -->\n      </div>\n    </section>\n    <section class=\"grid grid-cols-2 border-y border-[var(--border)] md:grid-cols-4\">\n      <div class=\"border-r border-[var(--border)] p-5\"><div class=\"font-mono text-2xl tabular-nums\">0.4ms</div><div class=\"mt-1 text-xs text-[var(--muted)]\">p99 ingest</div></div>\n      <div class=\"border-r border-[var(--border)] p-5\"><div class=\"font-mono text-2xl tabular-nums\">99.99%</div><div class=\"mt-1 text-xs text-[var(--muted)]\">ledger parity</div></div>\n      <div class=\"border-r border-[var(--border)] p-5\"><div class=\"font-mono text-2xl tabular-nums\">14M/s</div><div class=\"mt-1 text-xs text-[var(--muted)]\">peak throughput</div></div>\n      <div class=\"p-5\"><div class=\"font-mono text-2xl tabular-nums\">0</div><div class=\"mt-1 text-xs text-[var(--muted)]\">dropped events</div></div>\n    </section>\n    <section id=\"capabilities\" class=\"divide-y divide-[var(--border)] py-12\">\n      <div class=\"grid grid-cols-1 gap-6 py-8 md:grid-cols-12\">\n        <div class=\"font-mono text-xs text-[var(--muted)] md:col-span-2\">01</div>\n        <h2 class=\"text-xl font-semibold md:col-span-4\">Primary capability title</h2>\n        <p class=\"text-sm leading-relaxed text-[var(--muted)] md:col-span-6\">Concrete operational detail, constraints, and measurable outcome.</p>\n      </div>\n    </section>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6 lg:px-12\">\n      <a href=\"/\" class=\"font-mono text-sm font-semibold tracking-tight\">Brand</a>\n      <nav class=\"flex items-center gap-8 text-sm text-[var(--muted)]\">\n        <a href=\"#demo\" class=\"hover:text-[var(--ink)]\">Product</a>\n        <a href=\"#architecture\" class=\"hover:text-[var(--ink)]\">Architecture</a>\n        <a href=\"#docs\" class=\"hover:text-[var(--ink)]\">Docs</a>\n        <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-fg)]\">Start free</a>\n      </nav>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto grid max-w-[1240px] grid-cols-1 items-end gap-14 px-6 py-20 lg:grid-cols-12 lg:px-12\">\n      <div class=\"lg:col-span-7\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[0.98] tracking-[-0.03em] lg:text-7xl\">Meter API usage and stop overages before they bill.</h1>\n        <p class=\"mt-6 max-w-[50ch] text-base leading-relaxed text-[var(--muted)]\">Deterministic ingestion and real-time tenant spend caps that reconcile cleanly against Stripe without dropped events.</p>\n        <div class=\"mt-9 flex items-center gap-6\">\n          <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)]\">Deploy ledger</a>\n          <a href=\"#docs\" class=\"text-sm font-medium underline underline-offset-4\">Read specification</a>\n        </div>\n      </div>\n      <div id=\"demo\" class=\"rounded border border-[var(--border)] bg-[var(--surface)] p-6 lg:col-span-5\">\n        <!-- Real interactive state-switching widget (tabs, budget slider, or live simulator) -->\n      </div>\n    </section>\n    <section class=\"bg-[var(--surface-alt)] py-20\">\n      <div class=\"mx-auto grid max-w-[1240px] grid-cols-1 gap-12 px-6 lg:grid-cols-12 lg:px-12\">\n        <div class=\"lg:col-span-5\">\n          <h2 class=\"font-[var(--font-display)] text-4xl leading-tight tracking-tight\">Built for exact ledger parity, not approximate dashboards.</h2>\n        </div>\n        <div class=\"space-y-8 lg:col-span-6 lg:col-start-7\">\n          <div class=\"max-w-[60ch]\"><h3 class=\"text-lg font-semibold\">Idempotent edge ingestion</h3><p class=\"mt-2 text-sm leading-relaxed text-[var(--muted)]\">Deduplicate retried webhooks and gRPC streams inline with deterministic keys and sub-millisecond acknowledgement.</p></div>\n          <div class=\"max-w-[60ch] border-t border-[var(--border)] pt-6\"><h3 class=\"text-lg font-semibold\">Inline tenant spend caps</h3><p class=\"mt-2 text-sm leading-relaxed text-[var(--muted)]\">Evaluate budgets at request time so runaway workloads trigger hard cutoffs before invoices inflate.</p></div>\n        </div>\n      </div>\n    </section>\n  </main>\n</div>"
   },
   {
     "id": "saas-product-showcase",
     "name": "Product-First SaaS Showcase",
     "pageType": "saas",
-    "summary": "Leads with real software craft, interactive workflow tabs, and transparent pricing tables.",
-    "gridSystem": "12-column CSS Grid, 24px gutter, max-width 1280px, strict 8px baseline rhythm.",
-    "aboveTheFoldRule": "Show the actual application interface or terminal workflow above the fold alongside a crisp value statement.",
+    "summary": "Leads with monumental product positioning, a real interactive workspace frame, open narrative depth, and a transparent pricing table.",
+    "gridSystem": "12-column CSS Grid, 28px gutter, max-width 1280px, alternating open canvas and full-bleed workspace showcase.",
+    "aboveTheFoldRule": "Commanding H1 (>= 60px), 1-sentence capability summary, primary CTA, and the top of a real interactive product view above 900px.",
     "sections": [
       {
         "id": "nav",
-        "name": "Fixed Minimal Header",
-        "grid": "60px height, wordmark left, 4 links center, Sign In + Primary CTA right",
-        "purpose": "Fast navigation to docs, pricing, and signup",
-        "antiClicheRule": "Avoid transparent headers that lose contrast over scrolling content.",
-        "elements": ["Logo", "Product / Docs / Pricing / Changelog", "Sign in link", "Start button"]
+        "name": "Minimal Sticky Header",
+        "grid": "60px height, wordmark left, 3 links center, Sign In + Primary CTA right",
+        "purpose": "Fast navigation to interactive demo, pricing, and docs",
+        "antiClicheRule": "Keep solid background contrast over scrolled content; omit promotional announcement strips.",
+        "elements": ["Logo", "Demo / Pricing / Docs", "Sign in", "Primary button"]
       },
       {
         "id": "hero",
-        "name": "Left-Aligned Statement + Framed Workspace",
-        "grid": "Full 12-col: 8-col headline block followed by 12-col framed app screenshot/demo with 1px border",
-        "purpose": "Prove the software is real and well-crafted immediately",
-        "antiClicheRule": "Never use abstract wavy illustrations in place of the actual product UI.",
-        "elements": ["Direct H1", "1-sentence capability summary", "Primary CTA + CLI/demo trigger", "High-resolution product frame"]
+        "name": "Open Headline + Interactive Workspace Stage",
+        "grid": "Full 12-col: 9-col commanding display headline + action row, followed by a single elevated interactive workspace frame",
+        "purpose": "Let visitors click real tabs/states in the software immediately",
+        "antiClicheRule": "Never fake product screenshots with dead static CSS boxes or decorative wavy illustrations.",
+        "elements": ["Monumental H1 (60px-84px)", "1-sentence capability summary", "Primary CTA + CLI copy button", "Interactive workspace stage"]
       },
       {
-        "id": "workflow-tabs",
-        "name": "Interactive Workflow Breakdown",
-        "grid": "4-col vertical step selector on left / 8-col live state preview on right",
-        "purpose": "Walk through 3-4 real user jobs sequentially",
-        "antiClicheRule": "Do not repeat identical alternating left/right zig-zag walls of text.",
-        "elements": ["Selectable step list", "Contextual visual/code pane", "Key constraint or latency metric"]
+        "id": "workflow-spread",
+        "name": "Asymmetric Narrative & Interactive Switcher",
+        "grid": "5-col borderless narrative left / 7-col live state pane right on a full-bleed tonal surface",
+        "purpose": "Demonstrate real jobs sequentially without repetitive zig-zag cards",
+        "antiClicheRule": "No 01-04 indexed lists, no 4-stat strip, no eyebrow spam.",
+        "elements": ["Interactive scenario buttons", "Live changing preview/code output", "Concrete operational note"]
       },
       {
         "id": "comparison-table",
-        "name": "Transparent Tier Matrix",
-        "grid": "3 columns max with clear feature rows and aligned numbers",
+        "name": "Transparent Tier Ledger",
+        "grid": "Clean hairline comparison table (no boxed cards, no blinking MOST POPULAR pills)",
         "purpose": "Make pricing and limits immediately scannable",
-        "antiClicheRule": "No dark-pattern hidden enterprise limits or blinking 'MOST POPULAR' badges.",
-        "elements": ["Tier name + flat price", "Concrete usage limits", "Single action button per tier"]
+        "antiClicheRule": "No dark-pattern hidden enterprise limits or 3-card pricing boxes with drop shadows.",
+        "elements": ["Flat pricing rows", "Exact usage limits", "Single CTA per tier"]
       },
       {
         "id": "footer",
-        "name": "Compact Utility Footer",
-        "grid": "4-column grid with system status and documentation links",
-        "purpose": "Secondary navigation and trust signals",
-        "antiClicheRule": "No newsletter popup modals.",
-        "elements": ["Brand", "Documentation", "Security / Status", "Legal"]
+        "name": "Quiet Utility Footer",
+        "grid": "Top hairline, 4 concise columns with status and docs",
+        "purpose": "Secondary navigation and trust",
+        "antiClicheRule": "No newsletter popups.",
+        "elements": ["Brand", "Docs", "Status", "Legal"]
       }
     ],
     "avoid": [
-      "Vague headlines like 'Revolutionize Your Workflow with AI'",
-      "Bento grids crammed with decorative filler tiles",
-      "Tiny unreadable screenshots with faux-blur effects"
+      "Vague buzzword headlines ('Revolutionize Your Workflow')",
+      "4-column KPI strips or 01-04 indexed feature rows",
+      "Repeated small ALL-CAPS eyebrows above every heading",
+      "Box-inside-box nested borders"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]\">\n    <div class=\"mx-auto flex h-15 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-semibold tracking-tight\">Product</a>\n      <nav class=\"hidden gap-6 text-sm text-[var(--muted)] md:flex\">\n        <a href=\"#workflow\">Workflow</a><a href=\"#pricing\">Pricing</a><a href=\"#docs\">Docs</a>\n      </nav>\n      <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)]\">Open workspace</a>\n    </div>\n  </header>\n  <main class=\"mx-auto max-w-[1280px] px-6 lg:px-10\">\n    <section class=\"py-14\">\n      <div class=\"max-w-3xl\">\n        <h1 class=\"text-5xl font-semibold leading-tight tracking-tight\">Direct product headline without buzzwords.</h1>\n        <p class=\"mt-4 text-base text-[var(--muted)]\">One sentence defining the exact workflow solved and primary integration.</p>\n        <div class=\"mt-6 flex items-center gap-3\">\n          <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)]\">Start building</a>\n          <code class=\"rounded border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 font-mono text-xs\">npx product init</code>\n        </div>\n      </div>\n      <div class=\"mt-10 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]\">\n        <div class=\"flex h-10 items-center justify-between border-b border-[var(--border)] px-4 font-mono text-xs text-[var(--muted)]\"><span>workspace / live</span><span>p99 12ms</span></div>\n        <div class=\"grid min-h-[340px] grid-cols-12\"><!-- Framed live application UI --></div>\n      </div>\n    </section>\n    <section id=\"workflow\" class=\"grid grid-cols-1 gap-8 border-t border-[var(--border)] py-14 lg:grid-cols-12\">\n      <div class=\"divide-y divide-[var(--border)] border border-[var(--border)] lg:col-span-4\">\n        <button class=\"block w-full bg-[var(--surface)] p-5 text-left\"><span class=\"font-mono text-xs text-[var(--muted)]\">01</span><div class=\"mt-1 font-medium\">Ingest events</div></button>\n        <button class=\"block w-full p-5 text-left\"><span class=\"font-mono text-xs text-[var(--muted)]\">02</span><div class=\"mt-1 font-medium\">Enforce limits</div></button>\n      </div>\n      <div class=\"rounded border border-[var(--border)] bg-[var(--surface)] p-6 lg:col-span-8\"><!-- Active step detail pane --></div>\n    </section>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-semibold tracking-tight\">Product</a>\n      <nav class=\"hidden gap-7 text-sm text-[var(--muted)] md:flex\">\n        <a href=\"#stage\">Workspace</a><a href=\"#pricing\">Pricing</a><a href=\"#docs\">Docs</a>\n      </nav>\n      <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)]\">Open app</a>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto max-w-[1280px] px-6 py-16 lg:px-10\">\n      <div class=\"max-w-4xl\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[1.02] tracking-tight lg:text-7xl\">Direct product headline with unmistakable scale.</h1>\n        <p class=\"mt-5 max-w-[56ch] text-base text-[var(--muted)]\">One sentence defining the exact operational workflow solved and primary integration.</p>\n        <div class=\"mt-8 flex items-center gap-5\">\n          <a href=\"#start\" class=\"rounded bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-fg)]\">Start building</a>\n          <code class=\"font-mono text-xs text-[var(--muted)]\">npx product init</code>\n        </div>\n      </div>\n      <div id=\"stage\" class=\"mt-12 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]\">\n        <div class=\"flex h-11 items-center justify-between border-b border-[var(--border)] px-5 text-xs text-[var(--muted)]\"><span>Interactive workspace</span><div class=\"flex gap-4\"><button class=\"font-medium text-[var(--ink)]\">Live trace</button><button>Rules</button></div></div>\n        <div class=\"min-h-[340px] p-6\"><!-- Real state-changing UI controls --></div>\n      </div>\n    </section>\n    <section id=\"pricing\" class=\"bg-[var(--surface-alt)] py-20\">\n      <div class=\"mx-auto max-w-[1280px] px-6 lg:px-10\">\n        <h2 class=\"font-[var(--font-display)] text-4xl tracking-tight\">Transparent pricing</h2>\n        <table class=\"mt-8 w-full border-collapse border-t border-[var(--border)] text-left text-sm\">\n          <tbody class=\"divide-y divide-[var(--border)]\">\n            <tr><td class=\"py-5 font-semibold\">Starter</td><td class=\"py-5 text-[var(--muted)]\">Up to 1M events / month</td><td class=\"py-5 font-mono\">$0</td><td class=\"py-5 text-right\"><a href=\"#start\" class=\"underline\">Start</a></td></tr>\n            <tr><td class=\"py-5 font-semibold\">Scale</td><td class=\"py-5 text-[var(--muted)]\">50M events + real-time spend caps</td><td class=\"py-5 font-mono\">$290 / mo</td><td class=\"py-5 text-right\"><a href=\"#start\" class=\"underline\">Upgrade</a></td></tr>\n          </tbody>\n        </table>\n      </div>\n    </section>\n  </main>\n</div>"
   },
   {
     "id": "developer-docs-hub",
@@ -142,14 +137,14 @@
         "grid": "240px fixed left rail, grouped headings, 32px row height",
         "purpose": "Persistent mental model of the API and guides",
         "antiClicheRule": "Never hide primary navigation behind nested hover-only menus.",
-        "elements": ["Category labels", "Active page indicator", "Collapsible sub-groups"]
+        "elements": ["Section headings", "Active page indicator", "Collapsible sub-groups"]
       },
       {
         "id": "content",
         "name": "Prose and Code Column",
-        "grid": "Max 68ch prose measure, full-width code blocks with copy button",
+        "grid": "Max 65ch prose measure, full-width code blocks with copy button",
         "purpose": "High-legibility technical reference",
-        "antiClicheRule": "No decorative hero illustrations above technical docs.",
+        "antiClicheRule": "No decorative hero illustrations or card grids inside technical docs.",
         "elements": ["H1 + lead summary", "Copyable install/usage block", "Parameter table", "Callout notes"]
       },
       {
@@ -166,76 +161,76 @@
       "Line lengths exceeding 75 characters in prose",
       "Low-contrast syntax highlighting in code blocks"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-6\">\n    <div class=\"flex items-center gap-3 font-mono text-sm\"><strong>docs</strong><span class=\"text-[var(--muted)]\">v0.2</span></div>\n    <button class=\"rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--muted)]\">Search (Cmd+K)</button>\n  </header>\n  <div class=\"mx-auto grid max-w-[1360px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_200px]\">\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-[var(--border)] p-5 text-sm lg:block\">\n      <div class=\"font-mono text-xs uppercase tracking-wider text-[var(--muted)]\">Getting Started</div>\n      <ul class=\"mt-3 space-y-1.5\">\n        <li><a href=\"#quickstart\" class=\"block rounded bg-[var(--surface)] px-2.5 py-1.5 font-medium\">Quickstart</a></li>\n        <li><a href=\"#api\" class=\"block px-2.5 py-1.5 text-[var(--muted)] hover:text-[var(--ink)]\">API Reference</a></li>\n      </ul>\n    </aside>\n    <main class=\"px-6 py-10 lg:px-12\">\n      <article class=\"max-w-[68ch]\">\n        <h1 class=\"text-3xl font-semibold tracking-tight\">Quickstart</h1>\n        <p class=\"mt-3 text-base leading-relaxed text-[var(--muted)]\">Install the SDK and emit your first verified event in under 60 seconds.</p>\n        <pre class=\"mt-6 overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs\"><code>npm install @org/sdk</code></pre>\n        <table class=\"mt-8 w-full border-collapse border-t border-[var(--border)] text-left text-sm\">\n          <thead><tr class=\"border-b border-[var(--border)] text-xs uppercase text-[var(--muted)]\"><th class=\"py-2.5\">Option</th><th class=\"py-2.5\">Type</th><th class=\"py-2.5\">Default</th></tr></thead>\n          <tbody class=\"divide-y divide-[var(--border)]\"><tr><td class=\"py-2.5 font-mono\">timeoutMs</td><td class=\"py-2.5 font-mono text-[var(--muted)]\">number</td><td class=\"py-2.5 font-mono\">15000</td></tr></tbody>\n        </table>\n      </article>\n    </main>\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] border-l border-[var(--border)] p-5 text-xs text-[var(--muted)] lg:block\">\n      <div class=\"font-mono uppercase tracking-wider\">On this page</div>\n      <ul class=\"mt-3 space-y-2\"><li><a href=\"#install\">Install</a></li><li><a href=\"#options\">Options</a></li></ul>\n    </aside>\n  </div>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-6\">\n    <div class=\"flex items-center gap-3 font-mono text-sm\"><strong>docs</strong><span class=\"text-[var(--muted)]\">v0.4</span></div>\n    <button class=\"rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--muted)]\">Search (Cmd+K)</button>\n  </header>\n  <div class=\"mx-auto grid max-w-[1360px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_200px]\">\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-[var(--border)] p-5 text-sm lg:block\">\n      <div class=\"text-xs font-semibold text-[var(--muted)]\">Getting Started</div>\n      <ul class=\"mt-3 space-y-1.5\">\n        <li><a href=\"#quickstart\" class=\"block rounded bg-[var(--surface)] px-2.5 py-1.5 font-medium\">Quickstart</a></li>\n        <li><a href=\"#api\" class=\"block px-2.5 py-1.5 text-[var(--muted)] hover:text-[var(--ink)]\">API Reference</a></li>\n      </ul>\n    </aside>\n    <main class=\"px-6 py-10 lg:px-12\">\n      <article class=\"max-w-[65ch]\">\n        <h1 class=\"text-5xl font-semibold tracking-tight\">Quickstart</h1>\n        <p class=\"mt-4 text-base leading-relaxed text-[var(--muted)]\">Install the SDK and emit your first verified event in under 60 seconds.</p>\n        <pre class=\"mt-6 overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs\"><code>npm install @org/sdk</code></pre>\n        <table class=\"mt-8 w-full border-collapse border-t border-[var(--border)] text-left text-sm\">\n          <thead><tr class=\"border-b border-[var(--border)] text-xs text-[var(--muted)]\"><th class=\"py-2.5\">Option</th><th class=\"py-2.5\">Type</th><th class=\"py-2.5\">Default</th></tr></thead>\n          <tbody class=\"divide-y divide-[var(--border)]\"><tr><td class=\"py-2.5 font-mono\">timeoutMs</td><td class=\"py-2.5 font-mono text-[var(--muted)]\">number</td><td class=\"py-2.5 font-mono\">15000</td></tr></tbody>\n        </table>\n      </article>\n    </main>\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] border-l border-[var(--border)] p-5 text-xs text-[var(--muted)] lg:block\">\n      <div class=\"font-semibold text-[var(--ink)]\">On this page</div>\n      <ul class=\"mt-3 space-y-2\"><li><a href=\"#install\">Install</a></li><li><a href=\"#options\">Options</a></li></ul>\n    </aside>\n  </div>\n</div>"
   },
   {
     "id": "portfolio-monograph",
     "name": "Monograph Portfolio",
     "pageType": "portfolio",
-    "summary": "Typographic discipline and indexed project ledger that lets real work speak without gimmicks.",
-    "gridSystem": "12-column grid, 32px gutter, max-width 1240px, generous vertical rhythm.",
-    "aboveTheFoldRule": "Clear name, role, location/availability, and the start of the selected work index visible immediately.",
+    "summary": "Oversized typographic masthead and borderless project monograph that lets shipped work speak with calm authority.",
+    "gridSystem": "12-column grid, 32px gutter, max-width 1240px, generous open vertical rhythm.",
+    "aboveTheFoldRule": "Commanding name/role masthead (>= 64px), direct contact, and the opening of selected work visible immediately.",
     "sections": [
       {
         "id": "masthead",
-        "name": "Typographic Masthead",
-        "grid": "8-col statement + 4-col metadata ledger (role, location, contact)",
+        "name": "Monumental Masthead",
+        "grid": "8-col display statement + 4-col quiet metadata block (location, contact)",
         "purpose": "Immediate identity without self-indulgent filler",
-        "antiClicheRule": "No 'Hi, I am a passionate full-stack ninja' waving-hand hero.",
-        "elements": ["Name and focus", "2-line positioning statement", "Direct email and links"]
+        "antiClicheRule": "No 'Hi, I am a passionate full-stack ninja' hero or eyebrow tag.",
+        "elements": ["Monumental H1", "2-line positioning statement", "Direct email link"]
       },
       {
-        "id": "work-index",
-        "name": "Selected Work Ledger",
-        "grid": "2-column asymmetric showcase cards or full-width indexed rows (Year / Project / Role / Outcome)",
+        "id": "work-monograph",
+        "name": "Asymmetric Work Spreads",
+        "grid": "Alternating full-bleed project rows and 2-column asymmetric image/copy spreads (zero card boxes)",
         "purpose": "Present real shipped work with measurable context",
-        "antiClicheRule": "No skill-percentage progress bars (e.g. 'React 95%').",
-        "elements": ["Project thumbnail", "Title and year", "Concrete problem + outcome", "Live / repo link"]
+        "antiClicheRule": "No skill-percentage progress bars or boxed 3-column thumbnail grids.",
+        "elements": ["Project artifact", "Title and year", "Concrete outcome (<= 55ch)", "Live / repo link"]
       },
       {
         "id": "colophon",
         "name": "Experience and Colophon",
-        "grid": "6-col timeline ledger + 6-col direct contact block",
+        "grid": "6-col chronological roles + 6-col direct contact block",
         "purpose": "Scannable background and low-friction contact",
         "antiClicheRule": "No multi-step contact forms when a direct email link works better.",
-        "elements": ["Chronological roles", "Direct contact link", "Source/typeface colophon"]
+        "elements": ["Chronological roles", "Direct contact link", "Colophon"]
       }
     ],
     "avoid": [
       "Skill percentage bars or radial gauges",
-      "Custom lagging mouse cursors that break usability",
-      "Heavy scroll-jacking animations"
+      "Custom lagging mouse cursors",
+      "Repeated small ALL-CAPS eyebrows above every section"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <div class=\"mx-auto max-w-[1240px] px-6 py-12 lg:px-12\">\n    <header class=\"grid grid-cols-1 gap-8 border-b border-[var(--border)] pb-12 lg:grid-cols-12\">\n      <div class=\"lg:col-span-8\">\n        <h1 class=\"text-5xl font-medium leading-[1.06] tracking-tight\">Name — Systems &amp; Product Engineer</h1>\n        <p class=\"mt-5 max-w-[56ch] text-base leading-relaxed text-[var(--muted)]\">Designing and shipping developer infrastructure, compilers, and high-signal interfaces.</p>\n      </div>\n      <dl class=\"grid grid-cols-2 gap-4 self-end border-t border-[var(--border)] pt-4 text-xs lg:col-span-4 lg:border-t-0 lg:pt-0\">\n        <div><dt class=\"font-mono uppercase text-[var(--muted)]\">Location</dt><dd class=\"mt-1\">Remote / UTC+4</dd></div>\n        <div><dt class=\"font-mono uppercase text-[var(--muted)]\">Contact</dt><dd class=\"mt-1\"><a href=\"mailto:hello@example.com\" class=\"underline\">hello@example.com</a></dd></div>\n      </dl>\n    </header>\n    <section class=\"py-12\">\n      <div class=\"font-mono text-xs uppercase tracking-wider text-[var(--muted)]\">Selected Work (2024—2026)</div>\n      <div class=\"mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]\">\n        <a href=\"#project-1\" class=\"grid grid-cols-12 items-baseline gap-4 py-5 hover:bg-[var(--surface)]\">\n          <span class=\"col-span-2 font-mono text-xs text-[var(--muted)] tabular-nums\">2026</span>\n          <span class=\"col-span-4 text-lg font-medium\">Project Title</span>\n          <span class=\"col-span-6 text-sm text-[var(--muted)]\">Concrete problem solved and measurable production outcome.</span>\n        </a>\n      </div>\n    </section>\n  </div>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <div class=\"mx-auto max-w-[1240px] px-6 py-16 lg:px-12\">\n    <header class=\"grid grid-cols-1 gap-10 border-b border-[var(--border)] pb-14 lg:grid-cols-12\">\n      <div class=\"lg:col-span-8\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[1.0] tracking-tight lg:text-7xl\">Name — Systems &amp; Product Engineer</h1>\n        <p class=\"mt-6 max-w-[52ch] text-base leading-relaxed text-[var(--muted)]\">Designing and shipping developer infrastructure, compilers, and high-signal interfaces.</p>\n      </div>\n      <div class=\"self-end space-y-2 text-sm lg:col-span-4 lg:text-right\">\n        <div class=\"text-[var(--muted)]\">Remote / UTC+4</div>\n        <div><a href=\"mailto:hello@example.com\" class=\"font-medium underline underline-offset-4\">hello@example.com</a></div>\n      </div>\n    </header>\n    <section class=\"py-14\">\n      <h2 class=\"text-sm font-medium text-[var(--muted)]\">Selected Work (2024—2026)</h2>\n      <div class=\"mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]\">\n        <a href=\"#project-1\" class=\"grid grid-cols-12 items-baseline gap-4 py-6 hover:opacity-80\">\n          <span class=\"col-span-2 font-mono text-xs text-[var(--muted)] tabular-nums\">2026</span>\n          <span class=\"col-span-4 text-xl font-medium\">Project Title</span>\n          <span class=\"col-span-6 text-sm text-[var(--muted)]\">Concrete problem solved and measurable production outcome.</span>\n        </a>\n      </div>\n    </section>\n  </div>\n</div>"
   },
   {
     "id": "ecommerce-atelier",
     "name": "Atelier Product Page",
     "pageType": "ecommerce",
-    "summary": "High-trust editorial commerce layout with sticky purchase rail, real specifications, and zero dark patterns.",
+    "summary": "High-trust editorial commerce layout with split gallery, sticky purchase rail, real specifications, and zero dark patterns.",
     "gridSystem": "12-column grid: 7-column media gallery / 5-column sticky purchase column.",
-    "aboveTheFoldRule": "Primary product photo, title, price, key variant selector, and Add to Cart CTA all visible at 1440x900.",
+    "aboveTheFoldRule": "Primary product photo, title, price, interactive variant selector, and Add to Bag CTA all visible at 1440x900.",
     "sections": [
       {
         "id": "header",
         "name": "Clean Storefront Bar",
-        "grid": "64px height: brand left, 3-4 category links center, search + bag count right",
+        "grid": "64px height: brand left, 3 category links center, bag count right",
         "purpose": "Unobstructed shopping navigation",
-        "antiClicheRule": "No stacked promotional announcement bars eating 120px of vertical space.",
+        "antiClicheRule": "No stacked promotional announcement bars eating vertical space.",
         "elements": ["Brand mark", "Primary categories", "Bag button with item count"]
       },
       {
         "id": "pdp-split",
         "name": "Gallery and Sticky Purchase Rail",
-        "grid": "7-col stacked high-res gallery + 5-col sticky buy box",
+        "grid": "7-col stacked high-res gallery + 5-col borderless sticky buy column",
         "purpose": "Frictionless inspection and purchase decision",
-        "antiClicheRule": "No fake countdown timers or '14 people are viewing this right now' banners.",
-        "elements": ["Crisp product photography", "Title + price", "Accessible variant swatches", "44px+ Add to Cart button", "Shipping and return facts"]
+        "antiClicheRule": "No fake countdown timers or urgency banners.",
+        "elements": ["Crisp product photography", "Title + price", "Accessible variant swatches", "44px+ Add to Bag button", "Shipping and return facts"]
       },
       {
         "id": "specs",
         "name": "Materials and Specification Ledger",
-        "grid": "2-column structured key-value table with 1px dividers",
+        "grid": "2-column structured key-value table with subtle horizontal hairlines",
         "purpose": "Answer technical buyer questions directly",
         "antiClicheRule": "No walls of marketing fluff hiding dimensions and materials.",
         "elements": ["Dimensions", "Materials", "Care / warranty"]
@@ -243,18 +238,18 @@
     ],
     "avoid": [
       "Fake urgency timers and exit-intent popups",
-      "Tiny unclickable color swatches under 36px",
-      "Carousel-only galleries that hide detail shots"
+      "Tiny unclickable color swatches under 40px",
+      "Heavy bordered cards around every product detail"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-medium tracking-tight\">ATELIER</a>\n      <nav class=\"flex gap-7 text-sm text-[var(--muted)]\"><a href=\"#objects\">Objects</a><a href=\"#materials\">Materials</a></nav>\n      <button class=\"min-h-[40px] rounded border border-[var(--border)] px-4 text-sm\">Bag (0)</button>\n    </div>\n  </header>\n  <main class=\"mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-6 py-10 lg:grid-cols-12 lg:px-10\">\n    <div class=\"space-y-6 lg:col-span-7\">\n      <div class=\"aspect-[4/3] border border-[var(--border)] bg-[var(--surface)]\"><!-- Primary product image --></div>\n      <div class=\"grid grid-cols-2 gap-6\">\n        <div class=\"aspect-square border border-[var(--border)] bg-[var(--surface)]\"><!-- Detail shot 1 --></div>\n        <div class=\"aspect-square border border-[var(--border)] bg-[var(--surface)]\"><!-- Detail shot 2 --></div>\n      </div>\n    </div>\n    <aside class=\"lg:col-span-5\">\n      <div class=\"sticky top-10 space-y-6 border border-[var(--border)] bg-[var(--surface)] p-8\">\n        <div class=\"flex items-baseline justify-between\"><h1 class=\"text-2xl font-medium\">Machined Desk Lamp</h1><span class=\"font-mono text-lg tabular-nums\">$280</span></div>\n        <p class=\"text-sm leading-relaxed text-[var(--muted)]\">Bead-blasted 6061 aluminum housing with warm 2700K high-CRI optics.</p>\n        <div class=\"flex gap-3\"><button class=\"h-11 min-w-[44px] rounded border-2 border-[var(--ink)] px-3 text-xs\">Anodized</button><button class=\"h-11 min-w-[44px] rounded border border-[var(--border)] px-3 text-xs\">Raw</button></div>\n        <button class=\"h-12 w-full rounded bg-[var(--accent)] text-sm font-semibold text-[var(--accent-fg)]\">Add to bag</button>\n        <dl class=\"divide-y divide-[var(--border)] border-t border-[var(--border)] text-xs\">\n          <div class=\"flex justify-between py-3\"><dt class=\"text-[var(--muted)]\">Dimensions</dt><dd class=\"font-mono\">310 x 140 mm</dd></div>\n          <div class=\"flex justify-between py-3\"><dt class=\"text-[var(--muted)]\">Warranty</dt><dd>5-year repairable</dd></div>\n        </dl>\n      </div>\n    </aside>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-medium tracking-tight\">Atelier</a>\n      <nav class=\"flex gap-7 text-sm text-[var(--muted)]\"><a href=\"#objects\">Objects</a><a href=\"#materials\">Materials</a></nav>\n      <button class=\"min-h-[40px] rounded border border-[var(--border)] px-4 text-sm\">Bag (0)</button>\n    </div>\n  </header>\n  <main class=\"mx-auto grid max-w-[1280px] grid-cols-1 gap-14 px-6 py-12 lg:grid-cols-12 lg:px-10\">\n    <div class=\"space-y-6 lg:col-span-7\">\n      <div class=\"aspect-[4/3] bg-[var(--surface-alt)]\"><!-- Primary product image --></div>\n      <div class=\"grid grid-cols-2 gap-6\">\n        <div class=\"aspect-square bg-[var(--surface-alt)]\"><!-- Detail shot 1 --></div>\n        <div class=\"aspect-square bg-[var(--surface-alt)]\"><!-- Detail shot 2 --></div>\n      </div>\n    </div>\n    <aside class=\"lg:col-span-5\">\n      <div class=\"sticky top-12 space-y-6\">\n        <div class=\"flex items-baseline justify-between gap-4\"><h1 class=\"font-[var(--font-display)] text-5xl leading-tight\">Machined Desk Lamp</h1><span class=\"font-mono text-xl tabular-nums\">$280</span></div>\n        <p class=\"max-w-[46ch] text-sm leading-relaxed text-[var(--muted)]\">Bead-blasted 6061 aluminum housing with warm 2700K high-CRI optics and solid brass dimmer.</p>\n        <div class=\"flex gap-3\"><button class=\"h-11 min-w-[44px] rounded border-2 border-[var(--ink)] px-4 text-xs font-medium\">Anodized</button><button class=\"h-11 min-w-[44px] rounded border border-[var(--border)] px-4 text-xs\">Raw</button></div>\n        <button class=\"h-12 w-full rounded bg-[var(--accent)] text-sm font-semibold text-[var(--accent-fg)]\">Add to bag</button>\n        <dl class=\"divide-y divide-[var(--border)] border-t border-[var(--border)] pt-2 text-xs\">\n          <div class=\"flex justify-between py-3\"><dt class=\"text-[var(--muted)]\">Dimensions</dt><dd class=\"font-mono\">310 x 140 mm</dd></div>\n          <div class=\"flex justify-between py-3\"><dt class=\"text-[var(--muted)]\">Warranty</dt><dd>5-year repairable</dd></div>\n        </dl>\n      </div>\n    </aside>\n  </main>\n</div>"
   },
   {
     "id": "dashboard-operational",
     "name": "Operational Dashboard",
     "pageType": "dashboard",
-    "summary": "High-signal analytical workspace with slim navigation rail, tabular KPI strip, and scannable data table.",
-    "gridSystem": "220px collapsible left rail + fluid workspace (12-column inner grid, 16px gutter).",
-    "aboveTheFoldRule": "Page title, date/filter controls, top KPI strip, and primary chart or table visible without scrolling.",
+    "summary": "High-signal analytical workspace with slim navigation rail, clean interactive time-range controls, and scannable data tables without nested box clutter.",
+    "gridSystem": "220px collapsible left rail + fluid workspace (12-column inner grid, 20px gutter).",
+    "aboveTheFoldRule": "Page title, interactive filter controls, key operational summary, and primary table/chart visible without scrolling.",
     "sections": [
       {
         "id": "rail",
@@ -262,31 +257,31 @@
         "grid": "220px fixed rail, 1px right border, grouped operational views",
         "purpose": "Predictable switching between core workflows",
         "antiClicheRule": "Do not bloat the sidebar with marketing upsell cards.",
-        "elements": ["Workspace switcher", "5-7 primary nav items", "Settings / account anchor"]
+        "elements": ["Workspace switcher", "5-7 primary nav items", "Settings anchor"]
       },
       {
-        "id": "kpi-strip",
-        "name": "Tabular KPI Strip",
-        "grid": "4 equal columns, 1px border, compact 16px padding",
-        "purpose": "At-a-glance operational health",
-        "antiClicheRule": "No giant decorative gradient cards with meaningless sparklines.",
-        "elements": ["Metric label", "Tabular numeral value", "Period delta with semantic color + arrow"]
+        "id": "summary-bar",
+        "name": "Borderless Metric Ledger",
+        "grid": "Inline hairline-divided summary row integrated directly beneath page header",
+        "purpose": "At-a-glance operational health without 4-card box clutter",
+        "antiClicheRule": "No giant decorative gradient KPI cards or fake sparklines.",
+        "elements": ["Metric label", "Tabular numeral value", "Period delta"]
       },
       {
         "id": "primary-canvas",
-        "name": "Primary Data View",
-        "grid": "8-col primary chart/canvas + 4-col activity or breakdown panel",
-        "purpose": "Deep inspection of the main operational signal",
-        "antiClicheRule": "Limit chart palettes to 2-3 restrained colors; never use rainbow multi-series charts.",
-        "elements": ["Filter controls", "Clean axis-labeled chart", "Actionable breakdown list"]
+        "name": "Interactive Data View",
+        "grid": "8-col primary interactive chart + 4-col open breakdown list",
+        "purpose": "Deep inspection of live operational signals",
+        "antiClicheRule": "Limit chart palettes to 2 restrained colors; avoid nested boxes inside boxes.",
+        "elements": ["Interactive range filter", "Axis-labeled chart", "Actionable breakdown"]
       },
       {
         "id": "data-table",
         "name": "Structured Operations Table",
-        "grid": "Full 12-col sticky-header table with right-aligned numbers and clear row hover",
+        "grid": "Full 12-col sticky-header table with right-aligned tabular numbers",
         "purpose": "Fast scanning, sorting, and row-level actions",
-        "antiClicheRule": "No cramped tables with truncated primary identifiers or tiny icon-only buttons.",
-        "elements": ["Sortable column headers", "Status badges with text", "Accessible row actions"]
+        "antiClicheRule": "No cramped tables with truncated primary IDs or tiny icon-only buttons.",
+        "elements": ["Sortable column headers", "Clear status labels", "Accessible row actions"]
       }
     ],
     "avoid": [
@@ -294,6 +289,6 @@
       "Excessive card nesting (cards inside cards inside cards)",
       "Unaligned numeric columns without font-variant-numeric: tabular-nums"
     ],
-    "tailwindSkeleton": "<div class=\"grid min-h-screen grid-cols-1 bg-[var(--bg)] text-[var(--ink)] lg:grid-cols-[220px_minmax(0,1fr)]\">\n  <aside class=\"border-r border-[var(--border)] bg-[var(--surface)] p-4\">\n    <div class=\"px-2.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider\">Workspace</div>\n    <nav class=\"mt-4 space-y-1 text-sm\">\n      <a href=\"#overview\" class=\"block rounded bg-[var(--bg)] px-2.5 py-2 font-medium\">Overview</a>\n      <a href=\"#usage\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Usage &amp; Quotas</a>\n      <a href=\"#invoices\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Invoices</a>\n    </nav>\n  </aside>\n  <main class=\"p-6 lg:p-8\">\n    <header class=\"flex items-center justify-between border-b border-[var(--border)] pb-5\">\n      <h1 class=\"text-2xl font-semibold tracking-tight\">Operational Telemetry</h1>\n      <div class=\"flex gap-2\"><button class=\"min-h-[36px] rounded border border-[var(--border)] px-3 text-xs\">Last 24h</button><button class=\"min-h-[36px] rounded bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-fg)]\">Export CSV</button></div>\n    </header>\n    <section class=\"mt-6 grid grid-cols-2 border border-[var(--border)] bg-[var(--surface)] lg:grid-cols-4\">\n      <div class=\"border-r border-[var(--border)] p-4\"><div class=\"text-xs text-[var(--muted)]\">Events / min</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">842,190</div></div>\n      <div class=\"border-r border-[var(--border)] p-4\"><div class=\"text-xs text-[var(--muted)]\">p99 Latency</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">0.41ms</div></div>\n      <div class=\"border-r border-[var(--border)] p-4\"><div class=\"text-xs text-[var(--muted)]\">Billable MRR</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">$128,400</div></div>\n      <div class=\"p-4\"><div class=\"text-xs text-[var(--muted)]\">Error Rate</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">0.002%</div></div>\n    </section>\n    <section class=\"mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12\">\n      <div class=\"min-h-[280px] rounded border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-8\"><!-- Primary time-series chart --></div>\n      <div class=\"rounded border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-4\"><!-- Top tenants breakdown --></div>\n    </section>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"grid min-h-screen grid-cols-1 bg-[var(--bg)] text-[var(--ink)] lg:grid-cols-[220px_minmax(0,1fr)]\">\n  <aside class=\"border-r border-[var(--border)] bg-[var(--surface)] p-4\">\n    <div class=\"px-2.5 py-2 font-mono text-xs font-semibold\">Workspace</div>\n    <nav class=\"mt-4 space-y-1 text-sm\">\n      <a href=\"#overview\" class=\"block rounded bg-[var(--bg)] px-2.5 py-2 font-medium\">Overview</a>\n      <a href=\"#usage\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Usage &amp; Quotas</a>\n      <a href=\"#invoices\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Invoices</a>\n    </nav>\n  </aside>\n  <main class=\"p-6 lg:p-10\">\n    <header class=\"flex items-center justify-between border-b border-[var(--border)] pb-5\">\n      <h1 class=\"text-4xl font-semibold tracking-tight\">Operational Telemetry</h1>\n      <div class=\"flex gap-2\"><button class=\"min-h-[36px] rounded border border-[var(--border)] px-3 text-xs\">Last 24h</button><button class=\"min-h-[36px] rounded bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-fg)]\">Export CSV</button></div>\n    </header>\n    <section class=\"mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12\">\n      <div class=\"min-h-[280px] rounded border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-8\"><!-- Interactive time-series canvas --></div>\n      <div class=\"space-y-4 lg:col-span-4\">\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">Events / min</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">842,190</div></div>\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">p99 Latency</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">0.41ms</div></div>\n        <div><div class=\"text-xs text-[var(--muted)]\">Billable MRR</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">$128,400</div></div>\n      </div>\n    </section>\n  </main>\n</div>"
   }
 ]

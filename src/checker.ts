@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { getStyleById } from "./picker.js";
 import type {
+  AuditCategory,
   AuditDiff,
   AuditIssue,
   CheckUiMetrics,
@@ -19,6 +20,20 @@ const VIEWPORT_PRESETS = {
 } as const;
 const DEFAULT_VIEWPORT = VIEWPORT_PRESETS.desktop;
 const DEFAULT_TIMEOUT_MS = 25000;
+
+const CATEGORY_SCORE_CAPS: Record<AuditCategory, number> = {
+  overflow: 25,
+  overlap: 20,
+  contrast: 20,
+  accessibility: 20,
+  "tap-target": 15,
+  "ai-slop": 25,
+  typography: 15,
+  alignment: 15,
+  hierarchy: 20,
+  media: 20,
+  "style-drift": 15,
+};
 
 interface AuditSnapshot {
   score: number;
@@ -50,6 +65,79 @@ function normalizeAuditKey(url: string): string {
 
 function issueFingerprint(issue: AuditIssue): string {
   return `${issue.category}::${issue.selector}`;
+}
+
+function deduplicateIssues(issues: AuditIssue[]): AuditIssue[] {
+  const grouped = new Map<string, AuditIssue>();
+  const ordered: AuditIssue[] = [];
+
+  for (const issue of issues) {
+    const normalizedMsg = issue.message
+      .replace(/\b\d+x\d+px\b/g, "WxHpx")
+      .replace(/\b\d+\.\d+:1\b/g, "R:1");
+    const key = `${issue.severity}::${issue.category}::${issue.selector}::${normalizedMsg}`;
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.count = (existing.count ?? 1) + 1;
+    } else {
+      const copy: AuditIssue = { ...issue };
+      grouped.set(key, copy);
+      ordered.push(copy);
+    }
+  }
+
+  return ordered;
+}
+
+function calculateCalibratedScore(issues: AuditIssue[]): number {
+  const byCategory = new Map<AuditCategory, AuditIssue[]>();
+  for (const issue of issues) {
+    const list = byCategory.get(issue.category) ?? [];
+    list.push(issue);
+    byCategory.set(issue.category, list);
+  }
+
+  let totalDeduction = 0;
+
+  for (const [category, catIssues] of byCategory.entries()) {
+    const sorted = [...catIssues].sort((a, b) =>
+      a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1,
+    );
+
+    let catDeduction = 0;
+    sorted.forEach((issue, idx) => {
+      const diminishing = idx === 0 ? 1 : idx === 1 ? 0.7 : 0.4;
+      const base = issue.severity === "error" ? 12 : 4;
+      const repeats = Math.max(0, (issue.count ?? 1) - 1);
+      const repeatExtra =
+        repeats > 0
+          ? Math.min(
+              issue.severity === "error" ? 6 : 3,
+              repeats * (issue.severity === "error" ? 2 : 1),
+            )
+          : 0;
+      catDeduction += (base + repeatExtra) * diminishing;
+    });
+
+    const cap = CATEGORY_SCORE_CAPS[category] ?? 20;
+    totalDeduction += Math.min(cap, catDeduction);
+  }
+
+  return Math.max(0, Math.min(100, Math.round(100 - totalDeduction)));
+}
+
+function buildVisualCritiqueChecklist(metrics: CheckUiMetrics, isDark: boolean): string[] {
+  const scaleNote =
+    metrics.h1FontSizePx !== null
+      ? `H1 rendered at ${metrics.h1FontSizePx}px vs ${metrics.bodyFontSizePx}px body (${(metrics.h1FontSizePx / Math.max(1, metrics.bodyFontSizePx)).toFixed(1)}x)`
+      : `no visible H1 detected vs ${metrics.bodyFontSizePx}px body`;
+
+  return [
+    `Scale dominance (${scaleNote}): Does the primary headline command immediate attention on a clean screenshot, or does it feel timid?`,
+    `Atmosphere & surface restraint (${isDark ? "dark" : "light"} canvas, ${metrics.borderedBoxCount} bordered boxes): Is hierarchy driven by typography, whitespace, and tonal depth rather than repetitive 1px boxes?`,
+    `Section rhythm variety: Do consecutive bands alternate layout grammar (open type, full-bleed tonal shift, asymmetric editorial spread) instead of repeating identical grids?`,
+    `Real vs. fake visuals: Is the focal product artifact genuinely interactive or state-changing rather than a dead static CSS mockup or stat strip?`,
+  ];
 }
 
 interface ResolvedCompliance {
@@ -106,6 +194,7 @@ function resolveCompliance(
 interface RawDomAudit {
   issues: AuditIssue[];
   metrics: CheckUiMetrics;
+  isDarkCanvas: boolean;
 }
 
 export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
@@ -115,6 +204,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
     (options.viewportPreset ? VIEWPORT_PRESETS[options.viewportPreset] : DEFAULT_VIEWPORT);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fullPage = options.fullPage ?? false;
+  const shouldAnnotate = options.annotate ?? true;
   const compliance = resolveCompliance(options.styleId, options.expectedTokens);
 
   const browser = await chromium.launch({ headless: true });
@@ -202,7 +292,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         };
 
         const hslToRgb = (h: number, s: number, l: number): { r: number; g: number; b: number } => {
-          const hn = ((h % 360) + 360) % 360 / 360;
+          const hn = (((h % 360) + 360) % 360) / 360;
           const sn = Math.max(0, Math.min(100, s)) / 100;
           const ln = Math.max(0, Math.min(100, l)) / 100;
           if (sn === 0) {
@@ -290,8 +380,15 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           return false;
         };
 
-        const isHiddenDrawerOrOffscreen = (el: Element, style: CSSStyleDeclaration, r: DOMRect): boolean => {
-          if (el.getAttribute("aria-hidden") === "true" && (style.position === "fixed" || style.position === "absolute")) {
+        const isHiddenDrawerOrOffscreen = (
+          el: Element,
+          style: CSSStyleDeclaration,
+          r: DOMRect,
+        ): boolean => {
+          if (
+            el.getAttribute("aria-hidden") === "true" &&
+            (style.position === "fixed" || style.position === "absolute")
+          ) {
             return true;
           }
           if ((el as HTMLElement).inert) return true;
@@ -393,6 +490,8 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           return 0.2126 * toLinear(c.r) + 0.7152 * toLinear(c.g) + 0.0722 * toLinear(c.b);
         };
 
+        const isDarkCanvas = relativeLuminance(pageBaseBg) < 0.28;
+
         const contrastRatio = (fg: Rgba, bg: Rgba): number => {
           const blendedFg = fg.a < 1 ? composite(fg, bg) : fg;
           const l1 = relativeLuminance(blendedFg);
@@ -491,9 +590,11 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           if (primaryFont) fontSet.add(primaryFont);
         }
 
-        // 1. Horizontal Overflow
         const viewportW = window.innerWidth;
         const viewportH = window.innerHeight;
+        const isTouchViewport = viewportW < 1024;
+
+        // 1. Horizontal Overflow
         const horizontalOverflowPx = Math.max(
           0,
           Math.round(document.documentElement.scrollWidth - viewportW),
@@ -570,7 +671,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             if (a.contains(b) || b.contains(a)) continue;
             if (reportedOverlapEls.has(a) && reportedOverlapEls.has(b)) continue;
 
-            // Ignore intentional sticky/fixed header or bar floating over normal-flow content
             const layerB = getStickyOrFixedAncestor(b);
             if (layerA !== layerB) continue;
 
@@ -609,10 +709,10 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 3. True Alpha-Composited WCAG Color Contrast
-        let contrastReported = 0;
+        // 3. True Alpha-Composited WCAG Color Contrast (collect all, deduplicated post-eval)
+        let contrastCount = 0;
         for (const el of allElements) {
-          if (contrastReported >= 6) break;
+          if (contrastCount >= 24) break;
           if (!hasDirectText(el)) continue;
           if (el.getAttribute("aria-hidden") === "true") continue;
           const style = window.getComputedStyle(el);
@@ -630,7 +730,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           const threshold = isLargeText ? 3.0 : 4.5;
 
           if (ratio < threshold) {
-            contrastReported += 1;
+            contrastCount += 1;
             const suggestedHex = suggestCompliantColor(fg, bg, threshold);
             issues.push({
               id: nextId("contrast"),
@@ -645,14 +745,21 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 4. Tap Target Size
+        // 4. Viewport-Aware Tap Target Size (v0.4: >= 24px desktop, >= 40px touch; inline prose links exempt)
         const interactiveEls = Array.from(
           document.querySelectorAll('a, button, input:not([type="hidden"]), select, [role="button"]'),
         ).filter(isVisible);
 
         let tapReported = 0;
         for (const el of interactiveEls) {
-          if (tapReported >= 5) break;
+          if (tapReported >= 16) break;
+          // WCAG 2.2 SC 2.5.8 inline sentence link exemption
+          const isInlineProseLink =
+            el.tagName.toLowerCase() === "a" &&
+            el.closest("p, li, blockquote, dd") !== null &&
+            window.getComputedStyle(el).display === "inline";
+          if (isInlineProseLink) continue;
+
           const r = el.getBoundingClientRect();
           if (r.width < 24 || r.height < 24) {
             tapReported += 1;
@@ -663,25 +770,26 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               selector: buildSelector(el),
               message: `Undersized tap target (${Math.round(r.width)}x${Math.round(r.height)}px, min 24x24px)`,
               details: `Interactive control fails WCAG 2.2 Target Size Minimum (24x24px).`,
-              suggestedFix: `Set min-width: 40px; min-height: 40px; padding: 8px; on ${buildSelector(el)}.`,
+              suggestedFix: `Set min-width: ${isTouchViewport ? 40 : 28}px; min-height: ${isTouchViewport ? 40 : 28}px; padding: 6px; on ${buildSelector(el)}.`,
               rect: toRect(r),
             });
-          } else if (r.width < 36 || r.height < 36) {
+          } else if (isTouchViewport && (r.width < 40 || r.height < 40)) {
             tapReported += 1;
             issues.push({
               id: nextId("tap"),
               severity: "warning",
               category: "tap-target",
               selector: buildSelector(el),
-              message: `Small tap target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px)`,
-              details: `Increase padding to improve touch and pointer ergonomics.`,
-              suggestedFix: `Add min-height: 40px; padding-inline: 12px; to ${buildSelector(el)}.`,
+              message: `Small touch target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px on touch viewports)`,
+              details: `Touch targets under 40x40px cause mis-taps on mobile and tablet viewports.`,
+              suggestedFix: `Add min-height: 40px; min-width: 40px; padding-inline: 12px; to ${buildSelector(el)}.`,
               rect: toRect(r),
             });
           }
         }
 
-        // 5. AI-Slop Aesthetic & Copy Detector
+        // 5. AI-Slop v1 + v2 Aesthetic Detectors
+        // 5a. Purple/indigo AI-template gradients
         let slopGradientReported = 0;
         for (const el of allElements) {
           if (slopGradientReported >= 2) break;
@@ -712,12 +820,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               selector: buildSelector(el),
               message: `Generic AI-template purple/indigo gradient detected`,
               details: `Replace cliche purple gradient with a deliberate surface palette from pick_style.`,
-              suggestedFix: `Replace background gradient on ${buildSelector(el)} with solid background: var(--bg); and 1px hairline structure.`,
+              suggestedFix: `Replace background gradient on ${buildSelector(el)} with solid background: var(--bg); and deliberate typographic hierarchy.`,
               rect: toRect(el.getBoundingClientRect()),
             });
           }
         }
 
+        // 5b. Generic AI cliche copy
         const clicheRegex =
           /\b(unleash|revolutionize|next-gen ai|elevate your workflow|supercharge your|game-changing)\b/i;
         const headings = Array.from(document.querySelectorAll("h1, h2")).filter(isVisible);
@@ -739,7 +848,213 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 6. Layout Geometry & Alignment
+        // 5c. Eyebrow Spam Detector (> 3 small uppercase tracked labels in main content)
+        const eyebrowEls: Element[] = [];
+        for (const el of allElements) {
+          if (el.closest("header, nav, footer, table, code, pre")) continue;
+          const tag = el.tagName.toLowerCase();
+          if (["button", "a", "input", "select", "th", "td", "code", "pre", "h1"].includes(tag)) {
+            continue;
+          }
+          if (!hasDirectText(el)) continue;
+          const text = (el.textContent ?? "").trim();
+          if (text.length < 3 || text.length > 42) continue;
+          const style = window.getComputedStyle(el);
+          const fontSize = parseFloat(style.fontSize || "16");
+          if (fontSize > 13.5) continue;
+
+          const letterCount = (text.match(/[A-Za-z]/g) ?? []).length;
+          if (letterCount < 3) continue;
+          const isAllCaps =
+            style.textTransform === "uppercase" ||
+            (text === text.toUpperCase() && /[A-Z]{2}/.test(text));
+          if (isAllCaps) {
+            eyebrowEls.push(el);
+          }
+        }
+
+        if (eyebrowEls.length > 3) {
+          issues.push({
+            id: nextId("slop"),
+            severity: "warning",
+            category: "ai-slop",
+            selector: buildSelector(eyebrowEls[0]),
+            message: `Eyebrow spam: ${eyebrowEls.length} small uppercase eyebrow labels detected (max 3)`,
+            details: `Repeating tiny ALL-CAPS labels above every section creates monotonous AI-template rhythm.`,
+            suggestedFix: `Remove decorative micro-eyebrows above section headings and let heading scale and whitespace carry hierarchy.`,
+            rect: toRect(eyebrowEls[0].getBoundingClientRect()),
+          });
+        }
+
+        // 5d. Boxitis / Border Clutter (> 6 uniform bordered boxes or nested bordered boxes)
+        const mainFlowBoxes = allElements.filter((el) => {
+          if (el.closest("header, nav, footer")) return false;
+          const tag = el.tagName.toLowerCase();
+          if (["button", "a", "input", "select", "table", "thead", "tbody", "tr", "td", "th"].includes(tag)) {
+            return false;
+          }
+          const r = el.getBoundingClientRect();
+          if (r.width < 140 || r.height < 60 || r.width >= viewportW - 12) return false;
+          const s = window.getComputedStyle(el);
+          const hasFourBorders =
+            parseFloat(s.borderTopWidth) >= 0.8 &&
+            parseFloat(s.borderRightWidth) >= 0.8 &&
+            parseFloat(s.borderBottomWidth) >= 0.8 &&
+            parseFloat(s.borderLeftWidth) >= 0.8 &&
+            s.borderTopStyle !== "none";
+          if (!hasFourBorders) return false;
+          const bc = parseColor(s.borderTopColor);
+          if (!bc || bc.a < 0.08) return false;
+          const bg = parseColor(s.backgroundColor);
+          return bg !== null && bg.a >= 0.2;
+        });
+
+        if (mainFlowBoxes.length > 6) {
+          issues.push({
+            id: nextId("slop"),
+            severity: "warning",
+            category: "ai-slop",
+            selector: buildSelector(mainFlowBoxes[0]),
+            message: `Boxitis: ${mainFlowBoxes.length} uniform bordered containers in main flow (max 6)`,
+            details: `Wrapping every content block in 1px bordered boxes flattens visual rhythm.`,
+            suggestedFix: `Remove card borders on prose/feature blocks; alternate open borderless typography with a single full-bleed tonal band.`,
+            rect: toRect(mainFlowBoxes[0].getBoundingClientRect()),
+          });
+        }
+
+        let nestedReported = false;
+        for (const child of mainFlowBoxes) {
+          if (nestedReported) break;
+          const parentBox = mainFlowBoxes.find(
+            (other) => other !== child && other.contains(child),
+          );
+          if (parentBox) {
+            nestedReported = true;
+            issues.push({
+              id: nextId("slop"),
+              severity: "warning",
+              category: "ai-slop",
+              selector: `${buildSelector(parentBox)} > ${buildSelector(child)}`,
+              message: `Nested bordered boxes detected (${buildSelector(child)} inside ${buildSelector(parentBox)})`,
+              details: `Box-inside-box framing adds visual clutter without aiding comprehension.`,
+              suggestedFix: `Remove the outer or inner border on ${buildSelector(child)} and use spacing or a subtle tonal shift instead.`,
+              rect: toRect(child.getBoundingClientRect()),
+            });
+          }
+        }
+
+        // 5e. AI-Slop v2 Patterns: 01/02/03/04 indexed rows & 4-column stat strip below hero
+        const indexMarkerEls = allElements.filter((el) => {
+          if (el.closest("header, nav, footer, table, code, pre")) return false;
+          if (el.children.length > 0) return false;
+          const t = (el.textContent ?? "").trim();
+          return /^0[1-4]$/.test(t);
+        });
+        const foundIndices = new Set(indexMarkerEls.map((el) => (el.textContent ?? "").trim()));
+        if (foundIndices.has("01") && foundIndices.has("02") && foundIndices.has("03")) {
+          issues.push({
+            id: nextId("slop"),
+            severity: "warning",
+            category: "ai-slop",
+            selector: buildSelector(indexMarkerEls[0].parentElement ?? indexMarkerEls[0]),
+            message: `AI-slop v2 cliche: sequential 01/02/03 indexed feature rows detected`,
+            details: `Numbered 01-04 feature lists have become a predictable AI dev-tool template pattern.`,
+            suggestedFix: `Replace numbered 01-04 rows with an asymmetric borderless editorial spread or an interactive workflow showcase.`,
+            rect: toRect((indexMarkerEls[0].parentElement ?? indexMarkerEls[0]).getBoundingClientRect()),
+          });
+        }
+
+        let statStripReported = false;
+        for (const container of allElements) {
+          if (statStripReported) break;
+          if (container.closest("header, nav, footer, table")) continue;
+          const s = window.getComputedStyle(container);
+          if (!/(flex|grid)/i.test(s.display)) continue;
+          const cr = container.getBoundingClientRect();
+          if (cr.top < 200 || cr.top > 1350 || cr.width < 600 || cr.height > 220) continue;
+
+          const visibleKids = Array.from(container.children).filter(isVisible);
+          if (visibleKids.length !== 4) continue;
+          const firstTop = visibleKids[0].getBoundingClientRect().top;
+          const singleRow = visibleKids.every(
+            (k) => Math.abs(k.getBoundingClientRect().top - firstTop) <= 10,
+          );
+          if (!singleRow) continue;
+
+          const metricLikeKids = visibleKids.filter((k) => {
+            if (k.querySelector("button, input, select, img")) return false;
+            const txt = (k.textContent ?? "").replace(/\s+/g, " ").trim();
+            return txt.length >= 3 && txt.length <= 60 && /\d/.test(txt);
+          });
+
+          if (metricLikeKids.length >= 3) {
+            statStripReported = true;
+            issues.push({
+              id: nextId("slop"),
+              severity: "warning",
+              category: "ai-slop",
+              selector: buildSelector(container),
+              message: `AI-slop v2 cliche: generic 4-column stat strip detected below hero`,
+              details: `A 4-column single-metric KPI banner directly under the hero reads as templated AI boilerplate.`,
+              suggestedFix: `Replace the 4-stat strip with concrete narrative proof, a live interactive product state, or integrate key numbers into prose.`,
+              rect: toRect(cr),
+            });
+          }
+        }
+
+        // 6. Typography Scale Ratio & Readable Line Measure (v0.4)
+        const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
+        const primaryH1 = h1s[0] ?? null;
+        const prosePs = Array.from(document.querySelectorAll("p")).filter(
+          (p) => isVisible(p) && (p.textContent ?? "").trim().length >= 30,
+        );
+        const bodySample = prosePs[0] ?? document.body;
+        const bodyFontSizePx = Math.round(parseFloat(window.getComputedStyle(bodySample).fontSize || "16"));
+        const h1FontSizePx = primaryH1
+          ? Math.round(parseFloat(window.getComputedStyle(primaryH1).fontSize || "32"))
+          : null;
+
+        const isCompactAppShell =
+          document.querySelector("aside") !== null && document.querySelector("table") !== null;
+
+        if (viewportW >= 1024 && primaryH1 && h1FontSizePx !== null) {
+          const ratio = h1FontSizePx / Math.max(1, bodyFontSizePx);
+          if (ratio < 3.0 || (!isCompactAppShell && h1FontSizePx < 48)) {
+            const targetPx = Math.max(48, Math.ceil(bodyFontSizePx * 3.5));
+            issues.push({
+              id: nextId("type"),
+              severity: "warning",
+              category: "typography",
+              selector: buildSelector(primaryH1),
+              message: `Timid display scale: h1 is ${h1FontSizePx}px (${ratio.toFixed(1)}x body ${bodyFontSizePx}px, target >= 3.0x / >= 48px)`,
+              details: `Weak display-to-body ratio flattens desktop hero authority.`,
+              suggestedFix: `Increase ${buildSelector(primaryH1)} font-size to >= ${targetPx}px with tight line-height (0.98-1.08) and negative tracking (-0.03em).`,
+              rect: toRect(primaryH1.getBoundingClientRect()),
+            });
+          }
+        }
+
+        let wideMeasureReported = 0;
+        for (const p of prosePs) {
+          if (wideMeasureReported >= 2) break;
+          if ((p.textContent ?? "").trim().length <= 120) continue;
+          const r = p.getBoundingClientRect();
+          if (r.width > 760) {
+            wideMeasureReported += 1;
+            issues.push({
+              id: nextId("type"),
+              severity: "warning",
+              category: "typography",
+              selector: buildSelector(p),
+              message: `Overly wide prose line measure (${Math.round(r.width)}px > 760px max)`,
+              details: `Long paragraphs wider than ~75-80 characters hurt scanning and reading comfort.`,
+              suggestedFix: `Add max-width: 65ch; (<= 720px) to ${buildSelector(p)}.`,
+              rect: toRect(r),
+            });
+          }
+        }
+
+        // 7. Layout Geometry & Alignment
         let unevenRowsReported = 0;
         for (const container of allElements) {
           if (unevenRowsReported >= 3) break;
@@ -754,7 +1069,8 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               child.tagName.toLowerCase() === "article" ||
               child.classList.contains("card") ||
               (parseFloat(cStyle.borderTopWidth) > 0 && parseFloat(cStyle.borderBottomWidth) > 0) ||
-              (cStyle.backgroundColor !== "rgba(0, 0, 0, 0)" && cStyle.backgroundColor !== "transparent");
+              (cStyle.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+                cStyle.backgroundColor !== "transparent");
             return hasCardVisual && r.width >= 140 && r.height >= 60;
           });
 
@@ -763,7 +1079,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           const rows: Element[][] = [];
           for (const child of children) {
             const top = child.getBoundingClientRect().top;
-            const existingRow = rows.find((row) => Math.abs(row[0].getBoundingClientRect().top - top) <= 10);
+            const existingRow = rows.find(
+              (row) => Math.abs(row[0].getBoundingClientRect().top - top) <= 10,
+            );
             if (existingRow) {
               existingRow.push(child);
             } else {
@@ -795,7 +1113,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         }
 
         const containerCandidates = Array.from(
-          document.querySelectorAll("header, main > section, body > section, footer, .container, [data-container]"),
+          document.querySelectorAll(
+            "header, main > section, body > section, footer, .container, [data-container]",
+          ),
         ).filter((el) => {
           if (!isVisible(el)) return false;
           const r = el.getBoundingClientRect();
@@ -827,7 +1147,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           for (const item of leftEdges) {
             counts.set(item.left, (counts.get(item.left) ?? 0) + 1);
           }
-          const anchorLeft = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+          const anchorLeft = Array.from(counts.entries()).sort(
+            (a, b) => b[1] - a[1] || a[0] - b[0],
+          )[0][0];
 
           let alignReported = 0;
           for (const item of leftEdges) {
@@ -849,8 +1171,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 7. Above-the-Fold Hierarchy (desktop >= 1024px)
-        const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
+        // 8. Above-the-Fold Hierarchy (desktop >= 1024px)
         if (viewportW >= 1024) {
           const aboveFoldH1 = h1s.find((el) => {
             const r = el.getBoundingClientRect();
@@ -924,11 +1245,14 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           });
         }
 
-        // 8. Style Compliance / Token Drift Mode
+        // 9. Style Compliance / Token Drift Mode
         if (complianceSpec) {
           const allowedRgbs = complianceSpec.allowedColors
             .map((hex) => ({ hex, rgb: parseHex(hex) }))
-            .filter((item): item is { hex: string; rgb: { r: number; g: number; b: number } } => item.rgb !== null);
+            .filter(
+              (item): item is { hex: string; rgb: { r: number; g: number; b: number } } =>
+                item.rgb !== null,
+            );
 
           const nearestAllowedColor = (c: { r: number; g: number; b: number }) => {
             let bestHex = allowedRgbs[0]?.hex ?? "#000000";
@@ -943,7 +1267,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             return { hex: bestHex, dist: bestDist };
           };
 
-          // 8a. Off-palette background/accent fills
           let colorDriftReported = 0;
           if (allowedRgbs.length > 0) {
             for (const el of allElements) {
@@ -954,7 +1277,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               const r = el.getBoundingClientRect();
               if (r.width < 32 || r.height < 20) continue;
 
-              const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) ?? pageBaseBg : pageBaseBg;
+              const parentBg = el.parentElement
+                ? getEffectiveBg(el.parentElement) ?? pageBaseBg
+                : pageBaseBg;
               const flat = bg.a < 0.99 ? composite(bg, parentBg) : bg;
               const nearestFlat = nearestAllowedColor(flat);
               const nearestRaw = nearestAllowedColor(bg);
@@ -976,7 +1301,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             }
           }
 
-          // 8b. Unapproved font families
           if (complianceSpec.allowedFonts.length > 0) {
             const approvedLower = complianceSpec.allowedFonts.map((f) => f.toLowerCase());
             const genericFallbacks = new Set([
@@ -993,6 +1317,8 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               "consolas",
               "cascadia code",
               "menlo",
+              "georgia",
+              "times new roman",
             ]);
 
             const fontCheckEls = Array.from(
@@ -1013,11 +1339,12 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               if (reportedBadFonts.has(lower)) continue;
 
               reportedBadFonts.add(lower);
-              const fallbackTarget = el.tagName.toLowerCase() === "code"
-                ? complianceSpec.allowedFonts[2] ?? complianceSpec.allowedFonts[0]
-                : /^h[1-3]$/i.test(el.tagName)
-                  ? complianceSpec.allowedFonts[0]
-                  : complianceSpec.allowedFonts[1] ?? complianceSpec.allowedFonts[0];
+              const fallbackTarget =
+                el.tagName.toLowerCase() === "code"
+                  ? complianceSpec.allowedFonts[2] ?? complianceSpec.allowedFonts[0]
+                  : /^h[1-3]$/i.test(el.tagName)
+                    ? complianceSpec.allowedFonts[0]
+                    : complianceSpec.allowedFonts[1] ?? complianceSpec.allowedFonts[0];
 
               issues.push({
                 id: nextId("drift"),
@@ -1032,7 +1359,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             }
           }
 
-          // 8c. Border-radius exceeding style maxRadiusPx on cards/containers/buttons
           let radiusDriftReported = 0;
           for (const el of allElements) {
             if (radiusDriftReported >= 2) break;
@@ -1066,7 +1392,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 9. Media & Accessibility (v3: non-decorative alt, heading jumps, unlabeled icon buttons)
+        // 10. Media & Accessibility (v0.4: strict decorative alt="" compliance, heading jumps, unlabeled icons)
         let brokenImages = 0;
         const imgs = Array.from(document.querySelectorAll("img"));
         for (const img of imgs) {
@@ -1087,22 +1413,24 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               suggestedFix: `Fix the image path or replace "${img.getAttribute("src") ?? ""}" with a valid asset.`,
               rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
             });
-          } else if (!isDecorative && (!img.hasAttribute("alt") || img.getAttribute("alt")?.trim() === "")) {
+          } else if (!isDecorative && !img.hasAttribute("alt")) {
+            // Explicit alt="" is intentionally decorative per WCAG; only flag missing alt attribute
             issues.push({
               id: nextId("a11y"),
               severity: "warning",
               category: "accessibility",
               selector: buildSelector(img),
-              message: `Non-decorative image missing descriptive alt attribute`,
-              details: `Provide concise alt text or mark purely decorative images with alt="" and aria-hidden="true".`,
-              suggestedFix: `Add alt="Descriptive summary" to ${buildSelector(img)}.`,
+              message: `Image is missing alt attribute`,
+              details: `Every <img> must declare alt="description" or explicit alt="" if purely decorative.`,
+              suggestedFix: `Add alt="Descriptive summary" (or alt="" if decorative) to ${buildSelector(img)}.`,
               rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
             });
           }
         }
 
-        // 9b. Heading hierarchy jumps (e.g. h1 -> h4)
-        const allHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter(isVisible);
+        const allHeadings = Array.from(
+          document.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+        ).filter(isVisible);
         let prevHeadingLevel = 0;
         let headingJumpReported = 0;
         for (const h of allHeadings) {
@@ -1124,14 +1452,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           prevHeadingLevel = level;
         }
 
-        // 9c. Unlabeled icon-only <button> / <a> controls
         let unlabeledReported = 0;
         const labelCheckControls = Array.from(
           document.querySelectorAll('button, a[href], [role="button"]'),
         ).filter(isVisible);
 
         for (const ctrl of labelCheckControls) {
-          if (unlabeledReported >= 3) break;
+          if (unlabeledReported >= 5) break;
           const text = (ctrl.textContent ?? "").replace(/\s+/g, " ").trim();
           const ariaLabel = (ctrl.getAttribute("aria-label") ?? "").trim();
           const titleAttr = (ctrl.getAttribute("title") ?? "").trim();
@@ -1160,12 +1487,16 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
         return {
           issues,
+          isDarkCanvas,
           metrics: {
             horizontalOverflowPx,
             fontFamilies: Array.from(fontSet).slice(0, 12),
             loadedFonts: Array.from(loadedFontsSet),
             failedFonts: Array.from(failedFontsSet),
             brokenImages,
+            h1FontSizePx,
+            bodyFontSizePx,
+            borderedBoxCount: mainFlowBoxes.length,
             totalElementsChecked: allElements.length,
           },
         };
@@ -1173,11 +1504,16 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       { complianceSpec: compliance },
     );
 
-    // 10. Keyboard focus visibility check (Tab through up to 8 primary interactive elements)
+    // 11. Keyboard focus visibility check (Tab through up to 8 primary interactive elements)
     const preFocusSnapshots = await page.evaluate(() => {
-      const snaps: Record<string, { borderColor: string; backgroundColor: string; boxShadow: string }> = {};
+      const snaps: Record<
+        string,
+        { borderColor: string; backgroundColor: string; boxShadow: string }
+      > = {};
       const els = Array.from(
-        document.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), [tabindex="0"]'),
+        document.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), [tabindex="0"]',
+        ),
       );
       els.forEach((el, idx) => {
         const key = `ad-tab-${idx}`;
@@ -1249,17 +1585,21 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
-      document.querySelectorAll("[data-ad-focus-key]").forEach((el) => el.removeAttribute("data-ad-focus-key"));
+      document
+        .querySelectorAll("[data-ad-focus-key]")
+        .forEach((el) => el.removeAttribute("data-ad-focus-key"));
     });
 
-    const errors = rawAudit.issues.filter((i) => i.severity === "error").length;
-    const warnings = rawAudit.issues.filter((i) => i.severity === "warning").length;
-    const score = Math.max(0, Math.min(100, 100 - errors * 15 - warnings * 5));
+    // Deduplicate identical findings and compute calibrated per-category score
+    const dedupedIssues = deduplicateIssues(rawAudit.issues);
+    const errors = dedupedIssues.filter((i) => i.severity === "error").length;
+    const warnings = dedupedIssues.filter((i) => i.severity === "warning").length;
+    const score = calculateCalibratedScore(dedupedIssues);
     const passed = errors === 0 && score >= 80;
 
     // Session audit diffing
     const auditKey = normalizeAuditKey(targetUrl);
-    const currentKeys = new Set(rawAudit.issues.map(issueFingerprint));
+    const currentKeys = new Set(dedupedIssues.map(issueFingerprint));
     const previous = sessionAudits.get(auditKey);
     let diff: AuditDiff | undefined;
 
@@ -1276,7 +1616,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
       const newRegressions: string[] = [];
       const seenNew = new Set<string>();
-      for (const issue of rawAudit.issues) {
+      for (const issue of dedupedIssues) {
         const key = issueFingerprint(issue);
         if (!previous.issueKeys.has(key) && !seenNew.has(key)) {
           seenNew.add(key);
@@ -1295,120 +1635,138 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
     sessionAudits.set(auditKey, { score, issueKeys: currentKeys });
 
-    let resolvedScreenshotPath: string | undefined;
+    // Capture clean preview screenshot BEFORE any redline overlay if requested
+    let resolvedCleanScreenshotPath: string | undefined;
+    if (options.cleanScreenshotPath) {
+      resolvedCleanScreenshotPath = resolve(options.cleanScreenshotPath);
+      mkdirSync(dirname(resolvedCleanScreenshotPath), { recursive: true });
+      await page.screenshot({
+        path: resolvedCleanScreenshotPath,
+        fullPage,
+      });
+    }
 
+    let resolvedScreenshotPath: string | undefined;
     if (options.screenshotPath) {
       resolvedScreenshotPath = resolve(options.screenshotPath);
       mkdirSync(dirname(resolvedScreenshotPath), { recursive: true });
 
-      await page.evaluate(
-        ({
-          issues,
-          score,
-          errors,
-          warnings,
-        }: {
-          issues: AuditIssue[];
-          score: number;
-          errors: number;
-          warnings: number;
-        }) => {
-          const overlay = document.createElement("div");
-          overlay.id = "__art_director_overlay__";
-          overlay.style.cssText = [
-            "position: absolute",
-            "top: 0",
-            "left: 0",
-            `width: ${Math.max(document.documentElement.scrollWidth, window.innerWidth)}px`,
-            `height: ${Math.max(document.documentElement.scrollHeight, window.innerHeight)}px`,
-            "pointer-events: none",
-            "z-index: 2147483647",
-            "font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-          ].join(";");
-
-          issues.forEach((issue, idx) => {
-            if (!issue.rect) return;
-            const isError = issue.severity === "error";
-            const stroke = isError ? "#E11D48" : "#D97706";
-            const fill = isError ? "rgba(225, 29, 72, 0.10)" : "rgba(217, 119, 6, 0.10)";
-
-            const box = document.createElement("div");
-            box.style.cssText = [
+      if (shouldAnnotate) {
+        await page.evaluate(
+          ({
+            issues,
+            score,
+            errors,
+            warnings,
+          }: {
+            issues: AuditIssue[];
+            score: number;
+            errors: number;
+            warnings: number;
+          }) => {
+            const overlay = document.createElement("div");
+            overlay.id = "__art_director_overlay__";
+            overlay.style.cssText = [
               "position: absolute",
-              `left: ${Math.max(2, issue.rect.x)}px`,
-              `top: ${Math.max(2, issue.rect.y)}px`,
-              `width: ${Math.max(16, issue.rect.width)}px`,
-              `height: ${Math.max(16, issue.rect.height)}px`,
-              `border: 2px solid ${stroke}`,
-              `background: ${fill}`,
-              "box-sizing: border-box",
-              "border-radius: 3px",
+              "top: 0",
+              "left: 0",
+              `width: ${Math.max(document.documentElement.scrollWidth, window.innerWidth)}px`,
+              `height: ${Math.max(document.documentElement.scrollHeight, window.innerHeight)}px`,
+              "pointer-events: none",
+              "z-index: 2147483647",
+              "font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
             ].join(";");
 
-            const tag = document.createElement("div");
-            tag.textContent = `#${idx + 1} ${issue.category.toUpperCase()}`;
-            const labelTop = issue.rect.y > 26 ? -22 : 2;
-            const alignRight = issue.rect.x + 140 > window.innerWidth;
-            tag.style.cssText = [
-              "position: absolute",
-              `top: ${labelTop}px`,
-              alignRight ? "right: -2px" : "left: -2px",
-              `background: ${stroke}`,
-              "color: #FFFFFF",
-              "font-size: 11px",
-              "font-weight: 700",
-              "line-height: 1",
-              "padding: 4px 7px",
-              "border-radius: 2px",
-              "white-space: nowrap",
-              "letter-spacing: 0.04em",
-              "box-shadow: 0 2px 6px rgba(0,0,0,0.28)",
+            issues.forEach((issue, idx) => {
+              if (!issue.rect) return;
+              const isError = issue.severity === "error";
+              const stroke = isError ? "#E11D48" : "#D97706";
+              const fill = isError ? "rgba(225, 29, 72, 0.10)" : "rgba(217, 119, 6, 0.10)";
+
+              const box = document.createElement("div");
+              box.style.cssText = [
+                "position: absolute",
+                `left: ${Math.max(2, issue.rect.x)}px`,
+                `top: ${Math.max(2, issue.rect.y)}px`,
+                `width: ${Math.max(16, issue.rect.width)}px`,
+                `height: ${Math.max(16, issue.rect.height)}px`,
+                `border: 2px solid ${stroke}`,
+                `background: ${fill}`,
+                "box-sizing: border-box",
+                "border-radius: 3px",
+              ].join(";");
+
+              const tag = document.createElement("div");
+              const suffix = issue.count && issue.count > 1 ? ` (x${issue.count})` : "";
+              tag.textContent = `#${idx + 1} ${issue.category.toUpperCase()}${suffix}`;
+              const labelTop = issue.rect.y > 26 ? -22 : 2;
+              const alignRight = issue.rect.x + 150 > window.innerWidth;
+              tag.style.cssText = [
+                "position: absolute",
+                `top: ${labelTop}px`,
+                alignRight ? "right: -2px" : "left: -2px",
+                `background: ${stroke}`,
+                "color: #FFFFFF",
+                "font-size: 11px",
+                "font-weight: 700",
+                "line-height: 1",
+                "padding: 4px 7px",
+                "border-radius: 2px",
+                "white-space: nowrap",
+                "letter-spacing: 0.04em",
+                "box-shadow: 0 2px 6px rgba(0,0,0,0.28)",
+              ].join(";");
+
+              box.appendChild(tag);
+              overlay.appendChild(box);
+            });
+
+            const hud = document.createElement("div");
+            const scoreColor = score >= 80 ? "#4ADE80" : score >= 50 ? "#FBBF24" : "#FB7185";
+            hud.style.cssText = [
+              "position: fixed",
+              "bottom: 16px",
+              "right: 16px",
+              "background: rgba(11, 13, 16, 0.94)",
+              "color: #F8FAFC",
+              "border: 1px solid #334155",
+              "border-radius: 6px",
+              "padding: 12px 16px",
+              "font-size: 12px",
+              "line-height: 1.5",
+              "box-shadow: 0 10px 30px rgba(0,0,0,0.35)",
+              "z-index: 2147483647",
             ].join(";");
 
-            box.appendChild(tag);
-            overlay.appendChild(box);
-          });
+            hud.innerHTML = [
+              `<div style="font-weight:700;letter-spacing:0.06em;margin-bottom:4px;color:#94A3B8;">ART-DIRECTOR AUDIT</div>`,
+              `<div style="display:flex;gap:14px;align-items:baseline;">`,
+              `  <span style="font-size:18px;font-weight:700;color:${scoreColor};">${score}/100</span>`,
+              `  <span style="color:#FB7185;font-weight:600;">${errors} ERRORS</span>`,
+              `  <span style="color:#FBBF24;font-weight:600;">${warnings} WARNINGS</span>`,
+              `</div>`,
+            ].join("");
 
-          const hud = document.createElement("div");
-          const scoreColor = score >= 80 ? "#4ADE80" : score >= 50 ? "#FBBF24" : "#FB7185";
-          hud.style.cssText = [
-            "position: fixed",
-            "bottom: 16px",
-            "right: 16px",
-            "background: rgba(11, 13, 16, 0.94)",
-            "color: #F8FAFC",
-            "border: 1px solid #334155",
-            "border-radius: 6px",
-            "padding: 12px 16px",
-            "font-size: 12px",
-            "line-height: 1.5",
-            "box-shadow: 0 10px 30px rgba(0,0,0,0.35)",
-            "z-index: 2147483647",
-          ].join(";");
+            overlay.appendChild(hud);
+            document.body.appendChild(overlay);
+          },
+          { issues: dedupedIssues, score, errors, warnings },
+        );
 
-          hud.innerHTML = [
-            `<div style="font-weight:700;letter-spacing:0.06em;margin-bottom:4px;color:#94A3B8;">ART-DIRECTOR AUDIT</div>`,
-            `<div style="display:flex;gap:14px;align-items:baseline;">`,
-            `  <span style="font-size:18px;font-weight:700;color:${scoreColor};">${score}/100</span>`,
-            `  <span style="color:#FB7185;font-weight:600;">${errors} ERRORS</span>`,
-            `  <span style="color:#FBBF24;font-weight:600;">${warnings} WARNINGS</span>`,
-            `</div>`,
-          ].join("");
+        await page.screenshot({
+          path: resolvedScreenshotPath,
+          fullPage,
+        });
 
-          overlay.appendChild(hud);
-          document.body.appendChild(overlay);
-        },
-        { issues: rawAudit.issues, score, errors, warnings },
-      );
-
-      await page.screenshot({
-        path: resolvedScreenshotPath,
-        fullPage,
-      });
-
-      await page.evaluate(() => {
-        document.getElementById("__art_director_overlay__")?.remove();
-      });
+        await page.evaluate(() => {
+          document.getElementById("__art_director_overlay__")?.remove();
+        });
+      } else {
+        await page.screenshot({
+          path: resolvedScreenshotPath,
+          fullPage,
+        });
+      }
     }
 
     return {
@@ -1419,11 +1777,15 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       summary: {
         errors,
         warnings,
-        total: rawAudit.issues.length,
+        total: dedupedIssues.length,
       },
-      issues: rawAudit.issues,
+      issues: dedupedIssues,
       diff,
       screenshotPath: resolvedScreenshotPath,
+      cleanScreenshotPath: resolvedCleanScreenshotPath,
+      visualCritiqueChecklist: buildVisualCritiqueChecklist(rawAudit.metrics, rawAudit.isDarkCanvas),
+      critiqueReminder:
+        "A high lint score does not prove strong art direction. Inspect a clean screenshot before shipping, identify 3 elements that still feel generic, and perform one deliberate polish pass.",
       metrics: rawAudit.metrics,
     };
   } finally {

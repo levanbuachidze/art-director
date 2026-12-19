@@ -1,8 +1,8 @@
 # art-director
 
-Deterministic design systems, stack-aware token extraction, anti-cliche Tailwind layout skeletons, a bundled agent `SKILL.md`, and Playwright visual/DOM/a11y UI auditing for coding agents (Claude Code, Codex, Antigravity).
+Deterministic design systems, stack-aware live URL token extraction, anti-cliche layout skeletons, a bundled agent `SKILL.md`, and calibrated Playwright visual/DOM/a11y UI auditing for coding agents (Claude Code, Codex, Antigravity).
 
-`art-director` stops LLM-generated interfaces from defaulting to centered purple-gradient SaaS templates, uneven card rows, missing focus rings, low-contrast copy, and undersized tap targets.
+`art-director` prevents LLM-generated UIs from defaulting to both 2023 AI slop (purple gradients, 3 centered icon cards) and 2025/2026 AI slop (timid headlines, 4-stat strips, `01`–`04` feature lists, ALL-CAPS eyebrow spam, flat 1px boxes everywhere, and dead static mock charts).
 
 ![Before and after using art-director](./assets/before-after.png)
 
@@ -10,11 +10,16 @@ Deterministic design systems, stack-aware token extraction, anti-cliche Tailwind
 
 ## What It Does
 
-1. **Deterministic Design Systems (`pick_style`)** — Maps product, domain, tone, and color mode to one of 8 curated palettes, font pairings, spacing scales, and motion curves. Auto-detects `next`/`vite`/`astro`/`plain` + `tailwind-v4`/`tailwind-v3`/`css` from `projectDir` (or explicit `format`) and returns drop-in `tokenSnippet` output.
-2. **Live URL Style Extraction (`extract_style` / `--extract`)** — Inspects computed styles of any URL or HTML file in headless Chromium using visual-area weighted sampling, extracting clustered palette roles (`bg`, `surface`, `ink`, `muted`, `border`, `accent`), loaded typography via `document.fonts`, geometry, stack-aware tokens, and a 5-rule style contract.
-3. **Anti-Cliche Layout Blueprints (`get_layout`)** — Returns 12-column grid geometry, above-the-fold constraints, section wireframes, copy-ready Tailwind structural skeletons, and explicit anti-patterns for `landing`, `saas`, `docs`, `portfolio`, `ecommerce`, and `dashboard` pages.
-4. **Playwright Visual & A11y Auditor (`check_ui` / `--check`)** — Audits rendered pages across `desktop` (`1440x900`), `tablet` (`768x1024`), and `mobile` (`390x844`) for overflow, element overlap (sticky/fixed layer aware), alpha-composited WCAG AA contrast, tap targets, keyboard focus visibility, heading hierarchy jumps, unlabeled icon controls, sibling card height alignment, section-rail jitter, above-the-fold hierarchy, optional `styleId` token-drift compliance, concrete `suggestedFix` guidance, per-URL session diffs, and optional redline PNGs.
-5. **Agent Skill + `init` CLI (`SKILL.md` / `art-director init`)** — Ships an opinionated `SKILL.md` and a non-destructive `init` command that installs workflow instructions for Claude Code, Codex, and Antigravity without overwriting existing rules.
+1. **Deterministic Design Systems (`pick_style`)** — Maps product, domain, tone, and polarity to 8 curated light and dark identities (`swiss-editorial`, `architectural-mono`, `obsidian-terminal`, `paper-atelier`, `hardware-manual`, `nocturne-luxury`, `clinical-precision`, `warm-terracotta`). Auto-detects `next`/`vite`/`astro`/`plain` + `tailwind-v4`/`tailwind-v3`/`css` from `projectDir` (or explicit `format`) and emits drop-in `tokenSnippet` output.
+2. **Live URL Style Extraction (`extract_style` / `--extract`)** — Inspects computed styles of any URL or HTML file in headless Chromium using visual-area weighted sampling, extracting palette roles (`bg`, `surface`, `ink`, `muted`, `border`, `accent`), loaded typography via `document.fonts`, geometry, stack-aware tokens, and a 5-rule style contract.
+3. **Anti-Cliche Layout Blueprints (`get_layout`)** — Returns varied-rhythm grid blueprints and copy-ready Tailwind skeletons pairing bold display scale, borderless editorial spreads, full-bleed tonal shifts, and real interactive product showcases.
+4. **Calibrated Playwright Visual & Anti-Slop Auditor (`check_ui` / `--check`)** — Audits rendered pages across `desktop` (`1440x900`), `tablet` (`768x1024`), and `mobile` (`390x844`) with:
+   - Deduplicated findings (`(xN)`) and per-category score caps with diminishing penalties
+   - Viewport-aware tap targets (`>= 24px` desktop, `>= 40px` touch) and WCAG decorative `alt=""` compliance
+   - Alpha-composited contrast, sticky/fixed-aware overlap, keyboard `Tab` focus-ring checks, heading outline order, and unlabeled icon controls
+   - Anti-slop v2 aesthetic checks: display scale ratio (`h1 >= 3x body`), eyebrow spam, boxitis / nested bordered boxes, `01-04` indexed rows, 4-column hero stat strips, and wide prose measure (`> 760px`)
+   - Optional `styleId` token-drift compliance, per-URL session diffs, clean (`--clean` / `--clean-out`) vs. annotated redline screenshots, and a mandatory `visualCritiqueChecklist`
+5. **Agent Skill + `init` CLI (`SKILL.md` / `art-director init`)** — Ships an art-direction `SKILL.md` (including a mandatory clean-screenshot visual critique gate) and a non-destructive `init` command for Claude Code, Codex, and Antigravity.
 
 ## Install
 
@@ -74,11 +79,12 @@ Then point your MCP client at `node /path/to/art-director/dist/index.js`.
 
 ## CLI Mode
 
-Audit any local dev server, production URL, or HTML file (supports `--json` and `--compact` for low-token agent loops):
+Audit any local dev server, production URL, or HTML file:
 
 ```bash
-npx -y @levanbuachidze/art-director --check http://localhost:3000 --style obsidian-craft --out ./audit.png
-npx -y @levanbuachidze/art-director --check ./dist/index.html --viewport tablet --json --compact
+npx -y @levanbuachidze/art-director --check http://localhost:3000 --style swiss-editorial --out ./audit.png --clean-out ./preview.png
+npx -y @levanbuachidze/art-director --check https://linear.app --compact
+npx -y @levanbuachidze/art-director --check ./dist/index.html --viewport mobile --json --compact
 ```
 
 Extract stack-aware design tokens from any URL or local file:
@@ -94,16 +100,16 @@ npx -y @levanbuachidze/art-director --extract ./index.html --format tailwind-v3 
 
 | Tool | Inputs | Output |
 | :--- | :--- | :--- |
-| `pick_style` | `product`, `domain?`, `tone?`, `mode?`, `projectDir?`, `format?` | Curated palette, typography, radii, motion, `detectedStack`, drop-in `tokenSnippet`, `:root` CSS vars, `@theme`, implementation rules |
+| `pick_style` | `product`, `domain?`, `tone?`, `mode?`, `projectDir?`, `format?` | Curated palette, typography, radii, motion, `detectedStack`, drop-in `tokenSnippet`, `:root` CSS vars, `@theme`, anti-patterns |
 | `extract_style` | `url`, `viewport?` (`desktop` \| `mobile`), `projectDir?`, `format?` | Area-weighted hex palette roles, loaded fonts & scale, geometry, `detectedStack`, `tokenSnippet`, 5-rule style contract |
 | `get_layout` | `pageType`, `product?`, `density?` (`airy` \| `balanced` \| `compact`) | Grid spec, above-the-fold rule, section blueprint, wireframe, copy-ready `tailwindSkeleton`, anti-patterns |
-| `check_ui` | `url`, `viewport?` (`desktop` \| `tablet` \| `mobile`), `width?`, `height?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `fullPage?` | Score (`0-100`), pass/fail, structured issues with `suggestedFix`, session `diff` on re-runs, optional redline PNG |
+| `check_ui` | `url`, `viewport?` (`desktop` \| `tablet` \| `mobile`), `width?`, `height?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `cleanScreenshotPath?`, `annotate?`, `fullPage?` | Calibrated score (`0-100`), deduplicated issues (`count`, `suggestedFix`), session `diff`, `visualCritiqueChecklist`, clean or redline PNG |
 
 ## Design Philosophy
 
-- **Deterministic over random**: Design tokens are selected via transparent scoring or extracted directly from a reference URL, emitted in the exact format of the target project's stack.
-- **Structure before styling**: Layout blueprints ship copy-ready Tailwind skeletons that eliminate centered purple-gradient heroes and 3-column generic icon cards upfront.
-- **Closed browser verification loop**: Static review misses overflow, uneven card rows, suppressed focus rings, and composited contrast failures. `check_ui` measures live Chromium rendering and diffs fixes across iterations.
+- **Deterministic direction, zero template drift**: Choose or extract concrete visual tokens in the exact format of the target stack instead of rolling dice on generic defaults.
+- **Anti-slop v2 by construction**: Reject timid display scales, 4-stat strips, `01-04` lists, eyebrow spam, and flat bordered box-soup before a single component is written.
+- **Linting is the floor, visual critique is the bar**: Automated checks catch layout, contrast, focus, and cliche regressions in Chromium; the mandatory clean-screenshot critique pass drives real art-direction polish.
 
 ## Development
 

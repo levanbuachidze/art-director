@@ -70,8 +70,9 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      min-height: 40px;
-      padding: 8px 4px 8px 0;
+      gap: 10px;
+      min-height: 32px;
+      padding: 4px 4px 4px 0;
       font-family: "IBM Plex Mono", ui-monospace, monospace;
       font-size: 14px;
       font-weight: 600;
@@ -86,7 +87,7 @@
     .nav-links a:not(.btn-primary) {
       display: inline-flex;
       align-items: center;
-      min-height: 40px;
+      min-height: 32px;
       padding: 0 8px;
       color: var(--muted);
       text-decoration: none;
@@ -132,11 +133,11 @@
       text-decoration: none;
     }
     .hero {
-      padding: 56px 0 44px;
+      padding: 64px 0 56px;
       display: grid;
       grid-template-columns: 7fr 5fr;
-      gap: 40px;
-      align-items: center;
+      gap: 48px;
+      align-items: end;
     }
     .translucent-badge {
       display: inline-block;
@@ -147,23 +148,23 @@
       color: var(--accent);
       font-family: "IBM Plex Mono", ui-monospace, monospace;
       font-size: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     h1 {
       font-family: "Space Grotesk", system-ui, sans-serif;
-      font-size: 44px;
+      font-size: 56px;
       font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
       color: var(--ink);
     }
     .lead {
-      margin-top: 16px;
+      margin-top: 18px;
       max-width: 54ch;
       color: var(--muted);
     }
     .actions {
-      margin-top: 24px;
+      margin-top: 26px;
       display: flex;
       gap: 14px;
     }
@@ -171,34 +172,27 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       font-family: "IBM Plex Mono", ui-monospace, monospace;
       font-size: 13px;
     }
-    .cards {
+    .spread {
+      border-top: 1px solid var(--border);
+      padding: 44px 0 64px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      padding: 24px 0 56px;
+      gap: 36px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .card h2 {
+    .spread h2 {
       font-family: "Space Grotesk", system-ui, sans-serif;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .card p {
+    .spread p {
       font-size: 14px;
       color: var(--muted);
+      max-width: 38ch;
     }
   </style>
 </head>
@@ -211,7 +205,10 @@
 
   <header>
     <div class="container nav-bar">
-      <a href="/" class="brand">KESTRELDB</a>
+      <a href="/" class="brand">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='%23E5A93C'/%3E%3C/svg%3E" width="12" height="12" alt="" />
+        KestrelDB
+      </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#architecture">Architecture</a>
         <a href="#benchmarks">Benchmarks</a>
@@ -230,8 +227,8 @@
   <main id="main-content" class="container">
     <section class="hero">
       <div>
-        <span class="translucent-badge">ENGINE v2.4 &bull; ZERO-COPY STORAGE</span>
-        <h1>Query ten billion telemetry rows in single-digit milliseconds.</h1>
+        <span class="translucent-badge">Release 2.4</span>
+        <h1>Query ten billion telemetry rows in milliseconds.</h1>
         <p class="lead">Columnar time-series storage engineered for observability pipelines, financial tick streams, and deterministic SQL analytics.</p>
         <div class="actions">
           <a href="#deploy" class="btn-primary">Start local node</a>
@@ -244,19 +241,19 @@
       </div>
     </section>
 
-    <section id="architecture" class="cards">
-      <article class="card">
+    <section id="architecture" class="spread">
+      <div>
         <h2>Vectorized execution</h2>
-        <p>SIMD-accelerated aggregations evaluate predicates directly over compressed dictionary blocks.</p>
-      </article>
-      <article class="card">
+        <p>SIMD-accelerated aggregations evaluate predicates directly over compressed dictionary blocks without decoding cold pages.</p>
+      </div>
+      <div>
         <h2>Tiered object storage</h2>
-        <p>Hot partitions stay on NVMe while historical segments compact deterministically to S3.</p>
-      </article>
-      <article class="card">
+        <p>Hot partitions stay on local NVMe while historical segments compact deterministically to object storage.</p>
+      </div>
+      <div>
         <h2>SQL wire compatibility</h2>
-        <p>Connect existing Postgres drivers, BI dashboards, and Grafana panels without proprietary SDKs.</p>
-      </article>
+        <p>Connect existing Postgres drivers, BI dashboards, and Grafana panels without proprietary client SDKs.</p>
+      </div>
     </section>
   </main>
 </body>
