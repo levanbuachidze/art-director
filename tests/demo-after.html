@@ -6,16 +6,20 @@
   <title>Meterline — API Usage Telemetry &amp; Billing</title>
   <style>
     :root {
-      --bg: #F6F4EF;
+      --bg: #F7F5F0;
       --surface: #FFFFFF;
-      --surface-alt: #ECE8DF;
-      --ink: #111110;
-      --muted: #57554E;
-      --border: #D8D3C8;
-      --accent: #C8371D;
-      --accent-fg: #FFFFFF;
-      --radius: 4px;
-      --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --surface-alt: #EDE9E0;
+      --ink: #161917;
+      --muted: #595C56;
+      --border: #DAD4C8;
+      --accent: #1E3A2F;
+      --accent-fg: #F7F5F0;
+      --contrast-bg: #121916;
+      --contrast-surface: #1A2420;
+      --contrast-ink: #F4F1EA;
+      --contrast-muted: #9CA8A1;
+      --contrast-border: #2A3832;
+      --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
       --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
       --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
     }
@@ -33,9 +37,9 @@
       -webkit-font-smoothing: antialiased;
     }
     .wrap {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 0 44px;
+      padding: 0 40px;
     }
     header {
       border-bottom: 1px solid var(--border);
@@ -53,22 +57,22 @@
       gap: 9px;
       min-height: 36px;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       color: var(--ink);
       text-decoration: none;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
+    .mark {
+      width: 10px;
+      height: 10px;
       border-radius: 9999px;
       background: var(--accent);
     }
     nav {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
     }
     nav a {
       color: var(--muted);
@@ -76,201 +80,234 @@
       font-size: 14px;
       font-weight: 500;
       padding: 6px 4px;
+      transition: color 150ms ease;
     }
-    .nav-cta {
+    nav a:hover {
+      color: var(--ink);
+    }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 20px;
+      border-radius: 9999px;
+      border: 1px solid rgba(22, 25, 23, 0.14);
       background: var(--accent);
       color: var(--accent-fg);
-      padding: 8px 16px;
-      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 14px;
       font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(22, 25, 23, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 170ms ease, background-color 170ms ease;
+    }
+    .btn-pill:hover {
+      transform: translateY(-1px);
+      background: #162C23;
+      box-shadow: 0 8px 20px rgba(22, 25, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-pill:active {
+      transform: scale(0.97);
+    }
+    .btn-pill.sm {
+      min-height: 36px;
+      padding: 0 16px;
       font-size: 13px;
     }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background-color 160ms ease;
+    }
+    .btn-ghost:hover {
+      transform: translateY(-1px);
+      border-color: var(--ink);
+      background: var(--surface-alt);
+    }
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
     .hero {
-      padding: 36px 0 38px;
+      padding: 34px 0 36px;
       display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: 48px;
-      align-items: end;
+      grid-template-columns: 5.5fr 6.5fr;
+      gap: 40px;
+      align-items: center;
     }
     h1 {
       font-family: var(--font-display);
-      font-size: 62px;
-      font-weight: 400;
-      line-height: 0.98;
+      font-size: 58px;
+      font-weight: 600;
+      line-height: 0.96;
       letter-spacing: -0.03em;
       color: var(--ink);
-      max-width: 12.5ch;
+      max-width: 11ch;
     }
     h1 em {
       font-style: italic;
       color: var(--accent);
     }
     .lead {
-      margin-top: 22px;
-      max-width: 48ch;
-      font-size: 15px;
+      margin-top: 18px;
+      max-width: 44ch;
+      font-size: 14.5px;
       color: var(--muted);
-      line-height: 1.62;
+      line-height: 1.6;
     }
     .hero-actions {
-      margin-top: 28px;
+      margin-top: 24px;
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 12px;
     }
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 0 22px;
-      border-radius: var(--radius);
-      background: var(--accent);
-      color: var(--accent-fg);
-      font-weight: 600;
-      font-size: 14px;
-      text-decoration: none;
-    }
-    .link-secondary {
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 5px;
-      padding: 8px 2px;
-    }
-    .simulator {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    .stage-shell {
+      border-radius: 16px;
       overflow: hidden;
+      background: var(--contrast-bg);
+      color: var(--contrast-ink);
+      border: 1px solid var(--contrast-border);
+      box-shadow: 0 22px 48px rgba(18, 25, 22, 0.22);
     }
-    .sim-head {
+    .stage-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-alt);
+      border-bottom: 1px solid var(--contrast-border);
+      background: var(--contrast-surface);
     }
-    .sim-title {
+    .stage-label {
       font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 11.5px;
+      color: var(--contrast-muted);
     }
-    .sim-tabs {
+    .mode-pills {
       display: flex;
       gap: 6px;
     }
-    .sim-tab {
+    .mode-btn {
       min-height: 28px;
-      padding: 0 10px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      background: var(--bg);
-      color: var(--ink);
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--contrast-border);
+      background: transparent;
+      color: var(--contrast-muted);
       font-family: var(--font-mono);
       font-size: 11px;
       cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
     }
-    .sim-tab.active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
+    .mode-btn:hover {
+      border-color: var(--contrast-ink);
+      color: var(--contrast-ink);
     }
-    .sim-body {
-      padding: 18px 18px 16px;
-    }
-    .sim-ledger {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .sim-ledger th {
-      text-align: left;
-      font-weight: 500;
-      color: var(--muted);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sim-ledger td {
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      color: var(--ink);
-    }
-    .sim-ledger tr:last-child td {
-      border-bottom: none;
-    }
-    .num { text-align: right !important; }
-    .cap-hit {
-      color: var(--accent) !important;
+    .mode-btn.active {
+      background: var(--contrast-ink);
+      color: var(--contrast-bg);
+      border-color: var(--contrast-ink);
       font-weight: 600;
     }
-    .sim-foot {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    #diorama-canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 35%, #1E2C26 0%, #121916 74%);
+    }
+    #diorama-canvas:active {
+      cursor: grabbing;
+    }
+    .stage-foot {
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      padding: 11px 16px;
+      border-top: 1px solid var(--contrast-border);
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
+      font-size: 11.5px;
+      color: var(--contrast-muted);
+    }
+    .stage-readout {
+      color: var(--contrast-ink);
     }
     .tonal-spread {
       background: var(--surface-alt);
       border-top: 1px solid var(--border);
-      padding: 36px 0 42px;
+      padding: 34px 0 40px;
     }
     .spread-grid {
       display: grid;
       grid-template-columns: 4fr 8fr;
-      gap: 48px;
+      gap: 44px;
       align-items: start;
     }
     .spread-thesis h2 {
       font-family: var(--font-display);
       font-size: 32px;
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
       color: var(--ink);
     }
     .spread-thesis p {
-      margin-top: 12px;
-      font-size: 13px;
+      margin-top: 10px;
+      font-size: 13.5px;
       color: var(--muted);
       max-width: 34ch;
     }
     .spread-columns {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      gap: 24px;
     }
     .spread-item h3 {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .spread-item p {
       font-size: 13px;
       color: var(--muted);
       line-height: 1.55;
-      max-width: 34ch;
+      max-width: 32ch;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap nav-bar">
-      <a href="/" class="wordmark"><span class="dot"></span>Meterline</a>
+      <a href="/" class="wordmark"><span class="mark"></span>Meterline</a>
       <nav>
-        <a href="#simulator">Ledger</a>
+        <a href="#stage">3D Ledger</a>
         <a href="#architecture">Architecture</a>
         <a href="#docs">Docs</a>
-        <a href="#start" class="nav-cta">Start metering</a>
+        <a href="#start" class="btn-pill sm">
+          <span>Start metering</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
       </nav>
     </div>
   </header>
@@ -278,57 +315,38 @@
   <main>
     <section class="wrap hero">
       <div>
-        <h1>Meter API usage and enforce billing limits <em>in real time.</em></h1>
-        <p class="lead">Ingest high-volume API events at 0.4ms p99, cap tenant spend before overages hit, and reconcile deterministic usage invoices directly to Stripe with 99.995% ledger parity.</p>
+        <h1>Meter API usage and enforce limits <em>in real time.</em></h1>
+        <p class="lead">Ingest high-volume API events at 0.4ms p99, cap tenant spend before overages hit, and sync deterministic invoices directly to Stripe.</p>
         <div class="hero-actions">
-          <a href="#start" class="btn-primary">Start metering</a>
-          <a href="#docs" class="link-secondary">Read API docs</a>
+          <button type="button" class="btn-pill" id="primary-cta">
+            <span>Deploy ledger</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <a href="#architecture" class="btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2.5" y="3" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M5.5 6.5 7.5 8 5.5 9.5M8.5 9.5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Read API docs</span>
+          </a>
         </div>
       </div>
 
-      <div class="simulator" id="simulator">
-        <div class="sim-head">
-          <span class="sim-title">Live cap policy</span>
-          <div class="sim-tabs" role="tablist" aria-label="Billing window">
-            <button type="button" class="sim-tab active" data-window="24h">24h</button>
-            <button type="button" class="sim-tab" data-window="30d">30d</button>
+      <div class="stage-shell" id="stage">
+        <div class="stage-top">
+          <span class="stage-label">3D Ledger Topology &middot; Drag to orbit</span>
+          <div class="mode-pills" role="tablist" aria-label="Simulation mode">
+            <button type="button" class="mode-btn active" data-mode="normal">Normal Flow</button>
+            <button type="button" class="mode-btn" data-mode="capped">Cap Triggered</button>
+            <button type="button" class="mode-btn" data-mode="failover">Failover</button>
           </div>
         </div>
-        <div class="sim-body">
-          <table class="sim-ledger">
-            <thead>
-              <tr>
-                <th>Tenant</th>
-                <th class="num">Events</th>
-                <th class="num">Accrued</th>
-                <th class="num">Cap</th>
-              </tr>
-            </thead>
-            <tbody id="ledger-rows">
-              <tr>
-                <td>org_acme_prod</td>
-                <td class="num">4,812,940</td>
-                <td class="num">$1,443.88</td>
-                <td class="num">OK</td>
-              </tr>
-              <tr>
-                <td>org_kestrel_ai</td>
-                <td class="num">9,405,120</td>
-                <td class="num cap-hit">$2,821.54</td>
-                <td class="num cap-hit">CAPPED</td>
-              </tr>
-              <tr>
-                <td>org_linear_eu</td>
-                <td class="num">2,190,410</td>
-                <td class="num">$657.12</td>
-                <td class="num">OK</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="sim-foot">
-            <span id="sim-status">Window: 24h &middot; 14M events/sec peak</span>
-            <span>Stripe sync: ready</span>
-          </div>
+        <canvas id="diorama-canvas" width="600" height="290" aria-label="Interactive 3D telemetry pipeline diorama"></canvas>
+        <div class="stage-foot">
+          <span class="stage-readout" id="stage-readout">p99: 0.4ms &middot; 14M events/s &middot; 99.995% parity</span>
+          <span id="stage-policy">Policy: Active</span>
         </div>
       </div>
     </section>
@@ -337,7 +355,7 @@
       <div class="wrap spread-grid">
         <div class="spread-thesis">
           <h2>Exact ledger parity without approximate dashboards.</h2>
-          <p>Engineered for API platforms where every retried request and customer budget threshold has to reconcile to the cent.</p>
+          <p>Engineered for API platforms where every retried request and customer spend limit reconciles to the cent.</p>
         </div>
         <div class="spread-columns">
           <div class="spread-item">
@@ -358,37 +376,159 @@
   </main>
 
   <script>
-    const datasets = {
-      "24h": {
-        status: "Window: 24h · 14M events/sec peak",
-        rows: [
-          ["org_acme_prod", "4,812,940", "$1,443.88", "OK", false],
-          ["org_kestrel_ai", "9,405,120", "$2,821.54", "CAPPED", true],
-          ["org_linear_eu", "2,190,410", "$657.12", "OK", false]
-        ]
+    const canvas = document.getElementById("diorama-canvas");
+    const ctx = canvas.getContext("2d");
+    const modes = {
+      normal: {
+        accent: "#5ED698",
+        accentSoft: "rgba(94, 214, 152, 0.24)",
+        readout: "p99: 0.4ms · 14M events/s · 99.995% parity",
+        policy: "Policy: Active",
+        heights: [1.1, 1.45, 1.0],
+        labels: ["EDGE INGEST", "CAP GATE", "STRIPE LEDGER"]
       },
-      "30d": {
-        status: "Window: 30d · Stripe invoice reconciled",
-        rows: [
-          ["org_acme_prod", "142,810,000", "$42,843.00", "OK", false],
-          ["org_kestrel_ai", "268,120,400", "$80,436.12", "CAPPED", true],
-          ["org_linear_eu", "61,402,900", "$18,420.87", "OK", false]
-        ]
+      capped: {
+        accent: "#F0714F",
+        accentSoft: "rgba(240, 113, 79, 0.28)",
+        readout: "org_kestrel_ai halted at $2,821.54 cap · 0 overage",
+        policy: "Policy: Hard Cap",
+        heights: [1.3, 1.85, 0.45],
+        labels: ["EDGE INGEST", "CAP ENFORCED", "INVOICE LOCKED"]
+      },
+      failover: {
+        accent: "#E5B454",
+        accentSoft: "rgba(229, 180, 84, 0.26)",
+        readout: "EU-West replica promoted · 0 dropped events",
+        policy: "Policy: Failover",
+        heights: [0.95, 1.25, 1.55],
+        labels: ["US-EAST", "REPLICA SYNC", "EU-WEST LEDGER"]
       }
     };
-    document.querySelectorAll(".sim-tab").forEach((btn) => {
+
+    let currentMode = "normal";
+    let yaw = -0.58;
+    let dragging = false;
+    let lastX = 0;
+
+    function project(x, y, z) {
+      const cos = Math.cos(yaw);
+      const sin = Math.sin(yaw);
+      const rx = x * cos - z * sin;
+      const rz = x * sin + z * cos;
+      const sx = canvas.width * 0.5 + rx * 48;
+      const sy = canvas.height * 0.62 + rz * 22 - y * 44;
+      return [sx, sy];
+    }
+
+    function drawPrism(cx, cz, w, h, topFill, leftFill, rightFill, stroke) {
+      const hw = w / 2;
+      const p000 = project(cx - hw, 0, cz - hw);
+      const p100 = project(cx + hw, 0, cz - hw);
+      const p101 = project(cx + hw, 0, cz + hw);
+      const p001 = project(cx - hw, 0, cz + hw);
+      const p010 = project(cx - hw, h, cz - hw);
+      const p110 = project(cx + hw, h, cz - hw);
+      const p111 = project(cx + hw, h, cz + hw);
+      const p011 = project(cx - hw, h, cz + hw);
+
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1;
+
+      // Left face
+      ctx.fillStyle = leftFill;
+      ctx.beginPath();
+      ctx.moveTo(...p001); ctx.lineTo(...p000); ctx.lineTo(...p010); ctx.lineTo(...p011);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Right face
+      ctx.fillStyle = rightFill;
+      ctx.beginPath();
+      ctx.moveTo(...p001); ctx.lineTo(...p101); ctx.lineTo(...p111); ctx.lineTo(...p011);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Top face
+      ctx.fillStyle = topFill;
+      ctx.beginPath();
+      ctx.moveTo(...p010); ctx.lineTo(...p110); ctx.lineTo(...p111); ctx.lineTo(...p011);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    function renderScene() {
+      const cfg = modes[currentMode];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Isometric studio floor grid
+      ctx.strokeStyle = "rgba(156, 168, 161, 0.14)";
+      ctx.lineWidth = 1;
+      for (let g = -4; g <= 4; g += 1) {
+        const a = project(g, 0, -2.5);
+        const b = project(g, 0, 2.5);
+        ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      }
+      for (let g = -2; g <= 2; g += 1) {
+        const a = project(-4, 0, g);
+        const b = project(4, 0, g);
+        ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      }
+
+      // Signal rail connecting the 3 isometric towers
+      const railPts = [project(-2.6, 0.25, 0), project(0, 0.25, 0), project(2.6, 0.25, 0)];
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(...railPts[0]); ctx.lineTo(...railPts[1]); ctx.lineTo(...railPts[2]);
+      ctx.stroke();
+
+      // Signal pulse nodes
+      [0.35, 0.65].forEach((t) => {
+        const px = railPts[0][0] + (railPts[2][0] - railPts[0][0]) * t;
+        const py = railPts[0][1] + (railPts[2][1] - railPts[0][1]) * t;
+        ctx.fillStyle = cfg.accentSoft;
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = cfg.accent;
+        ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const positions = [-2.6, 0, 2.6];
+      positions.forEach((px, i) => {
+        const h = cfg.heights[i];
+        const isFocal = i === 1;
+        drawPrism(
+          px, 0, 1.35, h,
+          isFocal ? cfg.accent : "#2B3C35",
+          isFocal ? "#1F3029" : "#18231E",
+          isFocal ? "#243930" : "#1E2B25",
+          "rgba(244, 241, 234, 0.22)"
+        );
+        const [lx, ly] = project(px, h + 0.62, 0);
+        ctx.font = "600 10px ui-monospace, Consolas, monospace";
+        ctx.fillStyle = isFocal ? cfg.accent : "#9CA8A1";
+        ctx.textAlign = "center";
+        ctx.fillText(cfg.labels[i], lx, ly);
+      });
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".sim-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const data = datasets[btn.dataset.window];
-        document.getElementById("sim-status").textContent = data.status;
-        document.getElementById("ledger-rows").innerHTML = data.rows
-          .map(([t, e, a, c, hit]) =>
-            `<tr><td>${t}</td><td class="num">${e}</td><td class="num ${hit ? "cap-hit" : ""}">${a}</td><td class="num ${hit ? "cap-hit" : ""}">${c}</td></tr>`
-          )
-          .join("");
+        currentMode = btn.dataset.mode;
+        document.getElementById("stage-readout").textContent = modes[currentMode].readout;
+        document.getElementById("stage-policy").textContent = modes[currentMode].policy;
+        renderScene();
       });
     });
+
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.008;
+      lastX = e.clientX;
+      renderScene();
+    });
+
+    renderScene();
   </script>
 </body>
 </html>

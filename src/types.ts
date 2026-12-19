@@ -52,6 +52,23 @@ export interface StyleMotion {
   philosophy: string;
 }
 
+export interface ContrastBand {
+  bg: string;
+  surface: string;
+  ink: string;
+  muted: string;
+  border: string;
+  rule: string;
+}
+
+export interface TactileButtonSpec {
+  shape: "pill" | "sharp" | "rounded";
+  iconSpec: string;
+  hoverCss: string;
+  pressScale: string;
+  recipeCss: string;
+}
+
 export interface DesignStyle {
   id: string;
   name: string;
@@ -60,12 +77,30 @@ export interface DesignStyle {
   tones: string[];
   mode: ColorMode;
   palette: StylePalette;
+  contrastBand: ContrastBand;
+  tactileButton: TactileButtonSpec;
   typography: StyleTypography;
   radii: StyleRadii;
   spacing: StyleSpacing;
   motion: StyleMotion;
   antiPatterns: string[];
   signatureDetails: string[];
+}
+
+export interface InteractiveCenterpiece {
+  id: string;
+  name: string;
+  libraryHint: string;
+  polarity: "dark-band" | "light-band" | "full-bleed";
+  interactionModel: string;
+  fallbackRule: string;
+}
+
+export interface ExperiencePattern {
+  id: string;
+  name: string;
+  summary: string;
+  implementationHint: string;
 }
 
 export interface LayoutSection {
@@ -84,6 +119,8 @@ export interface LayoutBlueprint {
   summary: string;
   gridSystem: string;
   aboveTheFoldRule: string;
+  interactiveCenterpiece: InteractiveCenterpiece;
+  experiencePatterns: ExperiencePattern[];
   sections: LayoutSection[];
   avoid: string[];
   tailwindSkeleton: string;
@@ -121,6 +158,8 @@ export interface GetLayoutResult {
   matchedReasons: string[];
   wireframe: string;
   tailwindSkeleton: string;
+  interactiveCenterpiece: InteractiveCenterpiece;
+  experiencePatterns: ExperiencePattern[];
 }
 
 export type AuditSeverity = "error" | "warning";
@@ -134,6 +173,9 @@ export type AuditCategory =
   | "ai-slop"
   | "accessibility"
   | "media"
+  | "media-richness"
+  | "motion-craft"
+  | "visual-rhythm"
   | "alignment"
   | "hierarchy"
   | "style-drift";
@@ -200,6 +242,10 @@ export interface CheckUiMetrics {
   h1FontSizePx: number | null;
   bodyFontSizePx: number;
   borderedBoxCount: number;
+  hasVisualCenterpiece: boolean;
+  hasHoverTransition: boolean;
+  hasReducedMotionRule: boolean;
+  distinctSectionBackgrounds: number;
   totalElementsChecked: number;
 }
 

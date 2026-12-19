@@ -284,7 +284,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "0.4.0",
+    version: "0.5.0",
   });
 
   server.registerTool(
@@ -292,7 +292,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic, opinionated design system with stack-aware token output (css, tailwind-v4, tailwind-v3, or auto-detected from projectDir).",
+        "Select a deterministic, studio-grade design system with contrastBand polarity rules, tactileButton icon/hover/press recipes, and stack-aware token output (css, tailwind-v4, tailwind-v3, or auto-detected from projectDir).",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -355,9 +355,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "get_layout",
     {
-      title: "Get Anti-Cliche Layout Blueprint",
+      title: "Get Interactive Anti-Cliche Layout Blueprint",
       description:
-        "Return a concrete, anti-cliche layout blueprint with grid specs, above-the-fold rules, wireframe, copy-ready Tailwind structural skeleton, and explicit patterns to avoid.",
+        "Return a concrete, anti-cliche layout blueprint with interactiveCenterpiece spec (3D/canvas stage, peeking hotspot carousel, configurator modal), experiencePatterns, wireframe, copy-ready Tailwind skeleton, and explicit patterns to avoid.",
       inputSchema: {
         pageType: z
           .string()
@@ -381,9 +381,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_ui",
     {
-      title: "Audit Rendered UI with Playwright",
+      title: "Audit Rendered UI, Motion & Visual Richness with Playwright",
       description:
-        "Audit a URL or local HTML file in headless Chromium for overflow, overlap, alpha-composited WCAG contrast, tap targets, alignment, hierarchy, focus rings, a11y labels, heading order, AI-slop cliches, and optional styleId compliance. Returns session diff on re-runs and optional redline PNG.",
+        "Audit a URL or local HTML file in headless Chromium for layout, contrast, a11y/focus, anti-slop v2, visual centerpiece richness, live :hover button physics, reduced-motion support, section polarity rhythm, and optional styleId compliance. Returns session diff, visualCritiqueChecklist, and clean or redline PNG.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z

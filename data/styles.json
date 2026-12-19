@@ -1,8 +1,80 @@
 [
   {
+    "id": "organic-studio",
+    "name": "Organic Studio",
+    "tagline": "Warm gallery paper, sculptural condensed serif display type, a deep forest-espresso contrast stage, and tactile icon-paired pill controls.",
+    "domains": ["studio", "creative", "product", "architecture", "wellness", "climate", "consumer", "agency", "ai", "saas"],
+    "tones": ["organic", "tactile", "warm", "editorial", "sculptural", "craft", "light"],
+    "mode": "light",
+    "palette": {
+      "bg": "#F7F5F0",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EDE9E0",
+      "text": "#161917",
+      "textMuted": "#595C56",
+      "border": "#DAD4C8",
+      "accent": "#1E3A2F",
+      "accentText": "#F7F5F0",
+      "danger": "#B42318",
+      "success": "#1E6B45"
+    },
+    "contrastBand": {
+      "bg": "#121916",
+      "surface": "#1A2420",
+      "ink": "#F4F1EA",
+      "muted": "#9CA8A1",
+      "border": "#2A3832",
+      "rule": "Anchor the focal 3D or media centerpiece inside this deep forest-espresso band so the warm paper canvas hits a dramatic polarity climax."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "Pair with a crisp 16px-18px inline SVG or Lucide icon inside a subtle circular badge or 8px gap.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 20px rgba(22, 25, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 6px rgba(22, 25, 23, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.16); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 180ms ease;"
+    },
+    "typography": {
+      "displayFont": "Cormorant Garamond",
+      "bodyFont": "Plus Jakarta Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "600",
+      "trackingDisplay": "-0.03em",
+      "scaleRatio": 1.414,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    },
+    "radii": {
+      "sm": "6px",
+      "md": "12px",
+      "lg": "20px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "112px",
+      "containerMax": "1260px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "160ms",
+      "durationBase": "320ms",
+      "philosophy": "Choreographed mask reveals, tactile pill physics (scale 0.97 on press), and smooth drag inertia on 3D stages; honor prefers-reduced-motion."
+    },
+    "antiPatterns": [
+      "No purple gradients, glowing neon orbs, or centered 3-column icon cards",
+      "No flat unstyled colored rectangle buttons without hover physics or icon pairing",
+      "No 4-column stat strips, 01-04 indexed lists, or repeated ALL-CAPS eyebrow labels",
+      "No dead static CSS charts substituting for interactive 3D, photography, or canvas stages"
+    ],
+    "signatureDetails": [
+      "Warm #F7F5F0 paper canvas paired with a deep #121916 forest-espresso 3D/showcase contrast band",
+      "Sculptural oversized serif display type (68px-104px) with tight negative tracking",
+      "Tactile pill buttons featuring top specular highlight, 16px SVG icon pairing, and 0.97 press scale"
+    ]
+  },
+  {
     "id": "swiss-editorial",
     "name": "Swiss Editorial",
-    "tagline": "Warm archival paper, commanding 72px-112px serif display type, generous negative space, and restrained vermilion accents.",
+    "tagline": "Warm archival paper, commanding 72px-112px serif display type, a deep charcoal contrast stage, and restrained vermilion accents.",
     "domains": ["editorial", "publishing", "fintech", "developer-tools", "saas", "ai", "legal", "consulting", "agency", "news"],
     "tones": ["editorial", "minimal", "authoritative", "refined", "timeless", "light"],
     "mode": "light",
@@ -18,6 +90,21 @@
       "danger": "#B42318",
       "success": "#166534"
     },
+    "contrastBand": {
+      "bg": "#141413",
+      "surface": "#1E1D1B",
+      "ink": "#F6F4EF",
+      "muted": "#A6A299",
+      "border": "#2F2D29",
+      "rule": "Break the archival paper flow with one full-bleed warm-charcoal interactive centerpiece band."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px directional arrow or command glyph aligned 8px from label with subtle horizontal shift on hover.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 6px 18px rgba(200, 55, 29, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; box-shadow: 0 1px 3px rgba(17, 17, 16, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;"
+    },
     "typography": {
       "displayFont": "Instrument Serif",
       "bodyFont": "Plus Jakarta Sans",
@@ -29,8 +116,8 @@
     },
     "radii": {
       "sm": "2px",
-      "md": "4px",
-      "lg": "6px",
+      "md": "6px",
+      "lg": "12px",
       "pill": "9999px"
     },
     "spacing": {
@@ -42,25 +129,25 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "140ms",
       "durationBase": "240ms",
-      "philosophy": "Crisp editorial transitions with zero bounce; let typography and negative space hold tension."
+      "philosophy": "Crisp editorial transitions with zero bounce; let typography, negative space, and interactive state shifts hold tension."
     },
     "antiPatterns": [
       "No purple gradients, glowing orbs, or centered 3-column icon cards",
       "No small ALL-CAPS eyebrow labels repeated above every section heading",
       "No 01-04 indexed capability lists or 4-column single-metric stat strips below the hero",
       "No wrapping every text block in uniform 1px bordered boxes or nested cards",
-      "No dead static CSS bar charts or fake telemetry sparklines"
+      "No dead static CSS bar charts or flat unstyled rectangle buttons"
     ],
     "signatureDetails": [
       "Oversized display H1 (68px-104px, >= 4x body size) anchored directly on open warm paper",
-      "Borderless asymmetric two-column editorial spreads separated by generous whitespace and occasional full-bleed rules",
-      "Restrained vermilion accent reserved strictly for the primary action and active interactive state"
+      "One full-bleed warm charcoal (#141413) interactive 3D/canvas showcase band breaking the light editorial rhythm",
+      "Tactile vermilion pill action paired with crisp inline SVG icon and hover lift"
     ]
   },
   {
     "id": "architectural-mono",
     "name": "Architectural Mono",
-    "tagline": "Stark gallery white, deep carbon ink, hairline technical dividers, and international cobalt with zero card clutter.",
+    "tagline": "Stark gallery white, deep carbon ink, an obsidian technical stage band, and international cobalt precision.",
     "domains": ["developer-tools", "infrastructure", "ai", "hardware", "robotics", "systems", "cloud", "database", "architecture"],
     "tones": ["minimal", "technical", "precise", "architectural", "clean", "light"],
     "mode": "light",
@@ -76,6 +163,21 @@
       "danger": "#DC2626",
       "success": "#15803D"
     },
+    "contrastBand": {
+      "bg": "#0B0D12",
+      "surface": "#131720",
+      "ink": "#F4F6FA",
+      "muted": "#93A0B4",
+      "border": "#242C3A",
+      "rule": "Use a crisp obsidian stage band for the interactive 3D schematic or live system canvas."
+    },
+    "tactileButton": {
+      "shape": "rounded",
+      "iconSpec": "16px geometric arrow or terminal glyph with crisp 1px outer ring and physical press detent.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 71, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 6px; box-shadow: 0 1px 2px rgba(10, 11, 13, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;"
+    },
     "typography": {
       "displayFont": "Archivo",
       "bodyFont": "IBM Plex Sans",
@@ -86,9 +188,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     },
     "radii": {
-      "sm": "0px",
-      "md": "2px",
-      "lg": "4px",
+      "sm": "2px",
+      "md": "6px",
+      "lg": "10px",
       "pill": "9999px"
     },
     "spacing": {
@@ -100,25 +202,24 @@
       "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
       "durationFast": "110ms",
       "durationBase": "190ms",
-      "philosophy": "Direct, zero-overshoot state changes built for engineering clarity."
+      "philosophy": "Direct, zero-overshoot state changes built for engineering clarity and tactile responsiveness."
     },
     "antiPatterns": [
       "No generic dark-slate dev-tool clone boxes with glowing accents",
       "No repeated ALL-CAPS micro-eyebrow labels above every heading",
       "No 01-04 numbered feature rows or 4-column KPI strips under the hero",
-      "No nested bordered containers or bubbly 24px card grids",
-      "No fake static progress bars or faux-live telemetry charts"
+      "No nested bordered containers or dead static CSS charts"
     ],
     "signatureDetails": [
-      "High-impact geometric sans H1 (64px-88px) set tight directly on pure white",
-      "Full-bleed tonal band (#F5F6F8) housing one real interactive code/state explorer",
+      "High-impact geometric sans H1 (64px-88px) set tight directly on gallery white",
+      "Full-bleed obsidian stage housing a real interactive 3D/canvas explorer",
       "Open typographic feature spreads with zero card chrome and strict 62ch prose measure"
     ]
   },
   {
     "id": "obsidian-terminal",
     "name": "Obsidian Studio",
-    "tagline": "Layered studio obsidian with subtle directional depth, commanding light display type, and disciplined amber focus.",
+    "tagline": "Layered studio obsidian with directional light depth, a warm light contrast band, and tactile amber controls.",
     "domains": ["developer-tools", "infrastructure", "security", "devtools", "cli", "database", "gaming", "audio"],
     "tones": ["dark", "studio", "engineered", "dramatic", "sharp"],
     "mode": "dark",
@@ -133,6 +234,21 @@
       "accentText": "#0B0D10",
       "danger": "#F87171",
       "success": "#4ADE80"
+    },
+    "contrastBand": {
+      "bg": "#F2EFE9",
+      "surface": "#FFFFFF",
+      "ink": "#111316",
+      "muted": "#525866",
+      "border": "#D6D2C9",
+      "rule": "Break dark-mode monotony with one tactile warm-stone light editorial or specification band."
+    },
+    "tactileButton": {
+      "shape": "rounded",
+      "iconSpec": "16px crisp SVG icon with 1px inner top specular highlight and warm ambient hover glow.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 22px rgba(229, 169, 60, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28); transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms ease, background-color 150ms ease;"
     },
     "typography": {
       "displayFont": "Space Grotesk",
@@ -158,19 +274,18 @@
       "easing": "cubic-bezier(0.2, 0, 0, 1)",
       "durationFast": "120ms",
       "durationBase": "220ms",
-      "philosophy": "Crisp interactive state transitions; zero ambient floating blobs or decorative pulse rings."
+      "philosophy": "Crisp interactive state transitions and smooth WebGL/canvas motion; zero ambient floating purple blobs."
     },
     "antiPatterns": [
       "No flat 1px gray boxes around every paragraph or box-inside-box clutter",
       "No 4-column stat strips or 01-04 indexed capability rows",
       "No repeated ALL-CAPS eyebrow tags above every section heading",
-      "No purple/cyan neon radial glows or glassmorphism blur cards",
-      "No dead static CSS charts pretending to be live telemetry"
+      "No purple/cyan neon radial glows or dead static CSS charts"
     ],
     "signatureDetails": [
-      "Subtle top-lit directional surface depth reserved for a single focal interactive workspace",
-      "Bold 56px-80px open display typography without surrounding card frames",
-      "Signal amber used sparingly for primary action and active interactive controls"
+      "Directional studio depth reserved for a single focal interactive 3D/canvas workspace",
+      "Bold 56px-80px open display typography paired with one warm-light contrast band",
+      "Tactile amber controls with inner specular edge and 0.97 active press"
     ]
   },
   {
@@ -192,6 +307,21 @@
       "danger": "#B42318",
       "success": "#1E6B45"
     },
+    "contrastBand": {
+      "bg": "#13241C",
+      "surface": "#1B3126",
+      "ink": "#F6F3EC",
+      "muted": "#A3B4AA",
+      "border": "#2C4739",
+      "rule": "Elevate the central interactive showcase inside a deep botanical forest band."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px organic arrow or leaf/spark line icon with smooth hover translate.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 20px rgba(27, 67, 50, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 6px rgba(24, 33, 28, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.14); transition: transform 180ms cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 180ms ease, background-color 180ms ease;"
+    },
     "typography": {
       "displayFont": "Newsreader",
       "bodyFont": "DM Sans",
@@ -204,7 +334,7 @@
     "radii": {
       "sm": "4px",
       "md": "8px",
-      "lg": "12px",
+      "lg": "14px",
       "pill": "9999px"
     },
     "spacing": {
@@ -216,24 +346,23 @@
       "easing": "cubic-bezier(0.25, 0.8, 0.25, 1)",
       "durationFast": "160ms",
       "durationBase": "280ms",
-      "philosophy": "Unhurried, natural deceleration without overshoot."
+      "philosophy": "Unhurried, natural deceleration with responsive interactive states."
     },
     "antiPatterns": [
       "No purple gradients or saturated lime-green eco cliches",
-      "No eyebrow spam or pill badges stacked above headlines",
-      "No 4-stat strips, 01-04 indexed lists, or uniform card grids",
-      "No box-inside-box borders or fake animated gauges"
+      "No eyebrow spam, 4-stat strips, 01-04 indexed lists, or uniform card grids",
+      "No flat dead buttons or fake static gauges"
     ],
     "signatureDetails": [
-      "Expressive optical-size Newsreader headlines (60px-88px) with 60ch-65ch narrative prose",
-      "Tonal linen-to-stone full-bleed section rhythm rather than boxed cards",
-      "Deep forest-green primary actions with crisp white contrast"
+      "Expressive optical-size Newsreader headlines (60px-88px) with 60ch-65ch prose",
+      "Full-bleed deep botanical contrast band for interactive storytelling",
+      "Tactile forest-green pill actions with crisp white contrast"
     ]
   },
   {
     "id": "hardware-manual",
     "name": "Hardware Manual",
-    "tagline": "Concrete field-manual utility, stark unrounded diagrams, and utilitarian international orange.",
+    "tagline": "Concrete field-manual utility, stark unrounded diagrams, a dark engineering bench band, and international orange.",
     "domains": ["hardware", "manufacturing", "logistics", "enterprise", "automotive", "aerospace", "industrial"],
     "tones": ["industrial", "utilitarian", "bold", "structured", "raw"],
     "mode": "light",
@@ -248,6 +377,21 @@
       "accentText": "#FFFFFF",
       "danger": "#DC2626",
       "success": "#15803D"
+    },
+    "contrastBand": {
+      "bg": "#11151B",
+      "surface": "#1A2029",
+      "ink": "#F1F3F5",
+      "muted": "#9AA3B0",
+      "border": "#2D3644",
+      "rule": "House the interactive 3D exploded schematic or telemetry bench inside this dark slate band."
+    },
+    "tactileButton": {
+      "shape": "sharp",
+      "iconSpec": "16px crosshair or technical chevron icon with crisp hard border detent.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 4px 12px rgba(217, 72, 15, 0.24);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 2px; box-shadow: 0 1px 2px rgba(15, 19, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22); transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, background-color 120ms ease;"
     },
     "typography": {
       "displayFont": "Archivo",
@@ -277,20 +421,19 @@
     },
     "antiPatterns": [
       "No soft pastel gradients, rounded 24px cards, or pill-heavy consumer UI",
-      "No repeated ALL-CAPS eyebrow clutter above every heading",
-      "No 01-04 boilerplate feature lists or generic 4-stat strips",
-      "No fake static telemetry widgets substituting for real specifications"
+      "No repeated ALL-CAPS eyebrow clutter, 01-04 lists, or generic 4-stat strips",
+      "No fake static telemetry widgets substituting for interactive specs"
     ],
     "signatureDetails": [
-      "Zero-radius architectural bands alternating concrete and pure white",
-      "Dense tabular specification sheets paired with crisp schematic diagrams",
-      "Oversized left-anchored typography with high visual hierarchy"
+      "Zero-radius architectural bands alternating concrete, pure white, and dark engineering bench",
+      "Interactive 3D schematic or specification inspector with tabular units",
+      "Oversized left-anchored typography with crisp tactile triggers"
     ]
   },
   {
     "id": "nocturne-luxury",
     "name": "Nocturne Luxury",
-    "tagline": "Warm pitch obsidian, understated espresso depth, and brushed champagne brass with gallery pacing.",
+    "tagline": "Warm pitch obsidian, understated espresso depth, an ivory lookbook band, and brushed champagne brass.",
     "domains": ["luxury", "hospitality", "fashion", "portfolio", "creative", "studio", "real-estate"],
     "tones": ["luxury", "dark", "editorial", "dramatic", "refined"],
     "mode": "dark",
@@ -306,6 +449,21 @@
       "danger": "#E05D5D",
       "success": "#6BBF8E"
     },
+    "contrastBand": {
+      "bg": "#F4EFE6",
+      "surface": "#FFFFFF",
+      "ink": "#161412",
+      "muted": "#5E574D",
+      "border": "#DCD4C7",
+      "rule": "Introduce one warm ivory editorial lookbook band to heighten contrast against obsidian."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px hairline arrow inside a subtle brass border ring.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 10px 26px rgba(198, 167, 110, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-color 220ms ease;"
+    },
     "typography": {
       "displayFont": "Cormorant Garamond",
       "bodyFont": "Manrope",
@@ -317,8 +475,8 @@
     },
     "radii": {
       "sm": "2px",
-      "md": "4px",
-      "lg": "6px",
+      "md": "6px",
+      "lg": "12px",
       "pill": "9999px"
     },
     "spacing": {
@@ -330,7 +488,7 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "200ms",
       "durationBase": "360ms",
-      "philosophy": "Slow, deliberate editorial pacing with high negative space."
+      "philosophy": "Slow, deliberate editorial pacing with tactile hotspot reveals and smooth scroll choreography."
     },
     "antiPatterns": [
       "No cold blue-black SaaS dashboards or glowing purple blurs",
@@ -339,14 +497,14 @@
     ],
     "signatureDetails": [
       "Monumental serif display headlines (72px-112px) with generous vertical breathing room",
-      "Borderless editorial photo and text spreads separated by calm negative space",
-      "Warm champagne accent reserved for single focal interactions"
+      "Peeking full-bleed editorial media carousel with pinned hotspot callouts",
+      "Warm champagne pill triggers with tactile press feedback"
     ]
   },
   {
     "id": "clinical-precision",
     "name": "Clinical Precision",
-    "tagline": "Crisp alabaster canvas, disciplined cobalt accents, and effortless legibility for data-dense products.",
+    "tagline": "Crisp alabaster canvas, disciplined cobalt accents, a deep slate interactive band, and effortless legibility.",
     "domains": ["healthcare", "biotech", "saas", "analytics", "b2b", "compliance", "hr", "productivity"],
     "tones": ["clinical", "clean", "trustworthy", "minimal", "modern"],
     "mode": "light",
@@ -362,6 +520,21 @@
       "danger": "#DC2626",
       "success": "#059669"
     },
+    "contrastBand": {
+      "bg": "#0F172A",
+      "surface": "#1E293B",
+      "ink": "#F8FAFC",
+      "muted": "#94A3B8",
+      "border": "#334155",
+      "rule": "Frame interactive diagnostic workflows or data simulations in this deep slate contrast band."
+    },
+    "tactileButton": {
+      "shape": "rounded",
+      "iconSpec": "16px clean stroke icon with subtle cobalt elevation on hover.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 82, 186, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 8px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16); transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms ease, background-color 150ms ease;"
+    },
     "typography": {
       "displayFont": "Plus Jakarta Sans",
       "bodyFont": "IBM Plex Sans",
@@ -373,8 +546,8 @@
     },
     "radii": {
       "sm": "4px",
-      "md": "6px",
-      "lg": "10px",
+      "md": "8px",
+      "lg": "12px",
       "pill": "9999px"
     },
     "spacing": {
@@ -386,24 +559,23 @@
       "easing": "cubic-bezier(0.2, 0, 0, 1)",
       "durationFast": "130ms",
       "durationBase": "220ms",
-      "philosophy": "Predictable, low-motion feedback prioritizing scannability."
+      "philosophy": "Predictable, tactile feedback prioritizing scannability and reduced-motion support."
     },
     "antiPatterns": [
       "No indigo-to-violet gradient buttons or decorative illustrations",
       "No box-inside-box nested containers or repeated micro-eyebrow labels",
-      "No 01-04 boilerplate lists or generic 4-stat strips below the hero",
-      "No fake static sparklines substituting for interactive product UI"
+      "No 01-04 boilerplate lists, 4-stat strips, or dead static sparklines"
     ],
     "signatureDetails": [
-      "Clean alabaster-to-white tonal shifts instead of heavy border boxes",
-      "Interactive product workflows with tabular numerals and clear states",
+      "Clean alabaster-to-deep-slate contrast band for interactive product proof",
+      "Tactile cobalt actions with subtle top highlight and press detent",
       "Strict 60ch-68ch prose measure on all narrative copy"
     ]
   },
   {
     "id": "warm-terracotta",
     "name": "Warm Terracotta",
-    "tagline": "Sunlit sand canvas, clay surfaces, and terracotta ink designed for human-centered consumer products.",
+    "tagline": "Sunlit sand canvas, clay surfaces, a deep espresso showcase band, and terracotta tactile pills.",
     "domains": ["consumer", "food", "hospitality", "ecommerce", "wellness", "social", "travel", "lifestyle", "creative", "indie"],
     "tones": ["warm", "friendly", "human", "inviting", "tactile", "bold"],
     "mode": "light",
@@ -419,6 +591,21 @@
       "danger": "#B91C1C",
       "success": "#1E6B45"
     },
+    "contrastBand": {
+      "bg": "#1F1612",
+      "surface": "#2B1F1A",
+      "ink": "#FBF7F2",
+      "muted": "#C2B2A6",
+      "border": "#3E2E26",
+      "rule": "Anchor the interactive product gallery or configurator modal trigger inside this warm espresso band."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px rounded stroke icon with warm tactile shadow lift on hover.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 20px rgba(184, 74, 39, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 5px rgba(35, 26, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;"
+    },
     "typography": {
       "displayFont": "Fraunces",
       "bodyFont": "DM Sans",
@@ -429,9 +616,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400&display=swap"
     },
     "radii": {
-      "sm": "4px",
-      "md": "8px",
-      "lg": "12px",
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
       "pill": "9999px"
     },
     "spacing": {
@@ -443,17 +630,17 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "150ms",
       "durationBase": "260ms",
-      "philosophy": "Warm, calm reveals that respect prefers-reduced-motion."
+      "philosophy": "Warm, tactile reveals with responsive hover physics and reduced-motion fallbacks."
     },
     "antiPatterns": [
       "No cold corporate blue, SaaS purple gradients, or pop-up modals",
-      "No repeated ALL-CAPS eyebrow labels or 01-04 feature lists",
-      "No uniform 3-card icon grids or 4-column stat strips"
+      "No repeated ALL-CAPS eyebrow labels, 01-04 lists, or 4-column stat strips",
+      "No flat unstyled buttons or dead static feature mockups"
     ],
     "signatureDetails": [
       "Commanding optical-size Fraunces display headlines (64px-92px) on warm sand",
-      "Full-bleed sand-to-clay tonal section alternation with minimal borders",
-      "Generous touch targets (44px+) on consumer controls"
+      "Full-bleed sand-to-espresso contrast band with interactive carousel/hotspots",
+      "Generous tactile pill buttons (44px+) paired with inline SVG icons"
     ]
   }
 ]

@@ -60,7 +60,7 @@ function fnv1aHash(input: string): number {
 }
 
 export function generateCssVariables(style: DesignStyle): string {
-  const { palette, typography, radii, spacing, motion } = style;
+  const { palette, contrastBand, typography, radii, spacing, motion } = style;
   return [
     `:root {`,
     `  /* Palette (${style.name}) */`,
@@ -72,6 +72,11 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --border: ${palette.border};`,
     `  --accent: ${palette.accent};`,
     `  --accent-fg: ${palette.accentText};`,
+    `  --contrast-bg: ${contrastBand.bg};`,
+    `  --contrast-surface: ${contrastBand.surface};`,
+    `  --contrast-ink: ${contrastBand.ink};`,
+    `  --contrast-muted: ${contrastBand.muted};`,
+    `  --contrast-border: ${contrastBand.border};`,
     `  --color-bg: ${palette.bg};`,
     `  --color-surface: ${palette.surface};`,
     `  --color-surface-alt: ${palette.surfaceAlt};`,
@@ -236,7 +241,8 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     implementationRules: [
       `Load fonts via: ${chosen.style.typography.googleFontsUrl}`,
       `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}).`,
-      `Keep all interactive buttons and links >= 40x40px (minimum 24x24px WCAG target).`,
+      `Polarity contrast: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}).`,
+      `Tactile primary CTA (${chosen.style.tactileButton.shape}): ${chosen.style.tactileButton.iconSpec} Press scale: ${chosen.style.tactileButton.pressScale}.`,
       `Enforce ${chosen.style.spacing.containerMax} max container width with zero horizontal overflow.`,
       ...chosen.style.antiPatterns.map((rule) => `Avoid: ${rule}`),
     ],
@@ -334,5 +340,7 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     matchedReasons,
     wireframe: buildWireframe(chosen.layout, density),
     tailwindSkeleton: chosen.layout.tailwindSkeleton,
+    interactiveCenterpiece: chosen.layout.interactiveCenterpiece,
+    experiencePatterns: chosen.layout.experiencePatterns,
   };
 }

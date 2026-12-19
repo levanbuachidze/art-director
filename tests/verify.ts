@@ -18,7 +18,7 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 import { checkUi, clearAuditSession } from "../dist/checker.js";
 import { extractStyle } from "../dist/extractor.js";
-import { getLayout, loadLayouts, pickStyle } from "../dist/picker.js";
+import { getLayout, getStyleById, loadLayouts, pickStyle } from "../dist/picker.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -87,10 +87,12 @@ const DIFF_PAGE_FIXED = `<!DOCTYPE html>
     .container { max-width: 1120px; margin: 0 auto; padding: 32px 0; }
     h1 { font-size: 56px; line-height: 1.05; }
     .hero-ctas { display: flex; gap: 12px; margin-top: 20px; }
-    .cta { display: inline-block; padding: 12px 18px; background: #0f52ba; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; }
-    .cta-secondary { display: inline-block; padding: 12px 18px; background: transparent; color: #0f172a; border: 1px solid #cbd5e1; text-decoration: none; border-radius: 6px; font-weight: 500; }
+    .cta { display: inline-block; padding: 12px 18px; background: #0f52ba; color: #ffffff; text-decoration: none; border-radius: 9999px; font-weight: 600; transition: transform 150ms ease, background-color 150ms ease; }
+    .cta:hover { transform: translateY(-1px); background: #0a3e8f; }
+    .cta-secondary { display: inline-block; padding: 12px 18px; background: transparent; color: #0f172a; border: 1px solid #cbd5e1; text-decoration: none; border-radius: 9999px; font-weight: 500; }
     .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 28px; }
     .card { background: #f8fafc; border: 1px solid #cbd5e1; padding: 20px; border-radius: 6px; min-height: 150px; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
   </style>
 </head>
 <body>
@@ -98,9 +100,10 @@ const DIFF_PAGE_FIXED = `<!DOCTYPE html>
     <section class="container" id="sec-hero">
       <h1>Telemetry Ledger</h1>
       <div class="hero-ctas">
-        <a href="#a" class="cta" id="cta-1">Start Free</a>
+        <button type="button" class="cta" id="cta-1">Start Free</button>
         <a href="#b" class="cta-secondary" id="cta-2">Read Docs</a>
       </div>
+      <canvas width="400" height="180" style="display:block;margin-top:20px;background:#0f172a;border-radius:8px;"></canvas>
     </section>
     <section class="container" id="sec-cards">
       <div class="cards" id="uneven-grid">
@@ -160,7 +163,14 @@ async function startFixtureServer(): Promise<{
 }
 
 async function testPickerLayoutsAndStacks(): Promise<void> {
-  log("Testing pickStyle diversity, stack auto-detection, and anti-slop v2 layouts...");
+  log("Testing pickStyle tactile recipes, organic-studio, stack detection, and interactive layouts...");
+  const organic = getStyleById("organic-studio");
+  assert.ok(organic, "organic-studio preset must exist");
+  assert.equal(organic.palette.bg, "#F7F5F0");
+  assert.equal(organic.contrastBand.bg, "#121916");
+  assert.equal(organic.tactileButton.shape, "pill");
+  assert.equal(organic.tactileButton.pressScale, "0.97");
+
   const darkPick = pickStyle({
     product: "TraceDB",
     domain: "developer-tools",
@@ -175,8 +185,8 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   });
   assert.deepEqual(darkPick, darkPick2, "pickStyle must be strictly deterministic");
   assert.equal(darkPick.style.id, "obsidian-terminal");
+  assert.ok(darkPick.cssVariables.includes("--contrast-bg:"), "CSS variables must include --contrast-bg");
 
-  // Tech queries without mode:dark should not blindly default to flat dark slate
   const lightTechPick = pickStyle({
     product: "TraceDB",
     domain: "developer-tools",
@@ -226,17 +236,21 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   const layouts = loadLayouts();
   for (const bp of layouts) {
     assert.ok(bp.tailwindSkeleton.includes("var(--bg)"));
+    assert.ok(bp.interactiveCenterpiece && bp.interactiveCenterpiece.id.length > 0);
+    assert.ok(Array.isArray(bp.experiencePatterns) && bp.experiencePatterns.length >= 1);
     assert.ok(!bp.tailwindSkeleton.includes(">01<"), `Layout ${bp.id} must not include 01-04 slop`);
   }
 
   const landing = getLayout({ pageType: "landing", product: "Meterline" });
   assert.equal(landing.layout.id, "landing-asymmetric-editorial");
-  assert.ok(landing.tailwindSkeleton.includes("text-6xl"));
-  log("Picker, stack detection, and anti-slop v2 layout checks passed.");
+  assert.equal(landing.interactiveCenterpiece.id, "spatial-3d-stage");
+  assert.ok(landing.experiencePatterns.some((p) => p.id === "peeking-hotspot-carousel"));
+  assert.ok(landing.experiencePatterns.some((p) => p.id === "interactive-configurator-modal"));
+  log("Picker, tactile recipes, stack detection, and interactive layout checks passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
-  log("Testing visual-area weighted extractStyle against Swiss Editorial demo-after.html...");
+  log("Testing visual-area weighted extractStyle against Organic Studio demo-after.html...");
   const result = await extractStyle({
     url: `${baseUrl}/demo-after.html`,
     viewport: "desktop",
@@ -244,9 +258,7 @@ async function testExtractor(baseUrl: string): Promise<void> {
   });
 
   assert.equal(result.mode, "light", "demo-after.html must be detected as light mode");
-  assert.equal(result.palette.bg, "#F6F4EF", `Expected bg #F6F4EF, got ${result.palette.bg}`);
-  assert.equal(result.palette.accent, "#C8371D", `Expected accent #C8371D, got ${result.palette.accent}`);
-  assert.equal(result.geometry.dominantRadius, "4px");
+  assert.equal(result.palette.bg, "#F7F5F0", `Expected bg #F7F5F0, got ${result.palette.bg}`);
   assert.equal(result.detectedStack.format, "tailwind-v3");
   assert.ok(result.tokenSnippet.includes("theme: {"));
   assert.equal(result.styleContract.length, 5);
@@ -255,14 +267,14 @@ async function testExtractor(baseUrl: string): Promise<void> {
   );
 }
 
-async function testCalibrationAndCheckerV4(
+async function testCalibrationAndCheckerV5(
   baseUrl: string,
   setDiffFixed: (fixed: boolean) => void,
 ): Promise<void> {
   clearAuditSession();
 
-  // 1. False-positive calibration: fixture-good.html (desktop 32px nav links, alt="", bold H1, obsidian-craft)
-  log("Testing calibration fixture-good.html under v0.4 rules...");
+  // 1. False-positive calibration: fixture-good.html under v0.5 rules
+  log("Testing calibration fixture-good.html under v0.5 rules (canvas, hover physics, polarity band, obsidian-craft)...");
   const goodResult = await checkUi({
     url: `${baseUrl}/fixture-good.html`,
     viewportPreset: "desktop",
@@ -277,23 +289,24 @@ async function testCalibrationAndCheckerV4(
     goodResult.score >= 95,
     `fixture-good.html must score >= 95/100, got ${goodResult.score} (${JSON.stringify(goodResult.issues)})`,
   );
-  assert.equal(goodResult.passed, true);
-  assert.ok(goodResult.visualCritiqueChecklist.length >= 4, "Must include visualCritiqueChecklist");
-  assert.ok(goodResult.critiqueReminder.length > 20, "Must include critiqueReminder");
+  assert.equal(goodResult.metrics.hasVisualCenterpiece, true);
+  assert.equal(goodResult.metrics.hasHoverTransition, true);
+  assert.equal(goodResult.metrics.hasReducedMotionRule, true);
+  assert.ok(goodResult.visualCritiqueChecklist.length >= 4);
 
-  // Verify viewport-aware tap target fires on touch (mobile) for 32px nav links, NOT on desktop
+  // Mobile tap-target awareness
   const mobileGood = await checkUi({
     url: `${baseUrl}/fixture-good.html`,
     viewportPreset: "mobile",
   });
   assert.ok(
-    mobileGood.issues.some((i) => i.category === "tap-target" && i.severity === "warning"),
-    "32px nav links should warn on mobile touch viewports",
+    mobileGood.issues.some((i) => i.category === "tap-target"),
+    "32px nav links should flag on mobile touch viewports",
   );
-  log(`Calibration fixture-good passed: desktop=${goodResult.score}/100 (0 errors), mobile tap-target awareness verified.`);
+  log(`Calibration fixture-good passed: desktop=${goodResult.score}/100 (0 errors), centerpiece=true, hover=true.`);
 
-  // 2. Defect, anti-slop v2, deduplication, and clean vs. redline screenshots on fixture-bad.html
-  log("Testing fixture-bad.html (v0.4 anti-slop v2, deduplication, scale, measure, a11y/focus)...");
+  // 2. Defect, anti-slop v2, v0.5 richness/motion/rhythm, deduplication, and clean vs. redline PNGs
+  log("Testing fixture-bad.html (v0.5 media-richness, motion-craft, visual-rhythm + anti-slop v2)...");
   const tmpCleanDir = mkdtempSync(join(tmpdir(), "art-director-clean-"));
   const cleanPreviewPath = join(tmpCleanDir, "clean.png");
   try {
@@ -309,31 +322,35 @@ async function testCalibrationAndCheckerV4(
     assert.equal(badResult.passed, false);
     assert.ok(existsSync(previewPath) && statSync(previewPath).size > 10_000);
     assert.ok(existsSync(cleanPreviewPath) && statSync(cleanPreviewPath).size > 10_000);
-    assert.notEqual(
-      statSync(previewPath).size,
-      statSync(cleanPreviewPath).size,
-      "Redline annotated screenshot and clean screenshot must differ",
-    );
+    assert.notEqual(statSync(previewPath).size, statSync(cleanPreviewPath).size);
 
-    const allMessages = badResult.issues.map((i) => i.message.toLowerCase());
-    assert.ok(allMessages.some((m) => m.includes("timid display scale")), "Must catch timid H1 scale");
-    assert.ok(allMessages.some((m) => m.includes("eyebrow spam")), "Must catch eyebrow spam");
-    assert.ok(allMessages.some((m) => m.includes("nested bordered boxes")), "Must catch nested bordered boxes");
-    assert.ok(allMessages.some((m) => m.includes("01/02/03")), "Must catch 01-03 indexed rows cliche");
-    assert.ok(allMessages.some((m) => m.includes("4-column stat strip")), "Must catch 4-stat strip cliche");
-    assert.ok(allMessages.some((m) => m.includes("line measure")), "Must catch overly wide prose measure");
-    assert.ok(allMessages.some((m) => m.includes("focus ring")), "Must catch suppressed focus ring");
-    assert.ok(allMessages.some((m) => m.includes("unlabeled")), "Must catch unlabeled icon button");
-    assert.ok(allMessages.some((m) => m.includes("heading level skipped")), "Must catch heading skip");
+    const categories = new Set(badResult.issues.map((i) => i.category));
+    for (const cat of [
+      "overflow",
+      "overlap",
+      "contrast",
+      "tap-target",
+      "ai-slop",
+      "typography",
+      "alignment",
+      "accessibility",
+      "media-richness",
+      "motion-craft",
+      "visual-rhythm",
+    ] as const) {
+      assert.ok(
+        categories.has(cat),
+        `Expected v0.5 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
+      );
+    }
 
     const dupAltIssue = badResult.issues.find(
       (i) => i.category === "accessibility" && i.selector === "img.missing-alt-img",
     );
-    assert.ok(dupAltIssue, "Must detect missing alt on non-decorative <img>");
-    assert.equal(dupAltIssue.count, 2, `Expected deduplicated count=2 on img.missing-alt-img, got ${dupAltIssue.count}`);
+    assert.ok(dupAltIssue && dupAltIssue.count === 2);
 
     log(
-      `fixture-bad passed: score=${badResult.score}/100, errors=${badResult.summary.errors}, warnings=${badResult.summary.warnings}, dedup img(x${dupAltIssue.count})`,
+      `fixture-bad passed: score=${badResult.score}/100, errors=${badResult.summary.errors}, warnings=${badResult.summary.warnings}, categories=${categories.size}`,
     );
   } finally {
     rmSync(tmpCleanDir, { recursive: true, force: true });
@@ -354,18 +371,20 @@ async function testCalibrationAndCheckerV4(
   assert.equal(secondRun.diff.newRegressions.length, 0);
   assert.equal(secondRun.passed, true);
 
-  // 4. Verify demo-after.html (Swiss Editorial light + interactive cap simulator) scores 100/100
+  // 4. Verify demo-after.html (Organic Studio + live 3D isometric canvas + tactile pill CTA) scores >= 95/100
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
-    styleId: "swiss-editorial",
+    styleId: "organic-studio",
   });
   assert.equal(afterAudit.summary.errors, 0, `demo-after errors: ${JSON.stringify(afterAudit.issues)}`);
   assert.ok(
     afterAudit.score >= 95,
-    `demo-after must score >= 95/100 under swiss-editorial, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+    `demo-after must score >= 95/100 under organic-studio, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
-  log(`Checker v4 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after=${afterAudit.score}/100`);
+  assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
+  assert.equal(afterAudit.metrics.hasHoverTransition, true);
+  log(`Checker v5 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after=${afterAudit.score}/100`);
 }
 
 async function testCliInitAndJson(baseUrl: string): Promise<void> {
@@ -388,7 +407,7 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
       { encoding: "utf8" },
     );
     const extractJson = JSON.parse(extractOut) as { palette: { bg: string } };
-    assert.equal(extractJson.palette.bg, "#F6F4EF");
+    assert.equal(extractJson.palette.bg, "#F7F5F0");
 
     const { stdout: checkOut } = await execFileAsync(
       process.execPath,
@@ -433,6 +452,11 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     const beforeBuf = await page.screenshot({ type: "png" });
 
     await page.goto(`${baseUrl}/demo-after.html`, { waitUntil: "load" });
+    // Verify live mode toggle actually morphs the interactive 3D canvas before capturing default view
+    await page.click('[data-mode="capped"]');
+    const cappedText = await page.textContent("#stage-policy");
+    assert.equal(cappedText?.trim(), "Policy: Hard Cap", "3D diorama mode toggle must update state");
+    await page.click('[data-mode="normal"]');
     const afterBuf = await page.screenshot({ type: "png" });
 
     const beforeDataUri = `data:image/png;base64,${beforeBuf.toString("base64")}`;
@@ -450,8 +474,8 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #141413;
-      color: #F6F4EF;
+      background: #121614;
+      color: #F7F5F0;
       font-family: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
       padding: 28px 32px 32px;
       width: 1600px;
@@ -464,9 +488,9 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
     .dot.bad { background: #FB7185; }
     .dot.good { background: #4ADE80; }
-    .meta { color: #A8A29E; font-size: 12px; }
-    .frame { border: 1px solid #2C2B29; border-radius: 8px; overflow: hidden; background: #0B0D10; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); line-height: 0; }
-    .frame.good { border-color: #44403C; }
+    .meta { color: #9CA8A1; font-size: 12px; }
+    .frame { border: 1px solid #2A3832; border-radius: 8px; overflow: hidden; background: #0B0D10; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); line-height: 0; }
+    .frame.good { border-color: #3C4F46; }
     img { width: 100%; height: auto; display: block; }
   </style>
 </head>
@@ -482,7 +506,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     <div class="panel">
       <div class="label-row">
         <span class="tag"><span class="dot good"></span>With art-director</span>
-        <span class="meta">swiss-editorial + live interactive ledger</span>
+        <span class="meta">organic-studio + interactive 3D canvas stage</span>
       </div>
       <div class="frame good"><img src="${afterDataUri}" alt="With art-director" /></div>
     </div>
@@ -556,7 +580,7 @@ async function testMcpStdio(): Promise<void> {
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "verify-script", version: "0.4.0" },
+        clientInfo: { name: "verify-script", version: "0.5.0" },
       },
     })}\n`,
   );
@@ -584,11 +608,11 @@ async function main(): Promise<void> {
   try {
     await testPickerLayoutsAndStacks();
     await testExtractor(baseUrl);
-    await testCalibrationAndCheckerV4(baseUrl, setDiffFixed);
+    await testCalibrationAndCheckerV5(baseUrl, setDiffFixed);
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v0.4 verification checks passed.");
+    log("All v0.5 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

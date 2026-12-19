@@ -1,38 +1,41 @@
 ---
 name: art-director
-description: Deterministic design systems, live URL token extraction, anti-cliche layout skeletons, and Playwright visual/a11y UI auditing for web interfaces. Use before building or redesigning any web page, landing page, dashboard, or marketing site.
+description: Interactive experience & craft director for web interfaces—deterministic design systems with polarity contrast bands, tactile button recipes, 3D/canvas/hotspot blueprints, and Playwright visual/motion/a11y auditing.
 ---
 
-# art-director Workflow
+# art-director Studio Workflow ("No Dead Static Pages")
 
-Follow this 4-step art-direction loop whenever building or redesigning a web UI. A `100/100` lint score is a floor, not proof of great design.
+Follow this 4-step studio loop whenever building or redesigning a web interface. Dead static HTML pages with flat colored buttons and zero real visual centerpieces do not pass.
 
-## Step 1: Pick Direction Deliberately (Avoid Dark-Box Defaults)
-- **Greenfield UI**: Call `pick_style` with `product`, `domain`, `tone`, optional `mode` (`light` | `dark`), and `projectDir` / `format`. Prefer light editorial or architectural palettes unless dark mode genuinely serves the product.
-- **Reference site**: Call `extract_style` with `url`, `viewport`, and `projectDir` / `format`.
-- Call `get_layout` for `pageType` (`landing`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) and adopt `tailwindSkeleton` + `avoid` rules.
+## Step 1: Lock Direction, Polarity Contrast & Interactive Centerpiece
+- Call `pick_style` (greenfield) or `extract_style` (matching a reference URL) with `projectDir` / `format`.
+  - Use BOTH the primary canvas tokens (`--bg`, `--surface`, `--ink`, `--accent`) AND the style's `contrastBand` (`--contrast-bg`, `--contrast-ink`) so the page has a genuine dark/light polarity climax.
+  - Adopt `tactileButton` recipes: layered outer/inner ring or subtle top specular highlight, crisp 16px–18px inline SVG/Lucide icon pairing, smooth `cubic-bezier` hover lift, and `active:scale-[0.97]` physical press feedback.
+- Call `get_layout` for `pageType` (`landing`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`).
+  - Commit to the returned `interactiveCenterpiece` and `experiencePatterns` (rotatable Three.js / Canvas 3D diorama with live mode toggles, peeking media carousel with pinned `+` hotspots, choreographed intro reveal with `Replay intro`, or an interactive multi-step configurator modal).
 
-## Step 2: Build with Bold Scale, Varied Rhythm, and Real Proof
-- **Commanding display scale**: On desktop landing/marketing pages, make `h1` >= `3.0x` body size (`>= 56px–96px`), never timid `36px–44px` headlines.
-- **Purge 2023 AND 2025/2026 AI slop**:
-  - Ban purple gradients, glowing orbs, and centered 3-column icon cards.
-  - Ban 4-column single-metric stat strips below the hero, `01`–`04` numbered capability lists, repeated small ALL-CAPS eyebrow labels above every heading, flat 1px boxes around every section, nested bordered boxes, and dead static CSS charts.
-- **Vary section rhythm**: Alternate open borderless typography, full-bleed tonal shifts, asymmetric editorial spreads, and at least one real interactive/state-changing showcase.
-- **Accessibility & measure**: Keep body prose `<= 65ch` (`<= 760px`), visible `:focus-visible` outlines, sequential headings (`h1 -> h2 -> h3`), explicit `alt` on images (`alt=""` for decorative), and `aria-label` on icon-only controls.
+## Step 2: Build with Physical Craft & Zero AI Slop
+- **Commanding display scale**: Desktop `h1` >= `3.0x` body size (`56px–96px`), tight tracking (`-0.03em`), open breathing room.
+- **Real visual centerpiece**: Every landing/product page must ship at least one substantial visual centerpiece—real photography, generated imagery, procedural Three.js / Canvas 3D stage (`>= 240x160`), video, or bespoke multi-primitive SVG. Never fake visuals with dead CSS boxes or static bar charts.
+- **Real interactivity & motion**:
+  - Wire actual state-changing controls (3D mode toggle pills, hotspot callouts, interactive tabs, or `<dialog>` configurator modals).
+  - Include `@media (prefers-reduced-motion: reduce)` fallbacks for all animations and transitions.
+- **Purge 2023 & 2025/2026 AI slop**:
+  - Ban purple gradients, glowing orbs, 3 centered icon cards, 4-column hero stat strips, `01`–`04` indexed capability rows, repeated ALL-CAPS eyebrows above every heading, flat unstyled rectangle buttons, and box-inside-box borders.
 
-## Step 3: Run `check_ui` Until Technical & Aesthetic Checks Pass
-- Run `check_ui` with `styleId` across `desktop` (`1440x900`) and `mobile` (`390x844`) as needed.
-- Capture a **clean** screenshot (`annotate: false` or `cleanScreenshotPath`) for visual review—never present an audit-HUD overlay as a final design preview.
-- Fix reported issues using `suggestedFix` and re-run until `score >= 95`, `summary.errors === 0`, and `diff.newRegressions.length === 0`.
+## Step 3: Run `check_ui` Across Breakpoints
+- Call `check_ui` with `styleId` and `cleanScreenshotPath` (never stamp the audit HUD on a final design preview).
+- Verify `media-richness`, `motion-craft` (real Playwright `:hover` physics + reduced-motion), `visual-rhythm` (polarity contrast on tall pages), `contrast`, `accessibility`, and `ai-slop` checks.
+- Fix issues using `suggestedFix` and re-run until `score >= 95`, `summary.errors === 0`, and `diff.newRegressions.length === 0`.
 
-## Step 4: Mandatory Visual Critique & Polish Pass (Do Not Skip)
-Passing `check_ui` is NOT the finish line. Inspect your clean rendered screenshot with brutal honesty and answer the `visualCritiqueChecklist`:
-1. **Identify 3 specific things that still feel AI-generated or timid** (e.g., monotonous spacing, weak typographic tension, leftover boxed containers, static placeholder visuals, generic copy).
-2. **Execute one deliberate art-direction polish pass** fixing all 3 weaknesses.
-3. **Re-run `check_ui`** to confirm zero regressions (`diff.newRegressions.length === 0`, `score >= 95`).
+## Step 4: Live Interactive Walkthrough & Visual Critique Pass (Mandatory)
+A `100/100` audit score is a floor, not proof of studio-grade craft:
+1. **Inspect the clean screenshot** and answer every item in `visualCritiqueChecklist`.
+2. **Click through every interactive control in a real browser**—drag/rotate the 3D or canvas stage, toggle mode pills, click pinned hotspots, open and close configurator modals—to confirm crisp state transitions and zero visual glitches.
+3. **Identify 3 things that still feel timid or templated**, execute one deliberate art-direction polish pass, and re-run `check_ui` to verify zero regressions.
 
 ## CLI Equivalent
 ```bash
 npx -y @levanbuachidze/art-director --extract <url> --json --compact
-npx -y @levanbuachidze/art-director --check <url> --style swiss-editorial --json --compact
+npx -y @levanbuachidze/art-director --check <url> --style organic-studio --clean-out ./preview.png --compact
 ```

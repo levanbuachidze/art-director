@@ -24,14 +24,17 @@ const DEFAULT_TIMEOUT_MS = 25000;
 const CATEGORY_SCORE_CAPS: Record<AuditCategory, number> = {
   overflow: 25,
   overlap: 20,
-  contrast: 20,
-  accessibility: 20,
-  "tap-target": 15,
+  contrast: 15,
+  accessibility: 18,
+  "tap-target": 12,
   "ai-slop": 25,
   typography: 15,
   alignment: 15,
   hierarchy: 20,
   media: 20,
+  "media-richness": 10,
+  "motion-craft": 15,
+  "visual-rhythm": 10,
   "style-drift": 15,
 };
 
@@ -134,9 +137,9 @@ function buildVisualCritiqueChecklist(metrics: CheckUiMetrics, isDark: boolean):
 
   return [
     `Scale dominance (${scaleNote}): Does the primary headline command immediate attention on a clean screenshot, or does it feel timid?`,
-    `Atmosphere & surface restraint (${isDark ? "dark" : "light"} canvas, ${metrics.borderedBoxCount} bordered boxes): Is hierarchy driven by typography, whitespace, and tonal depth rather than repetitive 1px boxes?`,
-    `Section rhythm variety: Do consecutive bands alternate layout grammar (open type, full-bleed tonal shift, asymmetric editorial spread) instead of repeating identical grids?`,
-    `Real vs. fake visuals: Is the focal product artifact genuinely interactive or state-changing rather than a dead static CSS mockup or stat strip?`,
+    `Visual centerpiece (${metrics.hasVisualCenterpiece ? "detected" : "missing"}): Is the hero/showcase anchored by a real interactive 3D/canvas stage, photography, or hotspot visual rather than text and boxes?`,
+    `Tactile motion & polarity (${isDark ? "dark" : "light"} canvas, ${metrics.distinctSectionBackgrounds} tonal bands, hover physics=${metrics.hasHoverTransition ? "yes" : "no"}): Do buttons feel physical on hover/press and does a contrasting showcase band break visual monotony?`,
+    `Interactive verification: Click through every mode toggle, hotspot, tab, and configurator modal in the browser to verify crisp live state changes before shipping.`,
   ];
 }
 
@@ -170,6 +173,11 @@ function resolveCompliance(
         style.palette.accentText,
         style.palette.danger,
         style.palette.success,
+        style.contrastBand.bg,
+        style.contrastBand.surface,
+        style.contrastBand.ink,
+        style.contrastBand.muted,
+        style.contrastBand.border,
       ]
     : [];
 
@@ -191,10 +199,27 @@ function resolveCompliance(
   };
 }
 
+interface PrimaryCtaTarget {
+  selector: string;
+  cx: number;
+  cy: number;
+  hasCssTransition: boolean;
+  preHover: {
+    transform: string;
+    backgroundColor: string;
+    boxShadow: string;
+    borderColor: string;
+    opacity: string;
+    filter: string;
+  };
+  rect: { x: number; y: number; width: number; height: number };
+}
+
 interface RawDomAudit {
   issues: AuditIssue[];
   metrics: CheckUiMetrics;
   isDarkCanvas: boolean;
+  primaryCta: PrimaryCtaTarget | null;
 }
 
 export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
@@ -719,7 +744,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           if (style.backgroundImage && style.backgroundImage !== "none") continue;
 
           const fg = parseColor(style.color);
-          if (!fg) continue;
+          if (!fg || fg.a < 0.05) continue;
           const bg = getEffectiveBg(el);
           if (!bg) continue;
           const ratio = contrastRatio(fg, bg);
@@ -731,10 +756,12 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
           if (ratio < threshold) {
             contrastCount += 1;
+            const inFooter = el.closest("footer") !== null;
+            const severity = inFooter && ratio >= 3.0 ? "warning" : "error";
             const suggestedHex = suggestCompliantColor(fg, bg, threshold);
             issues.push({
               id: nextId("contrast"),
-              severity: "error",
+              severity,
               category: "contrast",
               selector: buildSelector(el),
               message: `Low text contrast (${ratio.toFixed(2)}:1 over ${toHex(bg)}, requires >= ${threshold.toFixed(1)}:1)`,
@@ -745,7 +772,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 4. Viewport-Aware Tap Target Size (v0.4: >= 24px desktop, >= 40px touch; inline prose links exempt)
+        // 4. Viewport-Aware Tap Target Size (v0.5: desktop footer/meta 18-23px links -> warning; <18px desktop or <36px touch -> error)
         const interactiveEls = Array.from(
           document.querySelectorAll('a, button, input:not([type="hidden"]), select, [role="button"]'),
         ).filter(isVisible);
@@ -753,7 +780,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         let tapReported = 0;
         for (const el of interactiveEls) {
           if (tapReported >= 16) break;
-          // WCAG 2.2 SC 2.5.8 inline sentence link exemption
           const isInlineProseLink =
             el.tagName.toLowerCase() === "a" &&
             el.closest("p, li, blockquote, dd") !== null &&
@@ -761,7 +787,36 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           if (isInlineProseLink) continue;
 
           const r = el.getBoundingClientRect();
-          if (r.width < 24 || r.height < 24) {
+          const minDim = Math.min(r.width, r.height);
+          const inFooterOrMeta = el.closest("footer") !== null || el.tagName.toLowerCase() === "a";
+
+          if (isTouchViewport) {
+            if (minDim < 36) {
+              tapReported += 1;
+              issues.push({
+                id: nextId("tap"),
+                severity: minDim < 24 ? "error" : "warning",
+                category: "tap-target",
+                selector: buildSelector(el),
+                message: `Undersized touch target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px on touch viewports)`,
+                details: `Touch targets under 36px-40px cause frequent mis-taps on mobile and tablet.`,
+                suggestedFix: `Set min-width: 40px; min-height: 40px; padding: 8px; on ${buildSelector(el)}.`,
+                rect: toRect(r),
+              });
+            } else if (minDim < 40) {
+              tapReported += 1;
+              issues.push({
+                id: nextId("tap"),
+                severity: "warning",
+                category: "tap-target",
+                selector: buildSelector(el),
+                message: `Small touch target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px on touch viewports)`,
+                details: `Increase touch padding to >= 40x40px for comfortable mobile ergonomics.`,
+                suggestedFix: `Add min-height: 40px; min-width: 40px; padding-inline: 12px; to ${buildSelector(el)}.`,
+                rect: toRect(r),
+              });
+            }
+          } else if (minDim < 18) {
             tapReported += 1;
             issues.push({
               id: nextId("tap"),
@@ -769,20 +824,22 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               category: "tap-target",
               selector: buildSelector(el),
               message: `Undersized tap target (${Math.round(r.width)}x${Math.round(r.height)}px, min 24x24px)`,
-              details: `Interactive control fails WCAG 2.2 Target Size Minimum (24x24px).`,
-              suggestedFix: `Set min-width: ${isTouchViewport ? 40 : 28}px; min-height: ${isTouchViewport ? 40 : 28}px; padding: 6px; on ${buildSelector(el)}.`,
+              details: `Tiny interactive control (< 18px) fails WCAG 2.2 Target Size Minimum.`,
+              suggestedFix: `Set min-width: 28px; min-height: 28px; padding: 6px; on ${buildSelector(el)}.`,
               rect: toRect(r),
             });
-          } else if (isTouchViewport && (r.width < 40 || r.height < 40)) {
+          } else if (minDim < 24) {
+            // Exempt wide desktop text links (height >= 19px, width >= 36px) from compact-target noise
+            if (el.tagName.toLowerCase() === "a" && r.height >= 19 && r.width >= 36) continue;
             tapReported += 1;
             issues.push({
               id: nextId("tap"),
-              severity: "warning",
+              severity: inFooterOrMeta ? "warning" : "error",
               category: "tap-target",
               selector: buildSelector(el),
-              message: `Small touch target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px on touch viewports)`,
-              details: `Touch targets under 40x40px cause mis-taps on mobile and tablet viewports.`,
-              suggestedFix: `Add min-height: 40px; min-width: 40px; padding-inline: 12px; to ${buildSelector(el)}.`,
+              message: `Compact desktop target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 24x24px)`,
+              details: `Small desktop link or control is slightly below 24x24px target size.`,
+              suggestedFix: `Add padding: 4px 6px; min-height: 24px; on ${buildSelector(el)}.`,
               rect: toRect(r),
             });
           }
@@ -1019,7 +1076,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
         if (viewportW >= 1024 && primaryH1 && h1FontSizePx !== null) {
           const ratio = h1FontSizePx / Math.max(1, bodyFontSizePx);
-          if (ratio < 3.0 || (!isCompactAppShell && h1FontSizePx < 48)) {
+          if (ratio < 3.0 || (!isCompactAppShell && h1FontSizePx < 40)) {
             const targetPx = Math.max(48, Math.ceil(bodyFontSizePx * 3.5));
             issues.push({
               id: nextId("type"),
@@ -1469,8 +1526,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             .trim();
           const imgAlt = (ctrl.querySelector("img[alt]")?.getAttribute("alt") ?? "").trim();
           const svgTitle = (ctrl.querySelector("svg title")?.textContent ?? "").trim();
+          const innerAriaLabel = (ctrl.querySelector("[aria-label]")?.getAttribute("aria-label") ?? "").trim();
 
-          if (!text && !ariaLabel && !titleAttr && !labelledBy && !imgAlt && !svgTitle) {
+          if (!text && !ariaLabel && !titleAttr && !labelledBy && !imgAlt && !svgTitle && !innerAriaLabel) {
             unlabeledReported += 1;
             issues.push({
               id: nextId("a11y"),
@@ -1485,9 +1543,184 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        // 10b. Visual Richness, Motion Craft & Polarity Rhythm (v0.5)
+        const hasLoadedHeroImg = Array.from(document.querySelectorAll("img")).some((img) => {
+          if (!isVisible(img) || !img.complete || img.naturalWidth === 0) return false;
+          const r = img.getBoundingClientRect();
+          return r.width >= 240 && r.height >= 160;
+        });
+        const hasActiveCanvas = Array.from(document.querySelectorAll("canvas")).some((c) => {
+          if (!isVisible(c)) return false;
+          const r = c.getBoundingClientRect();
+          return r.width >= 240 && r.height >= 160;
+        });
+        const hasHeroVideo = Array.from(document.querySelectorAll("video")).some((v) => {
+          if (!isVisible(v)) return false;
+          const r = v.getBoundingClientRect();
+          return r.width >= 240 && r.height >= 160;
+        });
+        const hasComplexSvg = Array.from(document.querySelectorAll("svg")).some((svg) => {
+          if (!isVisible(svg)) return false;
+          const r = svg.getBoundingClientRect();
+          if (r.width < 200 || r.height < 160) return false;
+          return svg.querySelectorAll("path, circle, rect, polygon, line, polyline, ellipse").length >= 6;
+        });
+        const hasVisualCenterpiece =
+          hasLoadedHeroImg || hasActiveCanvas || hasHeroVideo || hasComplexSvg;
+
+        if (!isCompactAppShell && !hasVisualCenterpiece) {
+          issues.push({
+            id: nextId("richness"),
+            severity: "warning",
+            category: "media-richness",
+            selector: "main",
+            message: `No visual centerpiece detected: page relies purely on text and CSS boxes`,
+            details: `No loaded <img> (>=240x160), <canvas>/WebGL stage, <video>, or complex <svg> illustration was found.`,
+            suggestedFix: `Add a real photography centerpiece, interactive <canvas>/Three.js 3D diorama (>=240x160), video, or bespoke multi-primitive SVG visual.`,
+          });
+        }
+
+        // Section Polarity / Visual Rhythm Check on tall pages (> 1600px)
+        const rhythmBands = Array.from(
+          document.querySelectorAll("main > section, body > section, main > div"),
+        ).filter((el) => {
+          if (!isVisible(el)) return false;
+          const r = el.getBoundingClientRect();
+          return r.height >= 140 && r.width >= viewportW * 0.6;
+        });
+        const distinctBandColors: Array<{ r: number; g: number; b: number }> = [];
+        for (const band of rhythmBands) {
+          const eff = getEffectiveBg(band) ?? pageBaseBg;
+          const already = distinctBandColors.some(
+            (c) => Math.hypot(c.r - eff.r, c.g - eff.g, c.b - eff.b) <= 12,
+          );
+          if (!already) distinctBandColors.push({ r: eff.r, g: eff.g, b: eff.b });
+        }
+        const distinctSectionBackgrounds = Math.max(1, distinctBandColors.length);
+        const docScrollHeight = document.documentElement.scrollHeight;
+
+        if (!isCompactAppShell && docScrollHeight > 1600 && rhythmBands.length >= 3 && distinctSectionBackgrounds <= 1) {
+          issues.push({
+            id: nextId("rhythm"),
+            severity: "warning",
+            category: "visual-rhythm",
+            selector: "main",
+            message: `Flat visual rhythm: all ${rhythmBands.length} sections share identical background ${toHex(pageBaseBg)} across ${docScrollHeight}px`,
+            details: `Tall landing pages without a contrasting dark/light polarity or tonal band feel monotonous.`,
+            suggestedFix: `Add at least one full-bleed contrasting showcase band (var(--contrast-bg) or var(--surface-alt)) to create a focal climax.`,
+          });
+        }
+
+        // Interactive Controls & Reduced-Motion Awareness
+        const interactiveStateControls = Array.from(
+          document.querySelectorAll(
+            'button, [role="tab"], input:not([type="hidden"]), select, details, [aria-expanded], [data-mode], [data-open-configurator]',
+          ),
+        ).filter(isVisible);
+
+        if (!isCompactAppShell && interactiveStateControls.length === 0) {
+          issues.push({
+            id: nextId("motion"),
+            severity: "warning",
+            category: "motion-craft",
+            selector: "main",
+            message: `Static page: no state-changing interactive controls (tabs, mode toggles, hotspots, or modal triggers) detected`,
+            details: `High-craft product pages respond to user input with real interactive state changes.`,
+            suggestedFix: `Add interactive mode toggle pills, pinned visual hotspots, or a multi-step configurator modal.`,
+          });
+        }
+
+        let hasReducedMotionRule = false;
+        try {
+          for (const sheet of Array.from(document.styleSheets)) {
+            let rules: CSSRuleList;
+            try {
+              rules = sheet.cssRules;
+            } catch {
+              continue;
+            }
+            for (const rule of Array.from(rules)) {
+              if (
+                rule instanceof CSSMediaRule &&
+                /prefers-reduced-motion/i.test(rule.conditionText || rule.media.mediaText)
+              ) {
+                hasReducedMotionRule = true;
+                break;
+              }
+            }
+            if (hasReducedMotionRule) break;
+          }
+        } catch {
+          // Ignore stylesheet read errors
+        }
+
+        let animatedElementCount = 0;
+        for (const el of allElements) {
+          const s = window.getComputedStyle(el);
+          const hasAnim = s.animationName && s.animationName !== "none";
+          const maxDur = Math.max(
+            ...s.transitionDuration.split(",").map((d) => parseFloat(d) || 0),
+          );
+          if (hasAnim || maxDur > 0) animatedElementCount += 1;
+        }
+
+        if (animatedElementCount >= 3 && !hasReducedMotionRule) {
+          issues.push({
+            id: nextId("motion"),
+            severity: "warning",
+            category: "motion-craft",
+            selector: "document",
+            message: `Missing @media (prefers-reduced-motion: reduce) fallback for ${animatedElementCount} animated/transitioning elements`,
+            details: `Pages with transitions or animations should provide reduced-motion fallbacks for accessibility.`,
+            suggestedFix: `Add @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }.`,
+          });
+        }
+
+        // Identify primary CTA for real Playwright :hover physics test
+        const primaryCtaCandidates = interactiveEls.filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 72 || r.height < 30 || r.top < 0 || r.bottom > viewportH) return false;
+          const style = window.getComputedStyle(el);
+          const bg = parseColor(style.backgroundColor);
+          if (!bg || bg.a < 0.7) return false;
+          const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) : null;
+          if (!parentBg) return true;
+          return Math.hypot(bg.r - parentBg.r, bg.g - parentBg.g, bg.b - parentBg.b) >= 35;
+        });
+
+        const preferredCta =
+          primaryCtaCandidates.find((el) => el.closest("header") === null) ??
+          primaryCtaCandidates[0] ??
+          null;
+
+        let primaryCta: PrimaryCtaTarget | null = null;
+        if (preferredCta) {
+          const r = preferredCta.getBoundingClientRect();
+          const s = window.getComputedStyle(preferredCta);
+          const maxTransDur = Math.max(
+            ...s.transitionDuration.split(",").map((d) => parseFloat(d) || 0),
+          );
+          primaryCta = {
+            selector: buildSelector(preferredCta),
+            cx: Math.round(r.left + r.width / 2),
+            cy: Math.round(r.top + r.height / 2),
+            hasCssTransition: maxTransDur > 0,
+            preHover: {
+              transform: s.transform,
+              backgroundColor: s.backgroundColor,
+              boxShadow: s.boxShadow,
+              borderColor: s.borderColor,
+              opacity: s.opacity,
+              filter: s.filter,
+            },
+            rect: toRect(r),
+          };
+        }
+
         return {
           issues,
           isDarkCanvas,
+          primaryCta,
           metrics: {
             horizontalOverflowPx,
             fontFamilies: Array.from(fontSet).slice(0, 12),
@@ -1497,12 +1730,59 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             h1FontSizePx,
             bodyFontSizePx,
             borderedBoxCount: mainFlowBoxes.length,
+            hasVisualCenterpiece,
+            hasHoverTransition: primaryCta?.hasCssTransition ?? false,
+            hasReducedMotionRule,
+            distinctSectionBackgrounds,
             totalElementsChecked: allElements.length,
           },
         };
       },
       { complianceSpec: compliance },
     );
+
+    // 10c. Real Playwright :hover physics test on primary CTA
+    if (rawAudit.primaryCta) {
+      const cta = rawAudit.primaryCta;
+      let hoverChanged = false;
+      try {
+        await page.mouse.move(cta.cx, cta.cy);
+        await page.waitForTimeout(120);
+        hoverChanged = await page.evaluate(
+          ({ cx, cy, pre }) => {
+            const el = document.elementFromPoint(cx, cy)?.closest('a, button, [role="button"]');
+            if (!el) return false;
+            const s = window.getComputedStyle(el);
+            return (
+              s.transform !== pre.transform ||
+              s.backgroundColor !== pre.backgroundColor ||
+              s.boxShadow !== pre.boxShadow ||
+              s.borderColor !== pre.borderColor ||
+              s.opacity !== pre.opacity ||
+              s.filter !== pre.filter
+            );
+          },
+          { cx: cta.cx, cy: cta.cy, pre: cta.preHover },
+        );
+        await page.mouse.move(0, 0);
+      } catch {
+        hoverChanged = cta.hasCssTransition;
+      }
+
+      rawAudit.metrics.hasHoverTransition = cta.hasCssTransition && hoverChanged;
+      if (!cta.hasCssTransition || !hoverChanged) {
+        rawAudit.issues.push({
+          id: `motion-hover-${rawAudit.issues.length + 1}`,
+          severity: "warning",
+          category: "motion-craft",
+          selector: cta.selector,
+          message: `Dead flat primary CTA: ${cta.selector} lacks tactile hover physics or CSS transition`,
+          details: `hasCssTransition=${String(cta.hasCssTransition)}, hoverVisualChange=${String(hoverChanged)}.`,
+          suggestedFix: `Add transition: transform 160ms cubic-bezier(0.22,1,0.36,1), box-shadow 160ms ease; with :hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); } and :active { transform: scale(0.97); } on ${cta.selector}.`,
+          rect: cta.rect,
+        });
+      }
+    }
 
     // 11. Keyboard focus visibility check (Tab through up to 8 primary interactive elements)
     const preFocusSnapshots = await page.evaluate(() => {
