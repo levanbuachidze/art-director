@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KestrelDB — Distributed Time-Series Engine</title>
+  <style>
+    :root {
+      --bg: #0B0D10;
+      --surface: #12161C;
+      --surface-alt: #191F27;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #262E3A;
+      --accent: #E5A93C;
+      --accent-fg: #0B0D10;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .hidden-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      height: 100vh;
+      background: var(--surface);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 13, 16, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 4px 8px 0;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links a:not(.btn-primary) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 20px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .hero {
+      padding: 56px 0 44px;
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .translucent-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(229, 169, 60, 0.14);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      color: var(--accent);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 44px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .lead {
+      margin-top: 16px;
+      max-width: 54ch;
+      color: var(--muted);
+    }
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 13px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 24px 0 56px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h2 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="sr-only">Skip to primary content</a>
+
+  <aside class="hidden-drawer" aria-hidden="true">
+    <p>Off-canvas navigation drawer</p>
+  </aside>
+
+  <header>
+    <div class="container nav-bar">
+      <a href="/" class="brand">KESTRELDB</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#architecture">Architecture</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#docs">Docs</a>
+        <button class="icon-btn" type="button" aria-label="Open command search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+        <a href="#deploy" class="btn-primary">Deploy cluster</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero">
+      <div>
+        <span class="translucent-badge">ENGINE v2.4 &bull; ZERO-COPY STORAGE</span>
+        <h1>Query ten billion telemetry rows in single-digit milliseconds.</h1>
+        <p class="lead">Columnar time-series storage engineered for observability pipelines, financial tick streams, and deterministic SQL analytics.</p>
+        <div class="actions">
+          <a href="#deploy" class="btn-primary">Start local node</a>
+          <a href="#docs" class="btn-secondary">Read architecture</a>
+        </div>
+      </div>
+      <div class="panel">
+        <code>$ kestrel bench --rows 10000000000</code>
+        <p style="margin-top:12px;color:#94A3B8;">p50: 1.8ms &middot; p99: 4.2ms &middot; compression: 11.4x</p>
+      </div>
+    </section>
+
+    <section id="architecture" class="cards">
+      <article class="card">
+        <h2>Vectorized execution</h2>
+        <p>SIMD-accelerated aggregations evaluate predicates directly over compressed dictionary blocks.</p>
+      </article>
+      <article class="card">
+        <h2>Tiered object storage</h2>
+        <p>Hot partitions stay on NVMe while historical segments compact deterministically to S3.</p>
+      </article>
+      <article class="card">
+        <h2>SQL wire compatibility</h2>
+        <p>Connect existing Postgres drivers, BI dashboards, and Grafana panels without proprietary SDKs.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

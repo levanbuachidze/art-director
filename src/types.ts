@@ -122,7 +122,8 @@ export type AuditCategory =
   | "accessibility"
   | "media"
   | "alignment"
-  | "hierarchy";
+  | "hierarchy"
+  | "style-drift";
 
 export interface AuditRect {
   x: number;
@@ -138,6 +139,7 @@ export interface AuditIssue {
   selector: string;
   message: string;
   details: string;
+  suggestedFix: string;
   rect?: AuditRect;
 }
 
@@ -154,17 +156,27 @@ export interface ViewportSize {
   height: number;
 }
 
+export interface ExpectedDesignTokens {
+  allowedColors?: string[];
+  allowedFonts?: string[];
+  maxRadiusPx?: number;
+}
+
 export interface CheckUiOptions {
   url: string;
   viewport?: ViewportSize;
   screenshotPath?: string;
   fullPage?: boolean;
   timeoutMs?: number;
+  styleId?: string;
+  expectedTokens?: ExpectedDesignTokens;
 }
 
 export interface CheckUiMetrics {
   horizontalOverflowPx: number;
   fontFamilies: string[];
+  loadedFonts: string[];
+  failedFonts: string[];
   brokenImages: number;
   totalElementsChecked: number;
 }
@@ -225,6 +237,7 @@ export interface ExtractStyleResult {
     displayFont: string;
     bodyFont: string;
     monoFont: string | null;
+    loadedFonts: string[];
     scale: {
       h1: ExtractedTypographyRole | null;
       h2: ExtractedTypographyRole | null;

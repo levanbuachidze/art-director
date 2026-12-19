@@ -6,14 +6,14 @@ Deterministic design systems, live URL design-token extraction, anti-cliche Tail
 
 ![Before and after using art-director](./assets/before-after.png)
 
-![art-director redline audit preview](./assets/audit-preview.png)
+![art-director redline UI audit](./assets/audit-preview.png)
 
 ## What It Does
 
 1. **Deterministic Design Systems (`pick_style`)** — Maps product, domain, tone, and color mode to one of 8 curated palettes, font pairings, spacing scales, motion curves, `:root` CSS variables, and Tailwind v4 `@theme` tokens. Same input always yields the same system.
 2. **Live URL Style Extraction (`extract_style` / `--extract`)** — Inspects computed styles of any URL or HTML file in headless Chromium and extracts clustered palette roles (`bg`, `surface`, `ink`, `muted`, `border`, `accent`), typography scale, border radii, surface treatment, `:root` CSS variables, `@theme` tokens, and a 5-rule style contract.
 3. **Anti-Cliche Layout Blueprints (`get_layout`)** — Returns 12-column grid geometry, above-the-fold constraints, section wireframes, copy-ready Tailwind structural skeletons, and explicit anti-patterns for `landing`, `saas`, `docs`, `portfolio`, `ecommerce`, and `dashboard` pages.
-4. **Playwright Visual & DOM Auditor (`check_ui` / `--check`)** — Audits rendered pages in headless Chromium for horizontal overflow, element overlap, WCAG AA contrast, tap targets, sibling card height alignment, container rail misalignment, above-the-fold hierarchy, CTA bloat, broken images, and AI-slop cliches. Tracks session diffs across re-runs and optionally outputs a redline-annotated PNG.
+4. **Playwright Visual & DOM Auditor (`check_ui` / `--check`)** — Audits rendered pages in headless Chromium with alpha-composited WCAG AA contrast, sticky/sr-only false-positive filtering, font-load verification, sibling card-height and section-rail alignment, above-the-fold hierarchy, optional `styleId` / token-drift compliance, concrete `suggestedFix` guidance, per-URL session diffs, and optional redline PNGs.
 
 ## Install
 
@@ -67,7 +67,7 @@ Then point your MCP client at `node /path/to/art-director/dist/index.js`.
 Audit any local dev server, production URL, or HTML file:
 
 ```bash
-npx -y @levanbuachidze/art-director --check http://localhost:3000 --out ./audit.png
+npx -y @levanbuachidze/art-director --check http://localhost:3000 --style obsidian-craft --out ./audit.png
 npx -y @levanbuachidze/art-director --check ./dist/index.html --width 1440 --height 900 --json
 ```
 
@@ -87,7 +87,7 @@ npx -y @levanbuachidze/art-director --extract ./index.html --json
 | `pick_style` | `product`, `domain?`, `tone?`, `mode?` (`light` \| `dark`) | Curated palette, typography, radii, spacing, motion, `:root` CSS variables, `@theme` block, implementation rules |
 | `extract_style` | `url`, `viewport?` (`desktop` \| `mobile`) | Extracted hex palette roles, typography scale, radii/surface geometry, `:root` CSS variables, `@theme` block, 5-rule style contract |
 | `get_layout` | `pageType`, `product?`, `density?` (`airy` \| `balanced` \| `compact`) | Grid spec, above-the-fold rule, ordered section blueprint, ASCII wireframe, copy-ready `tailwindSkeleton`, anti-patterns |
-| `check_ui` | `url`, `width?`, `height?`, `screenshotPath?`, `fullPage?` | Score (`0-100`), pass/fail, structured issues with CSS selectors and rects, session `diff` on re-runs, optional redline PNG |
+| `check_ui` | `url`, `width?`, `height?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `fullPage?` | Score (`0-100`), pass/fail, structured issues with `suggestedFix` and rects, session `diff` on re-runs, optional redline PNG |
 
 ## Design Philosophy
 

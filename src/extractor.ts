@@ -33,6 +33,7 @@ interface RawExtractedData {
     displayFont: string;
     bodyFont: string;
     monoFont: string | null;
+    loadedFonts: string[];
     scale: {
       h1: ExtractedTypographyRole | null;
       h2: ExtractedTypographyRole | null;
@@ -172,19 +173,26 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
 
       const parseColor = (cssColor: string): Rgb | null => {
         const m = cssColor.match(
-          /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i,
+          /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i,
         );
         if (!m) return null;
+        let alpha = 1;
+        if (m[4] !== undefined) {
+          alpha = m[4].endsWith("%") ? parseFloat(m[4]) / 100 : Number(m[4]);
+        }
         return {
           r: Math.round(Number(m[1])),
           g: Math.round(Number(m[2])),
           b: Math.round(Number(m[3])),
-          a: m[4] !== undefined ? Number(m[4]) : 1,
+          a: Math.max(0, Math.min(1, alpha)),
         };
       };
 
       const toHex = (c: { r: number; g: number; b: number }): string => {
-        const part = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+        const part = (n: number) =>
+          Math.max(0, Math.min(255, Math.round(n)))
+            .toString(16)
+            .padStart(2, "0");
         return `#${part(c.r)}${part(c.g)}${part(c.b)}`.toUpperCase();
       };
 
@@ -211,7 +219,10 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         return (l > 0.5 ? d / (2 - max - min) : d / (max + min)) * 100;
       };
 
-      const compositeOver = (fg: Rgb, bg: { r: number; g: number; b: number }): { r: number; g: number; b: number } => {
+      const compositeOver = (
+        fg: Rgb,
+        bg: { r: number; g: number; b: number },
+      ): { r: number; g: number; b: number } => {
         const a = Math.max(0, Math.min(1, fg.a));
         return {
           r: Math.round(fg.r * a + bg.r * (1 - a)),
@@ -222,7 +233,12 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
 
       type Bucket = { r: number; g: number; b: number; weight: number };
 
-      const addColorToBuckets = (buckets: Bucket[], c: { r: number; g: number; b: number }, weight: number) => {
+      const addColorToBuckets = (
+        buckets: Bucket[],
+        c: { r: number; g: number; b: number },
+        weight: number,
+      ) => {
+        if (weight <= 0) return;
         for (const bucket of buckets) {
           if (colorDist(bucket, c) <= 18) {
             const total = bucket.weight + weight;
@@ -241,32 +257,76 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         if (
           style.display === "none" ||
           style.visibility === "hidden" ||
-          parseFloat(style.opacity || "1") === 0
+          parseFloat(style.opacity || "1") < 0.05
         ) {
           return false;
         }
         const rect = el.getBoundingClientRect();
-        return rect.width > 0.5 && rect.height > 0.5;
+        if (rect.width <= 0.5 || rect.height <= 0.5) return false;
+        if (rect.width <= 2 && rect.height <= 2 && style.overflow === "hidden") return false;
+        return true;
       };
 
-      const cleanFontName = (family: string): string => {
-        const first = family.split(",")[0]?.replace(/["']/g, "").trim() ?? "system-ui";
-        return first || "system-ui";
-      };
-
-      // Page background
-      const bodyBgParsed = parseColor(window.getComputedStyle(document.body).backgroundColor);
-      const htmlBgParsed = parseColor(window.getComputedStyle(document.documentElement).backgroundColor);
-      let bgRgb = { r: 255, g: 255, b: 255 };
-      if (bodyBgParsed && bodyBgParsed.a > 0.05) {
-        bgRgb = compositeOver(bodyBgParsed, { r: 255, g: 255, b: 255 });
-      } else if (htmlBgParsed && htmlBgParsed.a > 0.05) {
-        bgRgb = compositeOver(htmlBgParsed, { r: 255, g: 255, b: 255 });
+      const loadedFontsSet = new Set<string>();
+      if ("fonts" in document) {
+        for (const face of Array.from(document.fonts)) {
+          if (face.status === "loaded") {
+            const name = face.family.replace(/["']/g, "").trim();
+            if (name) loadedFontsSet.add(name);
+          }
+        }
       }
-      const mode: ColorMode = luminance(bgRgb) < 0.28 ? "dark" : "light";
+      const loadedFonts = Array.from(loadedFontsSet);
 
+      const resolveFontName = (familyStack: string): string => {
+        const parts = familyStack
+          .split(",")
+          .map((p) => p.replace(/["']/g, "").trim())
+          .filter(Boolean);
+        for (const p of parts) {
+          if (loadedFonts.some((lf) => lf.toLowerCase() === p.toLowerCase())) {
+            return p;
+          }
+        }
+        return parts[0] ?? "system-ui";
+      };
+
+      const viewportW = window.innerWidth;
+      const viewportH = window.innerHeight;
       const visibleEls = Array.from(document.querySelectorAll("body *")).filter(isVisible);
 
+      // Step 1: Visual-area weighted viewport canvas (handles React/Next wrapper divs painting bg)
+      const canvasBuckets: Bucket[] = [];
+      const bodyBgParsed = parseColor(window.getComputedStyle(document.body).backgroundColor);
+      const htmlBgParsed = parseColor(window.getComputedStyle(document.documentElement).backgroundColor);
+
+      let fallbackBase = { r: 255, g: 255, b: 255 };
+      if (htmlBgParsed && htmlBgParsed.a > 0.1) {
+        fallbackBase = compositeOver(htmlBgParsed, fallbackBase);
+        addColorToBuckets(canvasBuckets, fallbackBase, viewportW * viewportH * 0.45);
+      }
+      if (bodyBgParsed && bodyBgParsed.a > 0.1) {
+        fallbackBase = compositeOver(bodyBgParsed, fallbackBase);
+        addColorToBuckets(canvasBuckets, fallbackBase, viewportW * viewportH * 0.75);
+      }
+
+      for (const el of visibleEls) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < viewportW * 0.85 || rect.height < 220) continue;
+        const bg = parseColor(window.getComputedStyle(el).backgroundColor);
+        if (!bg || bg.a < 0.7) continue;
+        const visH = Math.min(rect.height, viewportH * 1.5);
+        const area = rect.width * visH;
+        addColorToBuckets(canvasBuckets, compositeOver(bg, fallbackBase), area);
+      }
+
+      canvasBuckets.sort((a, b) => b.weight - a.weight);
+      const bgRgb = canvasBuckets[0]
+        ? { r: canvasBuckets[0].r, g: canvasBuckets[0].g, b: canvasBuckets[0].b }
+        : fallbackBase;
+      const mode: ColorMode = luminance(bgRgb) < 0.28 ? "dark" : "light";
+
+      // Step 2: Area-weighted surface, text, border, and accent sampling
       const surfaceBuckets: Bucket[] = [];
       const textBuckets: Bucket[] = [];
       const borderBuckets: Bucket[] = [];
@@ -280,68 +340,71 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       for (const el of visibleEls) {
         const style = window.getComputedStyle(el);
         const rect = el.getBoundingClientRect();
+        const area = rect.width * rect.height;
         const tag = el.tagName.toLowerCase();
         const isInteractive = tag === "button" || tag === "a" || el.getAttribute("role") === "button";
 
-        // Background / surface / accent
+        // Background -> surface vs accent (weighted by rendered area)
         const bg = parseColor(style.backgroundColor);
         if (bg && bg.a > 0.15) {
           const flat = compositeOver(bg, bgRgb);
           const distFromBg = colorDist(flat, bgRgb);
           const sat = saturation(flat);
+          const isFullCanvas = rect.width >= viewportW * 0.92 && rect.height >= viewportH * 0.7;
+
           if (isInteractive && distFromBg > 20) {
-            addColorToBuckets(accentBuckets, flat, sat >= 25 ? 8 : 2);
-          } else if (!isInteractive && rect.width >= 100 && rect.height >= 40 && distFromBg > 8) {
-            const areaWeight = Math.min(12, Math.max(1, Math.round((rect.width * rect.height) / 25000)));
-            addColorToBuckets(surfaceBuckets, flat, areaWeight);
+            const interactiveWeight = Math.max(10, Math.sqrt(area)) * (sat >= 25 ? 2.5 : 1);
+            addColorToBuckets(accentBuckets, flat, interactiveWeight);
+          } else if (!isInteractive && !isFullCanvas && rect.width >= 100 && rect.height >= 40 && distFromBg > 8) {
+            const surfaceWeight = Math.min(400_000, area) / 1000;
+            addColorToBuckets(surfaceBuckets, flat, surfaceWeight);
           }
-          if (sat >= 35 && distFromBg > 25 && rect.width < window.innerWidth * 0.6) {
-            addColorToBuckets(accentBuckets, flat, isInteractive ? 10 : 3);
+
+          if (sat >= 35 && distFromBg > 25 && rect.width < viewportW * 0.55 && rect.height < viewportH * 0.45) {
+            const accentWeight = Math.max(8, Math.sqrt(area)) * (isInteractive ? 3 : 0.8);
+            addColorToBuckets(accentBuckets, flat, accentWeight);
           }
         }
 
-        // Direct text color
-        let hasText = false;
+        // Direct text -> ink vs muted vs link accent (weighted by text area)
         let textLen = 0;
         for (const node of Array.from(el.childNodes)) {
           if (node.nodeType === Node.TEXT_NODE) {
-            const len = (node.textContent ?? "").trim().length;
-            if (len > 0) {
-              hasText = true;
-              textLen += len;
-            }
+            textLen += (node.textContent ?? "").trim().length;
           }
         }
-        if (hasText) {
+        if (textLen > 0) {
           const fg = parseColor(style.color);
           if (fg && fg.a > 0.2) {
             const flatFg = compositeOver(fg, bgRgb);
             const sat = saturation(flatFg);
+            const fontSize = parseFloat(style.fontSize) || 14;
+            const textWeight = Math.min(600, textLen) * fontSize;
             if (isInteractive && sat >= 30 && colorDist(flatFg, bgRgb) > 35) {
-              addColorToBuckets(accentBuckets, flatFg, 4);
+              addColorToBuckets(accentBuckets, flatFg, Math.sqrt(textWeight) * 1.5);
             } else {
-              const weight = Math.min(20, Math.max(1, Math.ceil(textLen / 12)));
-              addColorToBuckets(textBuckets, flatFg, weight);
+              addColorToBuckets(textBuckets, flatFg, textWeight);
             }
           }
         }
 
-        // Borders & Shadows (only inspect sides with width > 0 and non-none style)
+        // Active 1px-2px borders (weighted by rendered perimeter)
         const borderSides: Array<[number, string, string]> = [
           [parseFloat(style.borderTopWidth) || 0, style.borderTopStyle, style.borderTopColor],
           [parseFloat(style.borderRightWidth) || 0, style.borderRightStyle, style.borderRightColor],
           [parseFloat(style.borderBottomWidth) || 0, style.borderBottomStyle, style.borderBottomColor],
           [parseFloat(style.borderLeftWidth) || 0, style.borderLeftStyle, style.borderLeftColor],
         ];
-        const activeBorderSide = borderSides.find(([w, s]) => w > 0 && s !== "none");
+        const activeBorderSide = borderSides.find(([w, s]) => w > 0 && w <= 2.5 && s !== "none");
         const bw = activeBorderSide ? activeBorderSide[0] : 0;
         if (activeBorderSide) {
           borderCount += 1;
           const bc = parseColor(activeBorderSide[2]);
-          if (bc && bc.a > 0.08) {
+          if (bc && bc.a >= 0.04) {
             const flatBc = compositeOver(bc, bgRgb);
-            if (colorDist(flatBc, bgRgb) > 6) {
-              addColorToBuckets(borderBuckets, flatBc, 2);
+            if (colorDist(flatBc, bgRgb) > 4) {
+              const perimeterWeight = Math.min(2400, rect.width + rect.height) * (bc.a < 0.6 ? 1.5 : 1);
+              addColorToBuckets(borderBuckets, flatBc, perimeterWeight);
             }
           }
         }
@@ -350,17 +413,13 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
           shadowCount += 1;
         }
 
-        // Border radius (sample buttons, cards, and 4-sided bordered panels — exclude 1-sided hairline dividers)
-        const hasFullBoxBorder =
-          (parseFloat(style.borderTopWidth) || 0) > 0 &&
-          (parseFloat(style.borderRightWidth) || 0) > 0 &&
-          (parseFloat(style.borderBottomWidth) || 0) > 0 &&
-          (parseFloat(style.borderLeftWidth) || 0) > 0;
+        // Border radius (full-box panels, cards, and styled interactive buttons)
+        const hasFullBoxBorder = borderSides.every(([w, s]) => w > 0 && s !== "none");
         const hasDistinctFill =
           bg !== null &&
           bg.a > 0.15 &&
           colorDist(compositeOver(bg, bgRgb), bgRgb) > 8 &&
-          rect.width < window.innerWidth - 32;
+          rect.width < viewportW - 32;
 
         if (
           rect.width >= 40 &&
@@ -377,7 +436,6 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
           }
         }
 
-        // Container max-width
         const mw = style.maxWidth;
         if (mw && mw.endsWith("px")) {
           const val = Math.round(parseFloat(mw));
@@ -391,8 +449,8 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       textBuckets.sort((a, b) => b.weight - a.weight);
       borderBuckets.sort((a, b) => b.weight - a.weight);
       accentBuckets.sort((a, b) => {
-        const satScoreA = a.weight * (saturation(a) >= 25 ? 2.2 : 1);
-        const satScoreB = b.weight * (saturation(b) >= 25 ? 2.2 : 1);
+        const satScoreA = a.weight * (saturation(a) >= 25 ? 2.4 : 1);
+        const satScoreB = b.weight * (saturation(b) >= 25 ? 2.4 : 1);
         return satScoreB - satScoreA;
       });
 
@@ -402,7 +460,6 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         return (Math.max(l, bgLum) + 0.05) / (Math.min(l, bgLum) + 0.05);
       };
 
-      // Primary ink: highest-contrast neutral/primary text bucket (prefer heading/high-contrast ink over muted body copy)
       const viableInkBuckets = textBuckets.filter((b) => contrastWithBg(b) >= 4.5 && saturation(b) < 45);
       const inkCandidate =
         (viableInkBuckets.length > 0
@@ -411,7 +468,6 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         textBuckets[0] ??
         (mode === "dark" ? { r: 241, g: 245, b: 249, weight: 1 } : { r: 15, g: 23, b: 42, weight: 1 });
 
-      // Muted text: distinct from ink with lower contrast than primary ink
       const mutedCandidate =
         textBuckets.find(
           (b) =>
@@ -425,7 +481,12 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       const surfaceCandidate =
         surfaceBuckets[0] ??
         (mode === "dark"
-          ? { r: Math.min(255, bgRgb.r + 12), g: Math.min(255, bgRgb.g + 14), b: Math.min(255, bgRgb.b + 18), weight: 1 }
+          ? {
+              r: Math.min(255, bgRgb.r + 12),
+              g: Math.min(255, bgRgb.g + 14),
+              b: Math.min(255, bgRgb.b + 18),
+              weight: 1,
+            }
           : { r: 255, g: 255, b: 255, weight: 1 });
 
       const borderCandidate =
@@ -442,7 +503,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         if (!el) return null;
         const s = window.getComputedStyle(el);
         return {
-          fontFamily: cleanFontName(s.fontFamily),
+          fontFamily: resolveFontName(s.fontFamily),
           fontSize: s.fontSize,
           lineHeight: s.lineHeight,
           fontWeight: s.fontWeight,
@@ -460,7 +521,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       const h1Role = readRole(h1El);
       const h2Role = readRole(h2El);
       const bodyRole = readRole(bodySampleEl) ?? {
-        fontFamily: cleanFontName(window.getComputedStyle(document.body).fontFamily),
+        fontFamily: resolveFontName(window.getComputedStyle(document.body).fontFamily),
         fontSize: window.getComputedStyle(document.body).fontSize,
         lineHeight: window.getComputedStyle(document.body).lineHeight,
         fontWeight: window.getComputedStyle(document.body).fontWeight,
@@ -508,6 +569,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
           displayFont: h1Role?.fontFamily ?? h2Role?.fontFamily ?? bodyRole.fontFamily,
           bodyFont: bodyRole.fontFamily,
           monoFont: monoRole?.fontFamily ?? null,
+          loadedFonts,
           scale: {
             h1: h1Role,
             h2: h2Role,

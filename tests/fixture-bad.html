@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #f8fafc;
       color: #0f172a;
       line-height: 1.5;
@@ -51,7 +51,7 @@
       cursor: pointer;
     }
     .hero {
-      padding: 64px 48px 56px;
+      padding: 58px 48px 50px;
       text-align: center;
       color: #ffffff;
       background: linear-gradient(135deg, rgb(99, 102, 241) 0%, rgb(168, 85, 247) 52%, rgb(236, 72, 153) 100%);
@@ -65,7 +65,7 @@
     .hero p {
       font-size: 18px;
       max-width: 640px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       color: #f8fafc;
     }
     .hero-cta {
@@ -80,18 +80,26 @@
     }
     .cards-section {
       max-width: 1200px;
-      margin: 44px auto 32px;
+      margin: 40px auto 28px;
       padding: 0 32px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      align-items: flex-start;
       gap: 24px;
     }
     .card {
+      flex: 1;
       position: relative;
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 28px 24px;
+      border-radius: 26px;
+      padding: 26px 24px;
+    }
+    .card.tall-card {
+      min-height: 185px;
+    }
+    .card.alpha-card {
+      background: rgba(255, 255, 255, 0.55);
+      min-height: 132px;
     }
     .card h3 {
       font-size: 19px;
@@ -108,7 +116,7 @@
     }
     .floating-badge {
       position: absolute;
-      top: 24px;
+      top: 22px;
       left: 24px;
       background: #7c3aed;
       color: #ffffff;
@@ -118,12 +126,12 @@
       border-radius: 9999px;
     }
     .overflow-ribbon {
-      margin: 24px 0 40px 48px;
+      margin: 20px 0 36px 48px;
       width: 1540px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 20px 28px;
+      padding: 18px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -150,13 +158,13 @@
   </section>
 
   <section class="cards-section" id="features">
-    <article class="card">
+    <article class="card tall-card">
       <span class="floating-badge" id="overlap-badge">POPULAR</span>
       <h3 id="overlap-heading">Autonomous Routing</h3>
-      <p>Route incoming requests across distributed worker pools with zero manual rules.</p>
+      <p>Route incoming requests across distributed worker pools with zero manual rules and full failover diagnostics.</p>
     </article>
 
-    <article class="card">
+    <article class="card alpha-card">
       <h3>Real-Time Telemetry</h3>
       <p class="low-contrast-copy" id="faded-description">
         Inspect every model invocation, token budget, and latency percentile from one panel.

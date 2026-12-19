@@ -21,6 +21,16 @@ export function loadStyles(): DesignStyle[] {
   return cachedStyles;
 }
 
+const STYLE_ID_ALIASES: Record<string, string> = {
+  "obsidian-craft": "obsidian-terminal",
+};
+
+export function getStyleById(styleId: string): DesignStyle | undefined {
+  const normalized = styleId.trim().toLowerCase();
+  const resolvedId = STYLE_ID_ALIASES[normalized] ?? normalized;
+  return loadStyles().find((s) => s.id === resolvedId);
+}
+
 export function loadLayouts(): LayoutBlueprint[] {
   if (!cachedLayouts) {
     cachedLayouts = JSON.parse(readFileSync(layoutsUrl, "utf8")) as LayoutBlueprint[];

@@ -11,6 +11,7 @@ function parseCliArgs(argv: string[]): {
   mode: "mcp" | "check" | "extract" | "help";
   url?: string;
   out?: string;
+  styleId?: string;
   width?: number;
   height?: number;
   viewportPreset?: ExtractViewportPreset;
@@ -49,6 +50,7 @@ function parseCliArgs(argv: string[]): {
       mode: "check",
       url: argv[checkIdx + 1],
       out: getFlagValue("--out"),
+      styleId: getFlagValue("--style"),
       width: widthRaw ? Number(widthRaw) : undefined,
       height: heightRaw ? Number(heightRaw) : undefined,
       fullPage: argv.includes("--full-page"),
@@ -73,6 +75,7 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
       args.width && args.height ? { width: args.width, height: args.height } : undefined,
     screenshotPath: args.out,
     fullPage: args.fullPage,
+    styleId: args.styleId,
   });
 
   if (args.json) {
@@ -103,6 +106,7 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
         lines.push(
           `  #${index + 1} [${issue.severity.toUpperCase()}] [${issue.category}] ${issue.selector}: ${issue.message}`,
         );
+        lines.push(`      Fix: ${issue.suggestedFix}`);
       });
     }
 
@@ -258,14 +262,28 @@ async function startMcpServer(): Promise<void> {
           .optional()
           .describe("Optional output path to save a redline-annotated PNG screenshot"),
         fullPage: z.boolean().optional().describe("Capture full scrollable page when saving screenshot"),
+        styleId: z
+          .string()
+          .optional()
+          .describe("Optional style ID (e.g. obsidian-craft, obsidian-terminal, swiss-editorial) to enforce palette, font, and radius compliance"),
+        expectedTokens: z
+          .object({
+            allowedColors: z.array(z.string()).optional(),
+            allowedFonts: z.array(z.string()).optional(),
+            maxRadiusPx: z.number().min(0).max(64).optional(),
+          })
+          .optional()
+          .describe("Optional custom token compliance rules (allowedColors hex list, allowedFonts, maxRadiusPx)"),
       },
     },
-    async ({ url, width, height, screenshotPath, fullPage }) => {
+    async ({ url, width, height, screenshotPath, fullPage, styleId, expectedTokens }) => {
       const result = await checkUi({
         url,
         viewport: width && height ? { width, height } : undefined,
         screenshotPath,
         fullPage,
+        styleId,
+        expectedTokens,
       });
       return {
         content: [
@@ -297,6 +315,7 @@ async function main(): Promise<void> {
         "",
         "Options for --check:",
         "  --out <path>       Save redline-annotated PNG screenshot",
+        "  --style <id>       Enforce style compliance (e.g. obsidian-craft, swiss-editorial)",
         "  --width <px>       Viewport width (default: 1440)",
         "  --height <px>      Viewport height (default: 900)",
         "  --full-page        Capture full scrollable page",

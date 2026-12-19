@@ -12,7 +12,6 @@ import { getLayout, loadLayouts, pickStyle } from "../dist/picker.js";
 
 const rootDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const testsDir = resolve(rootDir, "tests");
-const fixturePath = resolve(testsDir, "fixture-bad.html");
 const previewPath = resolve(rootDir, "assets/audit-preview.png");
 const beforeAfterPath = resolve(rootDir, "assets/before-after.png");
 const serverEntry = resolve(rootDir, "dist/index.js");
@@ -175,7 +174,7 @@ async function testPickerAndLayouts(): Promise<void> {
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
-  log("Testing extractStyle against local HTTP demo-after.html...");
+  log("Testing visual-area weighted extractStyle against local HTTP demo-after.html...");
   const result = await extractStyle({
     url: `${baseUrl}/demo-after.html`,
     viewport: "desktop",
@@ -190,6 +189,7 @@ async function testExtractor(baseUrl: string): Promise<void> {
   assert.equal(result.geometry.dominantRadius, "6px", `Expected dominantRadius 6px, got ${result.geometry.dominantRadius}`);
   assert.equal(result.geometry.surfaceTreatment, "hairline-borders");
   assert.ok(result.typography.displayFont.length > 0, "displayFont must be extracted");
+  assert.ok(Array.isArray(result.typography.loadedFonts), "loadedFonts must be an array");
   assert.ok(result.typography.monoFont !== null, "monoFont must be detected from ledger/kicker");
   assert.ok(result.typography.scale.h1 !== null, "h1 typography scale must be extracted");
   assert.ok(result.cssVariables.includes("--bg: #0B0D10"), "CSS variables must match extracted bg");
@@ -200,31 +200,79 @@ async function testExtractor(baseUrl: string): Promise<void> {
   );
 }
 
-async function testCheckerV2AndDiff(
+async function testCalibrationAndChecker(
   baseUrl: string,
   setDiffFixed: (fixed: boolean) => void,
 ): Promise<void> {
   clearAuditSession();
 
-  log("Testing checkUi against tests/fixture-bad.html and generating assets/audit-preview.png...");
+  // 1. False-positive calibration: fixture-good.html with obsidian-craft style compliance
+  log("Testing calibration fixture-good.html (sticky nav, rgba badge, sr-only, SVG buttons, obsidian-craft)...");
+  const goodResult = await checkUi({
+    url: `${baseUrl}/fixture-good.html`,
+    viewport: { width: 1440, height: 900 },
+    styleId: "obsidian-craft",
+  });
+  assert.equal(
+    goodResult.summary.errors,
+    0,
+    `fixture-good.html must have 0 errors, got: ${JSON.stringify(goodResult.issues)}`,
+  );
+  assert.ok(
+    goodResult.score >= 95,
+    `fixture-good.html must score >= 95/100, got ${goodResult.score} (${JSON.stringify(goodResult.issues)})`,
+  );
+  assert.equal(goodResult.passed, true);
+  log(`Calibration fixture-good passed: score=${goodResult.score}/100, errors=0.`);
+
+  // 2. Defect & style-drift detection on fixture-bad.html
+  log("Testing fixture-bad.html (defects + style-drift) and generating assets/audit-preview.png...");
   const badResult = await checkUi({
-    url: fixturePath,
+    url: `${baseUrl}/fixture-bad.html`,
     viewport: { width: 1440, height: 900 },
     screenshotPath: previewPath,
     fullPage: false,
   });
 
   assert.equal(badResult.passed, false, "Broken fixture must fail audit");
-  assert.ok(badResult.score < 60, `Expected low score on broken fixture, got ${badResult.score}`);
+  assert.ok(badResult.score < 50, `Expected low score on broken fixture, got ${badResult.score}`);
   const badCategories = new Set(badResult.issues.map((i) => i.category));
-  for (const required of ["overflow", "overlap", "contrast", "tap-target", "ai-slop"] as const) {
+  for (const required of [
+    "overflow",
+    "overlap",
+    "contrast",
+    "tap-target",
+    "alignment",
+    "ai-slop",
+  ] as const) {
     assert.ok(
       badCategories.has(required),
-      `Expected category "${required}" in issues, got: ${Array.from(badCategories).join(", ")}`,
+      `Expected category "${required}" in fixture-bad issues, got: ${Array.from(badCategories).join(", ")}`,
+    );
+  }
+  for (const issue of badResult.issues) {
+    assert.ok(
+      typeof issue.suggestedFix === "string" && issue.suggestedFix.length > 8,
+      `Every issue must include a concrete suggestedFix (missing on ${issue.id})`,
     );
   }
   assert.ok(existsSync(previewPath) && statSync(previewPath).size > 10_000);
 
+  const driftResult = await checkUi({
+    url: `${baseUrl}/fixture-bad.html`,
+    viewport: { width: 1440, height: 900 },
+    styleId: "obsidian-craft",
+  });
+  const driftIssues = driftResult.issues.filter((i) => i.category === "style-drift");
+  assert.ok(
+    driftIssues.length >= 2,
+    `Expected >= 2 style-drift issues on fixture-bad with obsidian-craft, got ${driftIssues.length}`,
+  );
+  log(
+    `fixture-bad passed: score=${badResult.score}/100, errors=${badResult.summary.errors}, warnings=${badResult.summary.warnings}, style-drift=${driftIssues.length}`,
+  );
+
+  // 3. Session diffing & layout/hierarchy verification on mutable /diff-test
   log("Testing checkUi v2 alignment, hierarchy, and session diffing over local HTTP...");
   const diffUrl = `${baseUrl}/diff-test`;
   setDiffFixed(false);
@@ -244,12 +292,22 @@ async function testCheckerV2AndDiff(
   assert.equal(secondRun.diff.newRegressions.length, 0, "Fix must introduce zero regressions");
   assert.equal(secondRun.passed, true, "Fixed page must pass audit");
 
-  log("Auditing demo-after.html to verify high-craft redesign passes cleanly...");
+  // 4. Verify demo-after.html scores >= 95/100 with 0 errors under obsidian-craft compliance
+  log("Auditing demo-after.html with obsidian-craft compliance...");
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
+    styleId: "obsidian-craft",
   });
-  assert.equal(afterAudit.passed, true, `demo-after.html should pass audit, got issues: ${JSON.stringify(afterAudit.issues)}`);
+  assert.equal(
+    afterAudit.summary.errors,
+    0,
+    `demo-after.html must have 0 errors, got: ${JSON.stringify(afterAudit.issues)}`,
+  );
+  assert.ok(
+    afterAudit.score >= 95,
+    `demo-after.html must score >= 95/100, got ${afterAudit.score} (${JSON.stringify(afterAudit.issues)})`,
+  );
   log(
     `Checker v2 passed: diff +${secondRun.diff.scoreDelta} pts (fixed=${secondRun.diff.fixedCount}), demo-after score=${afterAudit.score}/100`,
   );
@@ -479,7 +537,7 @@ async function main(): Promise<void> {
   try {
     await testPickerAndLayouts();
     await testExtractor(baseUrl);
-    await testCheckerV2AndDiff(baseUrl, setDiffFixed);
+    await testCalibrationAndChecker(baseUrl, setDiffFixed);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
     log("All v0.2 verification checks passed.");

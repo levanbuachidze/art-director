@@ -2,12 +2,14 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { getStyleById } from "./picker.js";
 import type {
   AuditDiff,
   AuditIssue,
   CheckUiMetrics,
   CheckUiOptions,
   CheckUiResult,
+  ExpectedDesignTokens,
 } from "./types.js";
 
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
@@ -45,6 +47,57 @@ function issueFingerprint(issue: AuditIssue): string {
   return `${issue.category}::${issue.selector}`;
 }
 
+interface ResolvedCompliance {
+  styleName: string;
+  allowedColors: string[];
+  allowedFonts: string[];
+  maxRadiusPx: number;
+}
+
+function resolveCompliance(
+  styleId?: string,
+  expectedTokens?: ExpectedDesignTokens,
+): ResolvedCompliance | null {
+  if (!styleId && !expectedTokens) return null;
+
+  const style = styleId ? getStyleById(styleId) : undefined;
+  if (styleId && !style) {
+    throw new Error(`Unknown styleId "${styleId}". Call pick_style to see valid style IDs.`);
+  }
+
+  const styleColors = style
+    ? [
+        style.palette.bg,
+        style.palette.surface,
+        style.palette.surfaceAlt,
+        style.palette.text,
+        style.palette.textMuted,
+        style.palette.border,
+        style.palette.accent,
+        style.palette.accentText,
+        style.palette.danger,
+        style.palette.success,
+      ]
+    : [];
+
+  const styleFonts = style
+    ? [style.typography.displayFont, style.typography.bodyFont, style.typography.monoFont]
+    : [];
+
+  const styleMaxRadius = style ? parseFloat(style.radii.lg) || 12 : 16;
+
+  return {
+    styleName: style?.name ?? "custom-tokens",
+    allowedColors: Array.from(
+      new Set([...styleColors, ...(expectedTokens?.allowedColors ?? [])].map((c) => c.toUpperCase())),
+    ),
+    allowedFonts: Array.from(
+      new Set([...styleFonts, ...(expectedTokens?.allowedFonts ?? [])]),
+    ),
+    maxRadiusPx: expectedTokens?.maxRadiusPx ?? styleMaxRadius,
+  };
+}
+
 interface RawDomAudit {
   issues: AuditIssue[];
   metrics: CheckUiMetrics;
@@ -55,6 +108,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
   const viewport = options.viewport ?? DEFAULT_VIEWPORT;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fullPage = options.fullPage ?? false;
+  const compliance = resolveCompliance(options.styleId, options.expectedTokens);
 
   const browser = await chromium.launch({ headless: true });
 
@@ -81,607 +135,974 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       }
     });
 
-    const rawAudit = await page.evaluate((): RawDomAudit => {
-      type Rgba = { r: number; g: number; b: number; a: number };
+    const rawAudit = await page.evaluate(
+      ({ complianceSpec }: { complianceSpec: ResolvedCompliance | null }): RawDomAudit => {
+        type Rgba = { r: number; g: number; b: number; a: number };
 
-      const issues: AuditIssue[] = [];
-      let issueCounter = 0;
+        const issues: AuditIssue[] = [];
+        let issueCounter = 0;
 
-      const nextId = (prefix: string): string => {
-        issueCounter += 1;
-        return `${prefix}-${issueCounter}`;
-      };
-
-      const buildSelector = (el: Element): string => {
-        const htmlEl = el as HTMLElement;
-        if (htmlEl.id) return `#${htmlEl.id}`;
-        const tag = el.tagName.toLowerCase();
-        const classes = Array.from(el.classList)
-          .filter((c) => !c.startsWith("__art_director"))
-          .slice(0, 2);
-        if (classes.length > 0) {
-          return `${tag}.${classes.join(".")}`;
-        }
-        return tag;
-      };
-
-      const toRect = (r: DOMRect) => ({
-        x: Math.round(r.left + window.scrollX),
-        y: Math.round(r.top + window.scrollY),
-        width: Math.round(r.width),
-        height: Math.round(r.height),
-      });
-
-      const isVisible = (el: Element): boolean => {
-        const style = window.getComputedStyle(el);
-        if (
-          style.display === "none" ||
-          style.visibility === "hidden" ||
-          parseFloat(style.opacity || "1") === 0
-        ) {
-          return false;
-        }
-        const r = el.getBoundingClientRect();
-        return r.width > 0.5 && r.height > 0.5;
-      };
-
-      const parseColor = (cssColor: string): Rgba | null => {
-        const match = cssColor.match(
-          /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i,
-        );
-        if (!match) return null;
-        return {
-          r: Number(match[1]),
-          g: Number(match[2]),
-          b: Number(match[3]),
-          a: match[4] !== undefined ? Number(match[4]) : 1,
+        const nextId = (prefix: string): string => {
+          issueCounter += 1;
+          return `${prefix}-${issueCounter}`;
         };
-      };
 
-      const composite = (fg: Rgba, bg: Rgba): Rgba => {
-        const a = fg.a + bg.a * (1 - fg.a);
-        if (a === 0) return { r: 255, g: 255, b: 255, a: 1 };
-        return {
-          r: (fg.r * fg.a + bg.r * bg.a * (1 - fg.a)) / a,
-          g: (fg.g * fg.a + bg.g * bg.a * (1 - fg.a)) / a,
-          b: (fg.b * fg.a + bg.b * bg.a * (1 - fg.a)) / a,
-          a,
+        const buildSelector = (el: Element): string => {
+          const htmlEl = el as HTMLElement;
+          if (htmlEl.id) return `#${htmlEl.id}`;
+          const tag = el.tagName.toLowerCase();
+          const classes = Array.from(el.classList)
+            .filter((c) => !c.startsWith("__art_director"))
+            .slice(0, 2);
+          if (classes.length > 0) {
+            return `${tag}.${classes.join(".")}`;
+          }
+          return tag;
         };
-      };
 
-      const getEffectiveBg = (el: Element): Rgba | null => {
-        const layers: Rgba[] = [];
-        let curr: Element | null = el;
-        while (curr) {
-          const style = window.getComputedStyle(curr);
-          if (style.backgroundImage && style.backgroundImage !== "none") {
-            return null;
-          }
-          const parsed = parseColor(style.backgroundColor);
-          if (parsed && parsed.a > 0) {
-            layers.unshift(parsed);
-            if (parsed.a >= 0.99) break;
-          }
-          curr = curr.parentElement;
-        }
-        let base: Rgba = { r: 255, g: 255, b: 255, a: 1 };
-        for (const layer of layers) {
-          base = composite(layer, base);
-        }
-        return base;
-      };
-
-      const relativeLuminance = (c: Rgba): number => {
-        const toLinear = (channel: number): number => {
-          const s = channel / 255;
-          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-        };
-        return 0.2126 * toLinear(c.r) + 0.7152 * toLinear(c.g) + 0.0722 * toLinear(c.b);
-      };
-
-      const contrastRatio = (fg: Rgba, bg: Rgba): number => {
-        const blendedFg = fg.a < 1 ? composite(fg, bg) : fg;
-        const l1 = relativeLuminance(blendedFg);
-        const l2 = relativeLuminance(bg);
-        const lighter = Math.max(l1, l2);
-        const darker = Math.min(l1, l2);
-        return (lighter + 0.05) / (darker + 0.05);
-      };
-
-      const rgbToHsl = (r: number, g: number, b: number): [number, number, number] => {
-        const rn = r / 255;
-        const gn = g / 255;
-        const bn = b / 255;
-        const max = Math.max(rn, gn, bn);
-        const min = Math.min(rn, gn, bn);
-        const l = (max + min) / 2;
-        if (max === min) return [0, 0, l * 100];
-        const d = max - min;
-        const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        let h = 0;
-        if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
-        else if (max === gn) h = (bn - rn) / d + 2;
-        else h = (rn - gn) / d + 4;
-        return [h * 60, s * 100, l * 100];
-      };
-
-      const hasDirectText = (el: Element): boolean => {
-        for (const node of Array.from(el.childNodes)) {
-          if (node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim().length > 0) {
-            return true;
-          }
-        }
-        return false;
-      };
-
-      const allElements = Array.from(document.querySelectorAll("body *")).filter(isVisible);
-      const fontSet = new Set<string>();
-      for (const el of allElements) {
-        const primaryFont = window
-          .getComputedStyle(el)
-          .fontFamily.split(",")[0]
-          ?.replace(/["']/g, "")
-          .trim();
-        if (primaryFont) fontSet.add(primaryFont);
-      }
-
-      // 1. Horizontal Overflow
-      const viewportW = window.innerWidth;
-      const viewportH = window.innerHeight;
-      const horizontalOverflowPx = Math.max(
-        0,
-        Math.round(document.documentElement.scrollWidth - viewportW),
-      );
-
-      if (horizontalOverflowPx > 1) {
-        const overflowing = allElements.filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.right > viewportW + 2 || r.left < -2;
+        const toRect = (r: DOMRect) => ({
+          x: Math.round(r.left + window.scrollX),
+          y: Math.round(r.top + window.scrollY),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
         });
 
-        const specificOverflow = overflowing.filter(
-          (el) => !overflowing.some((other) => other !== el && el.contains(other)),
+        const toHex = (c: { r: number; g: number; b: number }): string => {
+          const part = (n: number) =>
+            Math.max(0, Math.min(255, Math.round(n)))
+              .toString(16)
+              .padStart(2, "0");
+          return `#${part(c.r)}${part(c.g)}${part(c.b)}`.toUpperCase();
+        };
+
+        const parseHex = (hex: string): { r: number; g: number; b: number } | null => {
+          const clean = hex.replace(/^#/, "").trim();
+          if (clean.length === 3) {
+            return {
+              r: parseInt(clean[0] + clean[0], 16),
+              g: parseInt(clean[1] + clean[1], 16),
+              b: parseInt(clean[2] + clean[2], 16),
+            };
+          }
+          if (clean.length === 6) {
+            return {
+              r: parseInt(clean.slice(0, 2), 16),
+              g: parseInt(clean.slice(2, 4), 16),
+              b: parseInt(clean.slice(4, 6), 16),
+            };
+          }
+          return null;
+        };
+
+        const hslToRgb = (h: number, s: number, l: number): { r: number; g: number; b: number } => {
+          const hn = ((h % 360) + 360) % 360 / 360;
+          const sn = Math.max(0, Math.min(100, s)) / 100;
+          const ln = Math.max(0, Math.min(100, l)) / 100;
+          if (sn === 0) {
+            const v = Math.round(ln * 255);
+            return { r: v, g: v, b: v };
+          }
+          const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+          const p = 2 * ln - q;
+          const hue2rgb = (t: number) => {
+            let tt = t;
+            if (tt < 0) tt += 1;
+            if (tt > 1) tt -= 1;
+            if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+            if (tt < 1 / 2) return q;
+            if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+            return p;
+          };
+          return {
+            r: Math.round(hue2rgb(hn + 1 / 3) * 255),
+            g: Math.round(hue2rgb(hn) * 255),
+            b: Math.round(hue2rgb(hn - 1 / 3) * 255),
+          };
+        };
+
+        const parseColor = (cssColor: string): Rgba | null => {
+          const rgbMatch = cssColor.match(
+            /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i,
+          );
+          if (rgbMatch) {
+            let alpha = 1;
+            if (rgbMatch[4] !== undefined) {
+              alpha = rgbMatch[4].endsWith("%")
+                ? parseFloat(rgbMatch[4]) / 100
+                : Number(rgbMatch[4]);
+            }
+            return {
+              r: Number(rgbMatch[1]),
+              g: Number(rgbMatch[2]),
+              b: Number(rgbMatch[3]),
+              a: Math.max(0, Math.min(1, alpha)),
+            };
+          }
+          const hslMatch = cssColor.match(
+            /hsla?\(\s*([\d.]+)(?:deg)?[,\s]+([\d.]+)%[,\s]+([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i,
+          );
+          if (hslMatch) {
+            const rgb = hslToRgb(Number(hslMatch[1]), Number(hslMatch[2]), Number(hslMatch[3]));
+            let alpha = 1;
+            if (hslMatch[4] !== undefined) {
+              alpha = hslMatch[4].endsWith("%")
+                ? parseFloat(hslMatch[4]) / 100
+                : Number(hslMatch[4]);
+            }
+            return { ...rgb, a: Math.max(0, Math.min(1, alpha)) };
+          }
+          return null;
+        };
+
+        const composite = (fg: Rgba, bg: Rgba): Rgba => {
+          const a = fg.a + bg.a * (1 - fg.a);
+          if (a === 0) return { r: 255, g: 255, b: 255, a: 1 };
+          return {
+            r: (fg.r * fg.a + bg.r * bg.a * (1 - fg.a)) / a,
+            g: (fg.g * fg.a + bg.g * bg.a * (1 - fg.a)) / a,
+            b: (fg.b * fg.a + bg.b * bg.a * (1 - fg.a)) / a,
+            a,
+          };
+        };
+
+        const isSrOnlyOrClipped = (el: Element, style: CSSStyleDeclaration, r: DOMRect): boolean => {
+          if (el.classList.contains("sr-only") || el.classList.contains("visually-hidden")) {
+            return true;
+          }
+          if (r.width <= 2 && r.height <= 2 && style.overflow === "hidden") {
+            return true;
+          }
+          if (
+            style.clip === "rect(0px, 0px, 0px, 0px)" ||
+            style.clip === "rect(1px, 1px, 1px, 1px)" ||
+            style.clipPath === "inset(50%)" ||
+            style.clipPath === "inset(100%)"
+          ) {
+            return true;
+          }
+          return false;
+        };
+
+        const isHiddenDrawerOrOffscreen = (el: Element, style: CSSStyleDeclaration, r: DOMRect): boolean => {
+          if (el.getAttribute("aria-hidden") === "true" && (style.position === "fixed" || style.position === "absolute")) {
+            return true;
+          }
+          if ((el as HTMLElement).inert) return true;
+          if (style.position === "fixed" || style.position === "absolute") {
+            if (r.right <= 0 || r.bottom <= 0) return true;
+            if (r.left >= window.innerWidth && style.pointerEvents === "none") return true;
+          }
+          return false;
+        };
+
+        const isVisible = (el: Element): boolean => {
+          const style = window.getComputedStyle(el);
+          if (
+            style.display === "none" ||
+            style.visibility === "hidden" ||
+            parseFloat(style.opacity || "1") < 0.05
+          ) {
+            return false;
+          }
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0.5 || r.height <= 0.5) return false;
+          if (isSrOnlyOrClipped(el, style, r)) return false;
+          if (isHiddenDrawerOrOffscreen(el, style, r)) return false;
+
+          let parent: Element | null = el.parentElement;
+          while (parent && parent !== document.documentElement) {
+            const ps = window.getComputedStyle(parent);
+            if (
+              ps.display === "none" ||
+              ps.visibility === "hidden" ||
+              parseFloat(ps.opacity || "1") < 0.05
+            ) {
+              return false;
+            }
+            const pr = parent.getBoundingClientRect();
+            if (isSrOnlyOrClipped(parent, ps, pr) || isHiddenDrawerOrOffscreen(parent, ps, pr)) {
+              return false;
+            }
+            parent = parent.parentElement;
+          }
+          return true;
+        };
+
+        const getStickyOrFixedAncestor = (el: Element): Element | null => {
+          let curr: Element | null = el;
+          while (curr && curr !== document.body && curr !== document.documentElement) {
+            const pos = window.getComputedStyle(curr).position;
+            if (pos === "sticky" || pos === "fixed") return curr;
+            curr = curr.parentElement;
+          }
+          return null;
+        };
+
+        const getPageBaseBg = (): Rgba => {
+          const bodyBg = parseColor(window.getComputedStyle(document.body).backgroundColor);
+          const htmlBg = parseColor(window.getComputedStyle(document.documentElement).backgroundColor);
+          let base: Rgba = { r: 255, g: 255, b: 255, a: 1 };
+          if (htmlBg && htmlBg.a > 0) base = composite(htmlBg, base);
+          if (bodyBg && bodyBg.a > 0) base = composite(bodyBg, base);
+          return base;
+        };
+
+        const pageBaseBg = getPageBaseBg();
+
+        const getEffectiveBg = (el: Element): Rgba | null => {
+          const layers: Rgba[] = [];
+          let curr: Element | null = el;
+          while (curr) {
+            const style = window.getComputedStyle(curr);
+            if (style.backgroundImage && style.backgroundImage !== "none") {
+              return null;
+            }
+            const parsed = parseColor(style.backgroundColor);
+            if (parsed && parsed.a > 0) {
+              layers.unshift(parsed);
+              if (parsed.a >= 0.99) break;
+            }
+            curr = curr.parentElement;
+          }
+          let base: Rgba = pageBaseBg;
+          if (layers.length > 0 && layers[0].a >= 0.99) {
+            base = layers[0];
+            for (let i = 1; i < layers.length; i += 1) {
+              base = composite(layers[i], base);
+            }
+          } else {
+            for (const layer of layers) {
+              base = composite(layer, base);
+            }
+          }
+          return base;
+        };
+
+        const relativeLuminance = (c: Rgba): number => {
+          const toLinear = (channel: number): number => {
+            const s = channel / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * toLinear(c.r) + 0.7152 * toLinear(c.g) + 0.0722 * toLinear(c.b);
+        };
+
+        const contrastRatio = (fg: Rgba, bg: Rgba): number => {
+          const blendedFg = fg.a < 1 ? composite(fg, bg) : fg;
+          const l1 = relativeLuminance(blendedFg);
+          const l2 = relativeLuminance(bg);
+          const lighter = Math.max(l1, l2);
+          const darker = Math.min(l1, l2);
+          return (lighter + 0.05) / (darker + 0.05);
+        };
+
+        const suggestCompliantColor = (fg: Rgba, bg: Rgba, targetRatio: number): string => {
+          const bgLum = relativeLuminance(bg);
+          const moveDark = bgLum > 0.4;
+          for (let step = 1; step <= 20; step += 1) {
+            const t = step / 20;
+            const candidate: Rgba = moveDark
+              ? {
+                  r: Math.round(fg.r * (1 - t) + 15 * t),
+                  g: Math.round(fg.g * (1 - t) + 23 * t),
+                  b: Math.round(fg.b * (1 - t) + 42 * t),
+                  a: 1,
+                }
+              : {
+                  r: Math.round(fg.r * (1 - t) + 248 * t),
+                  g: Math.round(fg.g * (1 - t) + 250 * t),
+                  b: Math.round(fg.b * (1 - t) + 252 * t),
+                  a: 1,
+                };
+            if (contrastRatio(candidate, bg) >= targetRatio) {
+              return toHex(candidate);
+            }
+          }
+          return moveDark ? "#0F172A" : "#F8FAFC";
+        };
+
+        const rgbToHsl = (r: number, g: number, b: number): [number, number, number] => {
+          const rn = r / 255;
+          const gn = g / 255;
+          const bn = b / 255;
+          const max = Math.max(rn, gn, bn);
+          const min = Math.min(rn, gn, bn);
+          const l = (max + min) / 2;
+          if (max === min) return [0, 0, l * 100];
+          const d = max - min;
+          const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          let h = 0;
+          if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+          else if (max === gn) h = (bn - rn) / d + 2;
+          else h = (rn - gn) / d + 4;
+          return [h * 60, s * 100, l * 100];
+        };
+
+        const hasDirectText = (el: Element): boolean => {
+          for (const node of Array.from(el.childNodes)) {
+            if (node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim().length > 0) {
+              return true;
+            }
+          }
+          return false;
+        };
+
+        // Font load verification via document.fonts
+        const loadedFontsSet = new Set<string>();
+        const failedFontsSet = new Set<string>();
+        if ("fonts" in document) {
+          for (const face of Array.from(document.fonts)) {
+            const fam = face.family.replace(/["']/g, "").trim();
+            if (!fam) continue;
+            if (face.status === "loaded") {
+              loadedFontsSet.add(fam);
+            } else if (face.status === "error") {
+              failedFontsSet.add(fam);
+            }
+          }
+        }
+
+        for (const failedFont of Array.from(failedFontsSet)) {
+          issues.push({
+            id: nextId("font"),
+            severity: "warning",
+            category: "typography",
+            selector: "document",
+            message: `Declared custom font "${failedFont}" failed to load`,
+            details: `Browser fell back to system fonts because @font-face for "${failedFont}" errored.`,
+            suggestedFix: `Verify the @font-face src URL, CORS headers, or self-host "${failedFont}" as woff2.`,
+          });
+        }
+
+        const allElements = Array.from(document.querySelectorAll("body *")).filter(isVisible);
+        const fontSet = new Set<string>();
+        for (const el of allElements) {
+          const primaryFont = window
+            .getComputedStyle(el)
+            .fontFamily.split(",")[0]
+            ?.replace(/["']/g, "")
+            .trim();
+          if (primaryFont) fontSet.add(primaryFont);
+        }
+
+        // 1. Horizontal Overflow
+        const viewportW = window.innerWidth;
+        const viewportH = window.innerHeight;
+        const horizontalOverflowPx = Math.max(
+          0,
+          Math.round(document.documentElement.scrollWidth - viewportW),
         );
 
-        const reported = specificOverflow.slice(0, 3);
-        if (reported.length === 0) {
-          issues.push({
-            id: nextId("overflow"),
-            severity: "error",
-            category: "overflow",
-            selector: "html",
-            message: `Document overflows viewport horizontally by ${horizontalOverflowPx}px`,
-            details: `scrollWidth (${document.documentElement.scrollWidth}px) exceeds innerWidth (${viewportW}px).`,
-          });
-        } else {
-          for (const el of reported) {
+        if (horizontalOverflowPx > 1) {
+          const overflowing = allElements.filter((el) => {
             const r = el.getBoundingClientRect();
-            const overPx = Math.round(Math.max(r.right - viewportW, -r.left));
+            return r.right > viewportW + 2 || r.left < -2;
+          });
+
+          const specificOverflow = overflowing.filter(
+            (el) => !overflowing.some((other) => other !== el && el.contains(other)),
+          );
+
+          const reported = specificOverflow.slice(0, 3);
+          if (reported.length === 0) {
             issues.push({
               id: nextId("overflow"),
               severity: "error",
               category: "overflow",
-              selector: buildSelector(el),
-              message: `Element overflows viewport horizontally by ${overPx}px`,
-              details: `Bounding right=${Math.round(r.right)}px on ${viewportW}px viewport.`,
+              selector: "html",
+              message: `Document overflows viewport horizontally by ${horizontalOverflowPx}px`,
+              details: `scrollWidth (${document.documentElement.scrollWidth}px) exceeds innerWidth (${viewportW}px).`,
+              suggestedFix: `Constrain wide elements with max-width: 100%; box-sizing: border-box; instead of fixed widths.`,
+            });
+          } else {
+            for (const el of reported) {
+              const r = el.getBoundingClientRect();
+              const overPx = Math.round(Math.max(r.right - viewportW, -r.left));
+              issues.push({
+                id: nextId("overflow"),
+                severity: "error",
+                category: "overflow",
+                selector: buildSelector(el),
+                message: `Element overflows viewport horizontally by ${overPx}px`,
+                details: `Bounding right=${Math.round(r.right)}px on ${viewportW}px viewport.`,
+                suggestedFix: `Set max-width: 100%; width: auto; (or wrap container with overflow-x: auto) on ${buildSelector(el)}.`,
+                rect: {
+                  x: Math.max(0, Math.round(r.left + window.scrollX)),
+                  y: Math.round(r.top + window.scrollY),
+                  width: Math.min(
+                    Math.round(r.width),
+                    Math.max(40, viewportW - Math.max(0, Math.round(r.left)) - 4),
+                  ),
+                  height: Math.round(r.height),
+                },
+              });
+            }
+          }
+        }
+
+        // 2. Element Overlap Detection (sticky/fixed stacking-layer aware)
+        const overlapCandidates = Array.from(
+          document.querySelectorAll(
+            "h1, h2, h3, h4, button, a, input, [data-badge], .badge, .floating-badge",
+          ),
+        ).filter((el) => {
+          if (!isVisible(el)) return false;
+          const r = el.getBoundingClientRect();
+          return r.width >= 16 && r.height >= 14;
+        });
+
+        let overlapCount = 0;
+        const reportedOverlapEls = new Set<Element>();
+
+        for (let i = 0; i < overlapCandidates.length && overlapCount < 5; i += 1) {
+          const a = overlapCandidates[i];
+          const ra = a.getBoundingClientRect();
+          const layerA = getStickyOrFixedAncestor(a);
+
+          for (let j = i + 1; j < overlapCandidates.length && overlapCount < 5; j += 1) {
+            const b = overlapCandidates[j];
+            if (a.contains(b) || b.contains(a)) continue;
+            if (reportedOverlapEls.has(a) && reportedOverlapEls.has(b)) continue;
+
+            // Ignore intentional sticky/fixed header or bar floating over normal-flow content
+            const layerB = getStickyOrFixedAncestor(b);
+            if (layerA !== layerB) continue;
+
+            const rb = b.getBoundingClientRect();
+            const ix = Math.max(0, Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left));
+            const iy = Math.max(0, Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top));
+            if (ix < 8 || iy < 8) continue;
+
+            const overlapArea = ix * iy;
+            const minArea = Math.min(ra.width * ra.height, rb.width * rb.height);
+            if (overlapArea / minArea < 0.12) continue;
+
+            overlapCount += 1;
+            reportedOverlapEls.add(a);
+            reportedOverlapEls.add(b);
+            const ux = Math.min(ra.left, rb.left) + window.scrollX;
+            const uy = Math.min(ra.top, rb.top) + window.scrollY;
+            const uw = Math.max(ra.right, rb.right) - Math.min(ra.left, rb.left);
+            const uh = Math.max(ra.bottom, rb.bottom) - Math.min(ra.top, rb.top);
+
+            issues.push({
+              id: nextId("overlap"),
+              severity: "error",
+              category: "overlap",
+              selector: `${buildSelector(a)} <> ${buildSelector(b)}`,
+              message: `Visible elements overlap (${Math.round(ix)}x${Math.round(iy)}px collision)`,
+              details: `${buildSelector(a)} collides with ${buildSelector(b)} in the same stacking flow.`,
+              suggestedFix: `Use normal flex/grid flow instead of absolute positioning on ${buildSelector(a)} or add margin/padding >= ${Math.round(iy + 8)}px.`,
               rect: {
-                x: Math.max(0, Math.round(r.left + window.scrollX)),
-                y: Math.round(r.top + window.scrollY),
-                width: Math.min(
-                  Math.round(r.width),
-                  Math.max(40, viewportW - Math.max(0, Math.round(r.left)) - 4),
-                ),
-                height: Math.round(r.height),
+                x: Math.round(ux),
+                y: Math.round(uy),
+                width: Math.round(uw),
+                height: Math.round(uh),
               },
             });
           }
         }
-      }
 
-      // 2. Element Overlap Detection
-      const overlapCandidates = Array.from(
-        document.querySelectorAll(
-          "h1, h2, h3, h4, button, a, input, [data-badge], .badge, .floating-badge",
-        ),
-      ).filter((el) => {
-        if (!isVisible(el)) return false;
-        const r = el.getBoundingClientRect();
-        return r.width >= 16 && r.height >= 14;
-      });
+        // 3. True Alpha-Composited WCAG Color Contrast
+        let contrastReported = 0;
+        for (const el of allElements) {
+          if (contrastReported >= 6) break;
+          if (!hasDirectText(el)) continue;
+          if (el.getAttribute("aria-hidden") === "true") continue;
+          const style = window.getComputedStyle(el);
+          if (style.backgroundImage && style.backgroundImage !== "none") continue;
 
-      let overlapCount = 0;
-      const reportedOverlapEls = new Set<Element>();
+          const fg = parseColor(style.color);
+          if (!fg) continue;
+          const bg = getEffectiveBg(el);
+          if (!bg) continue;
+          const ratio = contrastRatio(fg, bg);
 
-      for (let i = 0; i < overlapCandidates.length && overlapCount < 5; i += 1) {
-        const a = overlapCandidates[i];
-        const ra = a.getBoundingClientRect();
-        for (let j = i + 1; j < overlapCandidates.length && overlapCount < 5; j += 1) {
-          const b = overlapCandidates[j];
-          if (a.contains(b) || b.contains(a)) continue;
-          if (reportedOverlapEls.has(a) && reportedOverlapEls.has(b)) continue;
+          const fontSize = parseFloat(style.fontSize || "16");
+          const fontWeight = parseInt(style.fontWeight || "400", 10);
+          const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+          const threshold = isLargeText ? 3.0 : 4.5;
 
-          const rb = b.getBoundingClientRect();
-          const ix = Math.max(0, Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left));
-          const iy = Math.max(0, Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top));
-          if (ix < 8 || iy < 8) continue;
-
-          const overlapArea = ix * iy;
-          const minArea = Math.min(ra.width * ra.height, rb.width * rb.height);
-          if (overlapArea / minArea < 0.12) continue;
-
-          overlapCount += 1;
-          reportedOverlapEls.add(a);
-          reportedOverlapEls.add(b);
-          const ux = Math.min(ra.left, rb.left) + window.scrollX;
-          const uy = Math.min(ra.top, rb.top) + window.scrollY;
-          const uw = Math.max(ra.right, rb.right) - Math.min(ra.left, rb.left);
-          const uh = Math.max(ra.bottom, rb.bottom) - Math.min(ra.top, rb.top);
-
-          issues.push({
-            id: nextId("overlap"),
-            severity: "error",
-            category: "overlap",
-            selector: `${buildSelector(a)} <> ${buildSelector(b)}`,
-            message: `Visible elements overlap (${Math.round(ix)}x${Math.round(iy)}px collision)`,
-            details: `${buildSelector(a)} collides with ${buildSelector(b)}.`,
-            rect: {
-              x: Math.round(ux),
-              y: Math.round(uy),
-              width: Math.round(uw),
-              height: Math.round(uh),
-            },
-          });
-        }
-      }
-
-      // 3. WCAG Color Contrast
-      let contrastReported = 0;
-      for (const el of allElements) {
-        if (contrastReported >= 6) break;
-        if (!hasDirectText(el)) continue;
-        const style = window.getComputedStyle(el);
-        if (style.backgroundImage && style.backgroundImage !== "none") continue;
-
-        const fg = parseColor(style.color);
-        if (!fg) continue;
-        const bg = getEffectiveBg(el);
-        if (!bg) continue;
-        const ratio = contrastRatio(fg, bg);
-
-        const fontSize = parseFloat(style.fontSize || "16");
-        const fontWeight = parseInt(style.fontWeight || "400", 10);
-        const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
-        const threshold = isLargeText ? 3.0 : 4.5;
-
-        if (ratio < threshold) {
-          contrastReported += 1;
-          issues.push({
-            id: nextId("contrast"),
-            severity: "error",
-            category: "contrast",
-            selector: buildSelector(el),
-            message: `Low text contrast (${ratio.toFixed(2)}:1, requires >= ${threshold.toFixed(1)}:1)`,
-            details: `Text "${(el.textContent ?? "").trim().slice(0, 48)}" fails WCAG AA.`,
-            rect: toRect(el.getBoundingClientRect()),
-          });
-        }
-      }
-
-      // 4. Tap Target Size
-      const interactiveEls = Array.from(
-        document.querySelectorAll('a, button, input:not([type="hidden"]), select, [role="button"]'),
-      ).filter(isVisible);
-
-      let tapReported = 0;
-      for (const el of interactiveEls) {
-        if (tapReported >= 5) break;
-        const r = el.getBoundingClientRect();
-        if (r.width < 24 || r.height < 24) {
-          tapReported += 1;
-          issues.push({
-            id: nextId("tap"),
-            severity: "error",
-            category: "tap-target",
-            selector: buildSelector(el),
-            message: `Undersized tap target (${Math.round(r.width)}x${Math.round(r.height)}px, min 24x24px)`,
-            details: `Interactive control fails WCAG 2.2 Target Size Minimum (24x24px).`,
-            rect: toRect(r),
-          });
-        } else if (r.width < 36 || r.height < 36) {
-          tapReported += 1;
-          issues.push({
-            id: nextId("tap"),
-            severity: "warning",
-            category: "tap-target",
-            selector: buildSelector(el),
-            message: `Small tap target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px)`,
-            details: `Increase padding to improve touch and pointer ergonomics.`,
-            rect: toRect(r),
-          });
-        }
-      }
-
-      // 5. AI-Slop Aesthetic & Copy Detector
-      let slopGradientReported = 0;
-      for (const el of allElements) {
-        if (slopGradientReported >= 2) break;
-        const bgImg = window.getComputedStyle(el).backgroundImage;
-        if (!bgImg || !bgImg.includes("gradient(")) continue;
-
-        const rgbMatches = Array.from(
-          bgImg.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/gi),
-        );
-        let hasPurpleViolet = false;
-        let hasVividSecondary = false;
-
-        for (const m of rgbMatches) {
-          const [h, s, l] = rgbToHsl(Number(m[1]), Number(m[2]), Number(m[3]));
-          if (s >= 42 && l >= 20 && l <= 80 && h >= 245 && h <= 315) {
-            hasPurpleViolet = true;
-          } else if (s >= 45 && l >= 25 && l <= 80 && ((h >= 175 && h <= 244) || h >= 316)) {
-            hasVividSecondary = true;
-          }
-        }
-
-        if (hasPurpleViolet && (hasVividSecondary || rgbMatches.length >= 2)) {
-          slopGradientReported += 1;
-          issues.push({
-            id: nextId("slop"),
-            severity: "warning",
-            category: "ai-slop",
-            selector: buildSelector(el),
-            message: `Generic AI-template purple/indigo gradient detected`,
-            details: `Replace cliche purple gradient with a deliberate surface palette from pick_style.`,
-            rect: toRect(el.getBoundingClientRect()),
-          });
-        }
-      }
-
-      const clicheRegex =
-        /\b(unleash|revolutionize|next-gen ai|elevate your workflow|supercharge your|game-changing)\b/i;
-      const headings = Array.from(document.querySelectorAll("h1, h2")).filter(isVisible);
-      for (const h of headings) {
-        const text = (h.textContent ?? "").trim();
-        const match = text.match(clicheRegex);
-        if (match) {
-          issues.push({
-            id: nextId("slop"),
-            severity: "warning",
-            category: "ai-slop",
-            selector: buildSelector(h),
-            message: `Generic AI cliche headline phrase ("${match[0]}")`,
-            details: `Replace vague marketing filler with concrete product capabilities.`,
-            rect: toRect(h.getBoundingClientRect()),
-          });
-          break;
-        }
-      }
-
-      // 6. Layout Geometry & Alignment (v2)
-      // 6a. Uneven sibling card heights in horizontal flex/grid rows (> 20px difference)
-      let unevenRowsReported = 0;
-      for (const container of allElements) {
-        if (unevenRowsReported >= 3) break;
-        const style = window.getComputedStyle(container);
-        if (!/(flex|grid)/i.test(style.display)) continue;
-
-        const children = Array.from(container.children).filter((child) => {
-          if (!isVisible(child)) return false;
-          const r = child.getBoundingClientRect();
-          const cStyle = window.getComputedStyle(child);
-          const hasCardVisual =
-            child.tagName.toLowerCase() === "article" ||
-            child.classList.contains("card") ||
-            parseFloat(cStyle.borderTopWidth) > 0 ||
-            (cStyle.backgroundColor !== "rgba(0, 0, 0, 0)" && cStyle.backgroundColor !== "transparent");
-          return hasCardVisual && r.width >= 140 && r.height >= 60;
-        });
-
-        if (children.length < 2) continue;
-
-        // Group children into horizontal rows by similar top Y coordinate
-        const rows: Element[][] = [];
-        for (const child of children) {
-          const top = child.getBoundingClientRect().top;
-          const existingRow = rows.find((row) => Math.abs(row[0].getBoundingClientRect().top - top) <= 10);
-          if (existingRow) {
-            existingRow.push(child);
-          } else {
-            rows.push([child]);
-          }
-        }
-
-        for (const row of rows) {
-          if (row.length < 2) continue;
-          const heights = row.map((el) => Math.round(el.getBoundingClientRect().height));
-          const minH = Math.min(...heights);
-          const maxH = Math.max(...heights);
-          const delta = maxH - minH;
-          if (delta > 20) {
-            unevenRowsReported += 1;
-            const cRect = container.getBoundingClientRect();
+          if (ratio < threshold) {
+            contrastReported += 1;
+            const suggestedHex = suggestCompliantColor(fg, bg, threshold);
             issues.push({
-              id: nextId("align"),
+              id: nextId("contrast"),
+              severity: "error",
+              category: "contrast",
+              selector: buildSelector(el),
+              message: `Low text contrast (${ratio.toFixed(2)}:1 over ${toHex(bg)}, requires >= ${threshold.toFixed(1)}:1)`,
+              details: `Text "${(el.textContent ?? "").trim().slice(0, 48)}" fails WCAG AA after alpha compositing.`,
+              suggestedFix: `Set color: ${suggestedHex}; on ${buildSelector(el)} for >= ${threshold.toFixed(1)}:1 contrast against ${toHex(bg)}.`,
+              rect: toRect(el.getBoundingClientRect()),
+            });
+          }
+        }
+
+        // 4. Tap Target Size
+        const interactiveEls = Array.from(
+          document.querySelectorAll('a, button, input:not([type="hidden"]), select, [role="button"]'),
+        ).filter(isVisible);
+
+        let tapReported = 0;
+        for (const el of interactiveEls) {
+          if (tapReported >= 5) break;
+          const r = el.getBoundingClientRect();
+          if (r.width < 24 || r.height < 24) {
+            tapReported += 1;
+            issues.push({
+              id: nextId("tap"),
+              severity: "error",
+              category: "tap-target",
+              selector: buildSelector(el),
+              message: `Undersized tap target (${Math.round(r.width)}x${Math.round(r.height)}px, min 24x24px)`,
+              details: `Interactive control fails WCAG 2.2 Target Size Minimum (24x24px).`,
+              suggestedFix: `Set min-width: 40px; min-height: 40px; padding: 8px; on ${buildSelector(el)}.`,
+              rect: toRect(r),
+            });
+          } else if (r.width < 36 || r.height < 36) {
+            tapReported += 1;
+            issues.push({
+              id: nextId("tap"),
               severity: "warning",
-              category: "alignment",
-              selector: buildSelector(container),
-              message: `Uneven sibling card heights in row (${minH}px vs ${maxH}px, delta ${delta}px)`,
-              details: `Use align-items: stretch (or CSS Grid equal row sizing) so cards in the same row share uniform height.`,
-              rect: toRect(cRect),
+              category: "tap-target",
+              selector: buildSelector(el),
+              message: `Small tap target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px)`,
+              details: `Increase padding to improve touch and pointer ergonomics.`,
+              suggestedFix: `Add min-height: 40px; padding-inline: 12px; to ${buildSelector(el)}.`,
+              rect: toRect(r),
+            });
+          }
+        }
+
+        // 5. AI-Slop Aesthetic & Copy Detector
+        let slopGradientReported = 0;
+        for (const el of allElements) {
+          if (slopGradientReported >= 2) break;
+          const bgImg = window.getComputedStyle(el).backgroundImage;
+          if (!bgImg || !bgImg.includes("gradient(")) continue;
+
+          const rgbMatches = Array.from(
+            bgImg.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/gi),
+          );
+          let hasPurpleViolet = false;
+          let hasVividSecondary = false;
+
+          for (const m of rgbMatches) {
+            const [h, s, l] = rgbToHsl(Number(m[1]), Number(m[2]), Number(m[3]));
+            if (s >= 42 && l >= 20 && l <= 80 && h >= 245 && h <= 315) {
+              hasPurpleViolet = true;
+            } else if (s >= 45 && l >= 25 && l <= 80 && ((h >= 175 && h <= 244) || h >= 316)) {
+              hasVividSecondary = true;
+            }
+          }
+
+          if (hasPurpleViolet && (hasVividSecondary || rgbMatches.length >= 2)) {
+            slopGradientReported += 1;
+            issues.push({
+              id: nextId("slop"),
+              severity: "warning",
+              category: "ai-slop",
+              selector: buildSelector(el),
+              message: `Generic AI-template purple/indigo gradient detected`,
+              details: `Replace cliche purple gradient with a deliberate surface palette from pick_style.`,
+              suggestedFix: `Replace background gradient on ${buildSelector(el)} with solid background: var(--bg); and 1px hairline structure.`,
+              rect: toRect(el.getBoundingClientRect()),
+            });
+          }
+        }
+
+        const clicheRegex =
+          /\b(unleash|revolutionize|next-gen ai|elevate your workflow|supercharge your|game-changing)\b/i;
+        const headings = Array.from(document.querySelectorAll("h1, h2")).filter(isVisible);
+        for (const h of headings) {
+          const text = (h.textContent ?? "").trim();
+          const match = text.match(clicheRegex);
+          if (match) {
+            issues.push({
+              id: nextId("slop"),
+              severity: "warning",
+              category: "ai-slop",
+              selector: buildSelector(h),
+              message: `Generic AI cliche headline phrase ("${match[0]}")`,
+              details: `Replace vague marketing filler with concrete product capabilities.`,
+              suggestedFix: `Rewrite ${buildSelector(h)} to state what the product does concretely without "${match[0]}".`,
+              rect: toRect(h.getBoundingClientRect()),
             });
             break;
           }
         }
-      }
 
-      // 6b. Inconsistent left-edge micro-misalignment (4px-16px) among stacked section containers
-      const containerCandidates = Array.from(
-        document.querySelectorAll("header, main > section, body > section, footer, .container, [data-container]"),
-      ).filter((el) => {
-        if (!isVisible(el)) return false;
-        const r = el.getBoundingClientRect();
-        return r.width >= 320 && r.height >= 40;
-      });
+        // 6. Layout Geometry & Alignment
+        let unevenRowsReported = 0;
+        for (const container of allElements) {
+          if (unevenRowsReported >= 3) break;
+          const style = window.getComputedStyle(container);
+          if (!/(flex|grid)/i.test(style.display)) continue;
 
-      // Deduplicate nested section/container pairs (keep inner container if it sits inside a full-bleed section)
-      const stackedContainers = containerCandidates.filter((el) => {
-        const r = el.getBoundingClientRect();
-        const isFullBleed = r.left <= 2 && r.width >= viewportW - 4;
-        if (!isFullBleed) return true;
-        // Keep full-bleed header/section only if it does not wrap another candidate container
-        return !containerCandidates.some((other) => other !== el && el.contains(other));
-      });
+          const children = Array.from(container.children).filter((child) => {
+            if (!isVisible(child)) return false;
+            const r = child.getBoundingClientRect();
+            const cStyle = window.getComputedStyle(child);
+            const hasCardVisual =
+              child.tagName.toLowerCase() === "article" ||
+              child.classList.contains("card") ||
+              (parseFloat(cStyle.borderTopWidth) > 0 && parseFloat(cStyle.borderBottomWidth) > 0) ||
+              (cStyle.backgroundColor !== "rgba(0, 0, 0, 0)" && cStyle.backgroundColor !== "transparent");
+            return hasCardVisual && r.width >= 140 && r.height >= 60;
+          });
 
-      const contentLeftEdge = (el: Element): number => {
-        const r = el.getBoundingClientRect();
-        const s = window.getComputedStyle(el);
-        const padLeft = parseFloat(s.paddingLeft) || 0;
-        const isFullBleed = r.left <= 2 && r.width >= viewportW - 4;
-        return Math.round(isFullBleed ? r.left + padLeft : r.left);
-      };
+          if (children.length < 2) continue;
 
-      const leftEdges = stackedContainers
-        .map((el) => ({ el, left: contentLeftEdge(el), top: el.getBoundingClientRect().top }))
-        .filter((item) => item.left > 0 && item.left < viewportW * 0.45)
-        .sort((a, b) => a.top - b.top);
+          const rows: Element[][] = [];
+          for (const child of children) {
+            const top = child.getBoundingClientRect().top;
+            const existingRow = rows.find((row) => Math.abs(row[0].getBoundingClientRect().top - top) <= 10);
+            if (existingRow) {
+              existingRow.push(child);
+            } else {
+              rows.push([child]);
+            }
+          }
 
-      if (leftEdges.length >= 2) {
-        // Find modal (most common) left edge
-        const counts = new Map<number, number>();
-        for (const item of leftEdges) {
-          counts.set(item.left, (counts.get(item.left) ?? 0) + 1);
-        }
-        const anchorLeft = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
-
-        let alignReported = 0;
-        for (const item of leftEdges) {
-          if (alignReported >= 2) break;
-          const diff = Math.abs(item.left - anchorLeft);
-          if (diff >= 4 && diff <= 16) {
-            alignReported += 1;
-            issues.push({
-              id: nextId("align"),
-              severity: "warning",
-              category: "alignment",
-              selector: buildSelector(item.el),
-              message: `Section left-edge micro-misalignment (${diff}px off ${anchorLeft}px grid rail)`,
-              details: `${buildSelector(item.el)} starts at x=${item.left}px while primary container rail is x=${anchorLeft}px.`,
-              rect: toRect(item.el.getBoundingClientRect()),
-            });
+          for (const row of rows) {
+            if (row.length < 2) continue;
+            const heights = row.map((el) => Math.round(el.getBoundingClientRect().height));
+            const minH = Math.min(...heights);
+            const maxH = Math.max(...heights);
+            const delta = maxH - minH;
+            if (delta > 20) {
+              unevenRowsReported += 1;
+              issues.push({
+                id: nextId("align"),
+                severity: "warning",
+                category: "alignment",
+                selector: buildSelector(container),
+                message: `Uneven sibling card heights in row (${minH}px vs ${maxH}px, delta ${delta}px)`,
+                details: `Sibling cards in the same horizontal row differ by ${delta}px (> 20px threshold).`,
+                suggestedFix: `Apply align-items: stretch; (or display: grid; grid-auto-rows: 1fr;) on ${buildSelector(container)}.`,
+                rect: toRect(container.getBoundingClientRect()),
+              });
+              break;
+            }
           }
         }
-      }
 
-      // 7. Above-the-Fold Hierarchy (v2, desktop viewports >= 1024px)
-      const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
-      if (viewportW >= 1024) {
-        const aboveFoldH1 = h1s.find((el) => {
+        const containerCandidates = Array.from(
+          document.querySelectorAll("header, main > section, body > section, footer, .container, [data-container]"),
+        ).filter((el) => {
+          if (!isVisible(el)) return false;
           const r = el.getBoundingClientRect();
-          return r.top >= -10 && r.top < viewportH && r.bottom > 0;
+          return r.width >= 320 && r.height >= 40;
         });
 
-        if (!aboveFoldH1) {
-          issues.push({
-            id: nextId("hierarchy"),
-            severity: "error",
-            category: "hierarchy",
-            selector: h1s[0] ? buildSelector(h1s[0]) : "body",
-            message: `No visible <h1> appears above the fold (${viewportW}x${viewportH})`,
-            details: `Place the primary <h1> headline within the initial ${viewportH}px desktop viewport.`,
-            rect: h1s[0] ? toRect(h1s[0].getBoundingClientRect()) : undefined,
-          });
+        const stackedContainers = containerCandidates.filter((el) => {
+          const r = el.getBoundingClientRect();
+          const isFullBleed = r.left <= 2 && r.width >= viewportW - 4;
+          if (!isFullBleed) return true;
+          return !containerCandidates.some((other) => other !== el && el.contains(other));
+        });
+
+        const contentLeftEdge = (el: Element): number => {
+          const r = el.getBoundingClientRect();
+          const s = window.getComputedStyle(el);
+          const padLeft = parseFloat(s.paddingLeft) || 0;
+          const isFullBleed = r.left <= 2 && r.width >= viewportW - 4;
+          return Math.round(isFullBleed ? r.left + padLeft : r.left);
+        };
+
+        const leftEdges = stackedContainers
+          .map((el) => ({ el, left: contentLeftEdge(el), top: el.getBoundingClientRect().top }))
+          .filter((item) => item.left > 0 && item.left < viewportW * 0.45)
+          .sort((a, b) => a.top - b.top);
+
+        if (leftEdges.length >= 2) {
+          const counts = new Map<number, number>();
+          for (const item of leftEdges) {
+            counts.set(item.left, (counts.get(item.left) ?? 0) + 1);
+          }
+          const anchorLeft = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+
+          let alignReported = 0;
+          for (const item of leftEdges) {
+            if (alignReported >= 2) break;
+            const diff = Math.abs(item.left - anchorLeft);
+            if (diff >= 4 && diff <= 16) {
+              alignReported += 1;
+              issues.push({
+                id: nextId("align"),
+                severity: "warning",
+                category: "alignment",
+                selector: buildSelector(item.el),
+                message: `Section left-edge micro-misalignment (${diff}px off ${anchorLeft}px grid rail)`,
+                details: `${buildSelector(item.el)} starts at x=${item.left}px while primary container rail is x=${anchorLeft}px.`,
+                suggestedFix: `Use the shared container max-width and horizontal padding so ${buildSelector(item.el)} aligns at x=${anchorLeft}px.`,
+                rect: toRect(item.el.getBoundingClientRect()),
+              });
+            }
+          }
         }
 
-        const aboveFoldInteractive = interactiveEls.filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.top >= 0 && r.top < viewportH && r.bottom <= viewportH + 40;
-        });
-
-        if (aboveFoldInteractive.length === 0) {
-          issues.push({
-            id: nextId("hierarchy"),
-            severity: "error",
-            category: "hierarchy",
-            selector: "body",
-            message: `No primary interactive CTA appears above the fold (${viewportW}x${viewportH})`,
-            details: `Provide a clear primary action button or link within the initial viewport.`,
+        // 7. Above-the-Fold Hierarchy (desktop >= 1024px)
+        const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
+        if (viewportW >= 1024) {
+          const aboveFoldH1 = h1s.find((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top >= -10 && r.top < viewportH && r.bottom > 0;
           });
-        }
 
-        // Count visually competing primary buttons above the fold (filled CTA buttons)
-        const competingPrimaryCtas = aboveFoldInteractive.filter((el) => {
-          const r = el.getBoundingClientRect();
-          if (r.width < 72 || r.height < 30) return false;
-          const style = window.getComputedStyle(el);
-          const bg = parseColor(style.backgroundColor);
-          if (!bg || bg.a < 0.7) return false;
-          const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) : null;
-          if (!parentBg) return true;
-          const dist = Math.hypot(bg.r - parentBg.r, bg.g - parentBg.g, bg.b - parentBg.b);
-          return dist >= 35;
-        });
+          if (!aboveFoldH1) {
+            issues.push({
+              id: nextId("hierarchy"),
+              severity: "error",
+              category: "hierarchy",
+              selector: h1s[0] ? buildSelector(h1s[0]) : "body",
+              message: `No visible <h1> appears above the fold (${viewportW}x${viewportH})`,
+              details: `Place the primary <h1> headline within the initial ${viewportH}px desktop viewport.`,
+              suggestedFix: `Reduce top hero padding or move the primary <h1> above y=${viewportH}px.`,
+              rect: h1s[0] ? toRect(h1s[0].getBoundingClientRect()) : undefined,
+            });
+          }
 
-        if (competingPrimaryCtas.length > 3) {
-          const firstRect = competingPrimaryCtas[0].getBoundingClientRect();
-          issues.push({
-            id: nextId("hierarchy"),
-            severity: "warning",
-            category: "hierarchy",
-            selector: buildSelector(competingPrimaryCtas[0]),
-            message: `CTA bloat: ${competingPrimaryCtas.length} competing primary buttons above the fold (max 3)`,
-            details: `Keep 1 primary CTA and at most 1-2 secondary actions in the initial viewport.`,
-            rect: toRect(firstRect),
+          const aboveFoldInteractive = interactiveEls.filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top >= 0 && r.top < viewportH && r.bottom <= viewportH + 40;
           });
-        }
-      } else if (h1s.length === 0) {
-        issues.push({
-          id: nextId("a11y"),
-          severity: "warning",
-          category: "accessibility",
-          selector: "body",
-          message: `Page is missing a visible <h1> heading`,
-          details: `Provide a single semantic <h1> to anchor page hierarchy.`,
-        });
-      }
 
-      // 8. Media & Accessibility
-      let brokenImages = 0;
-      const imgs = Array.from(document.querySelectorAll("img"));
-      for (const img of imgs) {
-        if (img.complete && img.naturalWidth === 0) {
-          brokenImages += 1;
-          issues.push({
-            id: nextId("media"),
-            severity: "error",
-            category: "media",
-            selector: buildSelector(img),
-            message: `Broken image (naturalWidth === 0)`,
-            details: `src="${img.getAttribute("src") ?? ""}" failed to load.`,
-            rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
+          if (aboveFoldInteractive.length === 0) {
+            issues.push({
+              id: nextId("hierarchy"),
+              severity: "error",
+              category: "hierarchy",
+              selector: "body",
+              message: `No primary interactive CTA appears above the fold (${viewportW}x${viewportH})`,
+              details: `Provide a clear primary action button or link within the initial viewport.`,
+              suggestedFix: `Place a primary CTA link or button directly under the hero copy within y < ${viewportH}px.`,
+            });
+          }
+
+          const competingPrimaryCtas = aboveFoldInteractive.filter((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width < 72 || r.height < 30) return false;
+            const style = window.getComputedStyle(el);
+            const bg = parseColor(style.backgroundColor);
+            if (!bg || bg.a < 0.7) return false;
+            const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) : null;
+            if (!parentBg) return true;
+            const dist = Math.hypot(bg.r - parentBg.r, bg.g - parentBg.g, bg.b - parentBg.b);
+            return dist >= 35;
           });
-        } else if (!img.hasAttribute("alt") || img.getAttribute("alt")?.trim() === "") {
+
+          if (competingPrimaryCtas.length > 3) {
+            const firstRect = competingPrimaryCtas[0].getBoundingClientRect();
+            issues.push({
+              id: nextId("hierarchy"),
+              severity: "warning",
+              category: "hierarchy",
+              selector: buildSelector(competingPrimaryCtas[0]),
+              message: `CTA bloat: ${competingPrimaryCtas.length} competing primary buttons above the fold (max 3)`,
+              details: `Keep 1 primary CTA and at most 1-2 secondary actions in the initial viewport.`,
+              suggestedFix: `Demote secondary buttons to bordered ghost links (background: transparent) leaving 1 filled primary CTA.`,
+              rect: toRect(firstRect),
+            });
+          }
+        } else if (h1s.length === 0) {
           issues.push({
             id: nextId("a11y"),
             severity: "warning",
             category: "accessibility",
-            selector: buildSelector(img),
-            message: `Image missing descriptive alt attribute`,
-            details: `Add concise alt text or alt="" only if purely decorative with aria-hidden="true".`,
-            rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
+            selector: "body",
+            message: `Page is missing a visible <h1> heading`,
+            details: `Provide a single semantic <h1> to anchor page hierarchy.`,
+            suggestedFix: `Add a single top-level <h1> element representing the page title.`,
           });
         }
-      }
 
-      return {
-        issues,
-        metrics: {
-          horizontalOverflowPx,
-          fontFamilies: Array.from(fontSet).slice(0, 12),
-          brokenImages,
-          totalElementsChecked: allElements.length,
-        },
-      };
-    });
+        // 8. Style Compliance / Token Drift Mode
+        if (complianceSpec) {
+          const allowedRgbs = complianceSpec.allowedColors
+            .map((hex) => ({ hex, rgb: parseHex(hex) }))
+            .filter((item): item is { hex: string; rgb: { r: number; g: number; b: number } } => item.rgb !== null);
+
+          const nearestAllowedColor = (c: { r: number; g: number; b: number }) => {
+            let bestHex = allowedRgbs[0]?.hex ?? "#000000";
+            let bestDist = Infinity;
+            for (const item of allowedRgbs) {
+              const d = Math.hypot(c.r - item.rgb.r, c.g - item.rgb.g, c.b - item.rgb.b);
+              if (d < bestDist) {
+                bestDist = d;
+                bestHex = item.hex;
+              }
+            }
+            return { hex: bestHex, dist: bestDist };
+          };
+
+          // 8a. Off-palette background/accent fills
+          let colorDriftReported = 0;
+          if (allowedRgbs.length > 0) {
+            for (const el of allElements) {
+              if (colorDriftReported >= 3) break;
+              const style = window.getComputedStyle(el);
+              const bg = parseColor(style.backgroundColor);
+              if (!bg || bg.a < 0.35) continue;
+              const r = el.getBoundingClientRect();
+              if (r.width < 32 || r.height < 20) continue;
+
+              const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) ?? pageBaseBg : pageBaseBg;
+              const flat = bg.a < 0.99 ? composite(bg, parentBg) : bg;
+              const nearestFlat = nearestAllowedColor(flat);
+              const nearestRaw = nearestAllowedColor(bg);
+              const minDist = Math.min(nearestFlat.dist, nearestRaw.dist);
+
+              if (minDist > 28) {
+                colorDriftReported += 1;
+                issues.push({
+                  id: nextId("drift"),
+                  severity: "warning",
+                  category: "style-drift",
+                  selector: buildSelector(el),
+                  message: `Off-palette background ${toHex(flat)} drifts from ${complianceSpec.styleName}`,
+                  details: `Computed fill ${toHex(flat)} exceeds palette tolerance (nearest token ${nearestFlat.hex}).`,
+                  suggestedFix: `Replace background on ${buildSelector(el)} with ${nearestFlat.hex} (or the matching CSS variable).`,
+                  rect: toRect(r),
+                });
+              }
+            }
+          }
+
+          // 8b. Unapproved font families
+          if (complianceSpec.allowedFonts.length > 0) {
+            const approvedLower = complianceSpec.allowedFonts.map((f) => f.toLowerCase());
+            const genericFallbacks = new Set([
+              "system-ui",
+              "-apple-system",
+              "blinkmacsystemfont",
+              "segoe ui",
+              "sans-serif",
+              "serif",
+              "monospace",
+              "ui-monospace",
+              "ui-sans-serif",
+              "sfmono-regular",
+              "consolas",
+              "cascadia code",
+              "menlo",
+            ]);
+
+            const fontCheckEls = Array.from(
+              document.querySelectorAll("h1, h2, h3, p, button, a, code"),
+            ).filter((el) => isVisible(el) && (el.textContent ?? "").trim().length > 0);
+
+            const reportedBadFonts = new Set<string>();
+            for (const el of fontCheckEls) {
+              if (reportedBadFonts.size >= 2) break;
+              const primary = window
+                .getComputedStyle(el)
+                .fontFamily.split(",")[0]
+                ?.replace(/["']/g, "")
+                .trim();
+              if (!primary) continue;
+              const lower = primary.toLowerCase();
+              if (approvedLower.includes(lower) || genericFallbacks.has(lower)) continue;
+              if (reportedBadFonts.has(lower)) continue;
+
+              reportedBadFonts.add(lower);
+              const fallbackTarget = el.tagName.toLowerCase() === "code"
+                ? complianceSpec.allowedFonts[2] ?? complianceSpec.allowedFonts[0]
+                : /^h[1-3]$/i.test(el.tagName)
+                  ? complianceSpec.allowedFonts[0]
+                  : complianceSpec.allowedFonts[1] ?? complianceSpec.allowedFonts[0];
+
+              issues.push({
+                id: nextId("drift"),
+                severity: "warning",
+                category: "style-drift",
+                selector: buildSelector(el),
+                message: `Unapproved font "${primary}" violates ${complianceSpec.styleName} typography`,
+                details: `Allowed fonts: ${complianceSpec.allowedFonts.join(", ")}.`,
+                suggestedFix: `Set font-family: "${fallbackTarget}", system-ui, sans-serif; on ${buildSelector(el)}.`,
+                rect: toRect(el.getBoundingClientRect()),
+              });
+            }
+          }
+
+          // 8c. Border-radius exceeding style maxRadiusPx on cards/containers/buttons
+          let radiusDriftReported = 0;
+          for (const el of allElements) {
+            if (radiusDriftReported >= 2) break;
+            const r = el.getBoundingClientRect();
+            if (r.width < 80 || r.height < 42) continue;
+            const style = window.getComputedStyle(el);
+            const hasVisibleBox =
+              (parseColor(style.backgroundColor)?.a ?? 0) > 0.1 ||
+              parseFloat(style.borderTopWidth) > 0;
+            if (!hasVisibleBox) continue;
+
+            const radToken = style.borderRadius.split(" ")[0]?.trim() ?? "0px";
+            if (radToken.includes("%")) continue;
+            const radPx = parseFloat(radToken);
+            if (Number.isNaN(radPx)) continue;
+
+            const isPillCta = radPx >= 999 && r.height <= 46 && /^(a|button)$/i.test(el.tagName);
+            if (radPx > complianceSpec.maxRadiusPx + 1 && !isPillCta) {
+              radiusDriftReported += 1;
+              issues.push({
+                id: nextId("drift"),
+                severity: "warning",
+                category: "style-drift",
+                selector: buildSelector(el),
+                message: `Border-radius ${Math.round(radPx)}px exceeds ${complianceSpec.styleName} max (${complianceSpec.maxRadiusPx}px)`,
+                details: `Over-rounded containers break the sharp geometric discipline of ${complianceSpec.styleName}.`,
+                suggestedFix: `Set border-radius: ${complianceSpec.maxRadiusPx}px; on ${buildSelector(el)}.`,
+                rect: toRect(r),
+              });
+            }
+          }
+        }
+
+        // 9. Media & Accessibility
+        let brokenImages = 0;
+        const imgs = Array.from(document.querySelectorAll("img"));
+        for (const img of imgs) {
+          if (img.complete && img.naturalWidth === 0) {
+            brokenImages += 1;
+            issues.push({
+              id: nextId("media"),
+              severity: "error",
+              category: "media",
+              selector: buildSelector(img),
+              message: `Broken image (naturalWidth === 0)`,
+              details: `src="${img.getAttribute("src") ?? ""}" failed to load.`,
+              suggestedFix: `Fix the image path or replace "${img.getAttribute("src") ?? ""}" with a valid asset.`,
+              rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
+            });
+          } else if (!img.hasAttribute("alt") || img.getAttribute("alt")?.trim() === "") {
+            issues.push({
+              id: nextId("a11y"),
+              severity: "warning",
+              category: "accessibility",
+              selector: buildSelector(img),
+              message: `Image missing descriptive alt attribute`,
+              details: `Add concise alt text or alt="" only if purely decorative with aria-hidden="true".`,
+              suggestedFix: `Add alt="Descriptive summary" to ${buildSelector(img)}.`,
+              rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
+            });
+          }
+        }
+
+        return {
+          issues,
+          metrics: {
+            horizontalOverflowPx,
+            fontFamilies: Array.from(fontSet).slice(0, 12),
+            loadedFonts: Array.from(loadedFontsSet),
+            failedFonts: Array.from(failedFontsSet),
+            brokenImages,
+            totalElementsChecked: allElements.length,
+          },
+        };
+      },
+      { complianceSpec: compliance },
+    );
 
     const errors = rawAudit.issues.filter((i) => i.severity === "error").length;
     const warnings = rawAudit.issues.filter((i) => i.severity === "warning").length;
