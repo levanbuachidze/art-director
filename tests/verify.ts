@@ -18,7 +18,7 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 import { checkUi, clearAuditSession } from "../dist/checker.js";
 import { extractStyle } from "../dist/extractor.js";
-import { getLayout, getStyleById, loadLayouts, pickStyle } from "../dist/picker.js";
+import { getCraftKit, getLayout, getStyleById, loadLayouts, pickStyle } from "../dist/picker.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -44,7 +44,7 @@ const LOCAL_SERVICE_TRUST_PAGE = `<!DOCTYPE html>
     h1 { font-family: "Instrument Serif", serif; font-size: 64px; line-height: 1.0; text-wrap: balance; }
     p { margin-top: 14px; max-width: 52ch; color: #595C56; }
     .trust { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: #595C56; }
-    .cta { display: inline-flex; margin-top: 20px; padding: 12px 22px; border-radius: 9999px; background: #1E3A2F; color: #F7F5F0; text-decoration: none; transition: transform 150ms ease; border: none; cursor: pointer; }
+    .cta { display: inline-flex; margin-top: 20px; padding: 12px 22px; border-radius: 9999px; background: #1E3A2F; color: #F7F5F0; text-decoration: none; box-shadow: 0 4px 14px rgba(30,58,47,0.22), inset 0 1px 0 rgba(255,255,255,0.22); transition: transform 150ms ease; border: none; cursor: pointer; }
     .cta:hover { transform: translateY(-1px); }
     @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
   </style>
@@ -63,7 +63,7 @@ const LOCAL_SERVICE_TRUST_PAGE = `<!DOCTYPE html>
       <span style="color:#FBBC05;">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
       <span>5.0 on Google Reviews</span>
     </div>
-    <div><button type="button" class="cta">Book consultation</button></div>
+    <div><button type="button" class="cta" id="consult-btn" onclick="this.textContent='Requested'">Book consultation</button></div>
     <canvas width="360" height="180" style="display:block;margin-top:24px;background:#121916;border-radius:12px;"></canvas>
   </main>
 </body>
@@ -147,11 +147,11 @@ const DIFF_PAGE_FIXED = `<!DOCTYPE html>
     .container { max-width: 1120px; margin: 0 auto; padding: 32px 0; }
     h1 { font-size: 56px; line-height: 1.05; }
     .hero-ctas { display: flex; gap: 12px; margin-top: 20px; }
-    .cta { display: inline-block; padding: 12px 18px; background: #0f52ba; color: #ffffff; text-decoration: none; border-radius: 9999px; font-weight: 600; transition: transform 150ms ease, background-color 150ms ease; }
+    .cta { display: inline-block; padding: 12px 18px; background: #0f52ba; color: #ffffff; text-decoration: none; border-radius: 9999px; border: none; font-weight: 600; box-shadow: 0 4px 12px rgba(15,82,186,0.24), inset 0 1px 0 rgba(255,255,255,0.22); cursor: pointer; transition: transform 150ms ease, background-color 150ms ease; }
     .cta:hover { transform: translateY(-1px); background: #0a3e8f; }
     .cta-secondary { display: inline-block; padding: 12px 18px; background: transparent; color: #0f172a; border: 1px solid #cbd5e1; text-decoration: none; border-radius: 9999px; font-weight: 500; }
     .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 28px; }
-    .card { background: #f8fafc; border: 1px solid #cbd5e1; padding: 20px; border-radius: 6px; min-height: 150px; }
+    .card { background: #f8fafc; border: 1px solid #cbd5e1; padding: 20px; border-radius: 16px; min-height: 150px; }
     @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
   </style>
 </head>
@@ -160,8 +160,8 @@ const DIFF_PAGE_FIXED = `<!DOCTYPE html>
     <section class="container" id="sec-hero">
       <h1>Telemetry Ledger</h1>
       <div class="hero-ctas">
-        <button type="button" class="cta" id="cta-1">Start Free</button>
-        <a href="#b" class="cta-secondary" id="cta-2">Read Docs</a>
+        <button type="button" class="cta" id="cta-1" onclick="this.setAttribute('data-started','true');this.textContent='Started'">Start Free</button>
+        <a href="#sec-cards" class="cta-secondary" id="cta-2">Read Docs</a>
       </div>
       <canvas width="400" height="180" style="display:block;margin-top:20px;background:#0f172a;border-radius:8px;"></canvas>
     </section>
@@ -359,11 +359,50 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     product: "Meterline API telemetry",
   });
   assert.equal(splitLayout.layout.id, "studio-split-asymmetric");
-  log("Picker, domain doNotInclude gates, stack detection, and v0.7 compositional archetypes passed.");
+
+  // v0.8 tactile-minimal flagship preset verification
+  const tactilePick = pickStyle({
+    product: "Pulse Startup Workspace",
+    domain: "startup",
+    tone: "tactile",
+  });
+  assert.equal(tactilePick.style.id, "tactile-minimal");
+  assert.ok(tactilePick.style.surfaceCraft && tactilePick.style.surfaceCraft.ambientGlow.includes("radial-gradient"));
+  assert.ok(tactilePick.style.motionSignature && tactilePick.style.motionSignature.iconSystem.includes("Lucide"));
+  assert.ok(tactilePick.style.tactileButton.secondaryRecipeCss?.includes("backdrop-filter"));
+  assert.ok(tactilePick.cssVariables.includes("--ambient-glow:"));
+
+  // v1.0 get_craft_kit strict domain routing & anti-circus cap verification
+  const aiKit = getCraftKit({ query: "AI agent copilot", polarity: "dark" });
+  assert.ok(aiKit.totalSelected >= 3 && aiKit.totalSelected <= 4, `Expected 3-4 picks, got ${aiKit.totalSelected}`);
+  assert.equal(aiKit.polarity, "dark");
+  assert.ok(aiKit.recommended.some((l) => l.name === "affectUI"), `AI kit must recommend affectUI: ${aiKit.recommended.map((l) => l.name).join(", ")}`);
+  assert.ok(aiKit.recommended.some((l) => l.name === "Libraries.dev"), "AI kit must recommend Libraries.dev");
+  assert.equal(aiKit.craftBudget.maxAmbientEffects, 1);
+  assert.ok(aiKit.recipes.subtleTactileSound.includes("AudioContext") && aiKit.recipes.subtleTactileSound.includes("prefers-reduced-motion"));
+  assert.ok(aiKit.recipes.recessedSegmentedControl.includes(".seg-track"));
+  assert.ok(aiKit.recipes.flutedGlassPanel.includes("backdrop-filter"));
+
+  const analyticsKit = getCraftKit({ query: "SaaS analytics dashboard", styleId: "tactile-minimal" });
+  assert.ok(analyticsKit.totalSelected >= 3 && analyticsKit.totalSelected <= 4);
+  assert.ok(analyticsKit.recommended.some((l) => l.name === "Evil Charts"), "Analytics kit must recommend Evil Charts");
+  assert.ok(analyticsKit.recommended.some((l) => l.name === "Arc UI"), "Analytics kit must recommend Arc UI");
+
+  const consumerKit = getCraftKit({ query: "consumer startup landing page" });
+  assert.ok(consumerKit.totalSelected >= 3 && consumerKit.totalSelected <= 4);
+  assert.ok(consumerKit.recommended.some((l) => l.name === "Design Minis"), "Consumer kit must recommend Design Minis");
+  assert.ok(consumerKit.recommended.some((l) => l.name === "coss ui"), "Consumer kit must recommend coss ui");
+  assert.ok(consumerKit.recommended.some((l) => l.name === "Kobra"), "Consumer kit must recommend Kobra");
+  assert.ok(
+    consumerKit.recommended.filter((l) => l.role === "atmosphere").length <= 1,
+    "Craft kit must never return more than 1 atmosphere library",
+  );
+
+  log("Picker, tactile-minimal, v0.7 archetypes, and v1.0 get_craft_kit routing passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
-  log("Testing visual-area weighted extractStyle against redesigned demo-after.html...");
+  log("Testing visual-area weighted extractStyle against tactile-minimal demo-after.html...");
   const result = await extractStyle({
     url: `${baseUrl}/demo-after.html`,
     viewport: "desktop",
@@ -371,8 +410,11 @@ async function testExtractor(baseUrl: string): Promise<void> {
   });
 
   assert.equal(result.mode, "light", "demo-after.html must be detected as light mode");
-  assert.equal(result.palette.bg, "#FFFFFF", `Expected bg #FFFFFF, got ${result.palette.bg}`);
-  assert.equal(result.palette.accent, "#0047FF", `Expected accent #0047FF, got ${result.palette.accent}`);
+  assert.ok(
+    /^#F[4-9A-F][0-9A-F]{4}$/i.test(result.palette.bg),
+    `Expected airy light neutral bg near #F8F9FB, got ${result.palette.bg}`,
+  );
+  assert.equal(result.palette.accent, "#2563EB", `Expected accent #2563EB, got ${result.palette.accent}`);
   assert.equal(result.detectedStack.format, "tailwind-v3");
   assert.ok(result.tokenSnippet.includes("theme: {"));
   assert.equal(result.styleContract.length, 5);
@@ -381,7 +423,7 @@ async function testExtractor(baseUrl: string): Promise<void> {
   );
 }
 
-async function testCalibrationAndCheckerV7(
+async function testCalibrationAndCheckerV10(
   baseUrl: string,
   setDiffFixed: (fixed: boolean) => void,
 ): Promise<void> {
@@ -490,6 +532,7 @@ async function testCalibrationAndCheckerV7(
       "typography",
       "alignment",
       "accessibility",
+      "ux-integrity",
       "motion-craft",
       "visual-rhythm",
       "overlay-clutter",
@@ -497,11 +540,11 @@ async function testCalibrationAndCheckerV7(
     ] as const) {
       assert.ok(
         categories.has(cat),
-        `Expected v0.7 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
+        `Expected v1.0 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
       );
     }
 
-    // Verify specific v0.7 sub-checks on desktop
+    // Verify specific v0.7 + v0.8 + v1.0 sub-checks on desktop
     assert.ok(
       badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("formulaic slogan")),
       `Expected formulaic slogan catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "copy-slop"))}`,
@@ -521,6 +564,35 @@ async function testCalibrationAndCheckerV7(
     assert.ok(
       badResult.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("heading orphan")),
       `Expected desktop heading orphan catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "typography"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "motion-craft" && i.message.toLowerCase().includes("harsh sharp primary cta")),
+      `Expected v0.8 sharp flat primary CTA catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "motion-craft"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "alignment" && i.message.toLowerCase().includes("broken concentric radii")),
+      `Expected v0.8 broken concentric radii catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "alignment"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "ai-slop" && i.message.toLowerCase().includes("effect circus")),
+      `Expected v1.0 Effect Circus Guard catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "ai-slop"))}`,
+    );
+    const uxIssues = badResult.issues.filter((i) => i.category === "ux-integrity");
+    assert.ok(
+      uxIssues.some((i) => i.message.toLowerCase().includes("dead placeholder link")),
+      `Expected dead href="#" catch, got: ${JSON.stringify(uxIssues)}`,
+    );
+    assert.ok(
+      uxIssues.some((i) => i.message.toLowerCase().includes("placebo/no-op button")),
+      `Expected placebo button catch, got: ${JSON.stringify(uxIssues)}`,
+    );
+    assert.ok(
+      uxIssues.some((i) => i.message.toLowerCase().includes("trapped modal ignores escape")),
+      `Expected Escape-trapped modal catch, got: ${JSON.stringify(uxIssues)}`,
+    );
+    assert.ok(
+      uxIssues.some((i) => i.message.toLowerCase().includes(":focus-visible ring is suppressed")),
+      `Expected suppressed :focus-visible catch, got: ${JSON.stringify(uxIssues)}`,
     );
     assert.ok(badResult.metrics.duplicateImageCount >= 1);
 
@@ -569,16 +641,16 @@ async function testCalibrationAndCheckerV7(
   assert.equal(secondRun.diff.newRegressions.length, 0);
   assert.equal(secondRun.passed, true);
 
-  // 6. Verify demo-after.html (Architectural Mono + domain-authentic GitHub/Stripe proof) scores >= 95/100 on desktop AND mobile
+  // 6. Verify tactile-minimal demo-after.html scores >= 95/100 (0 errors) on desktop AND mobile with real interactive controls
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
-    styleId: "architectural-mono",
+    styleId: "tactile-minimal",
   });
   assert.equal(afterAudit.summary.errors, 0, `demo-after desktop errors: ${JSON.stringify(afterAudit.issues)}`);
   assert.ok(
     afterAudit.score >= 95,
-    `demo-after desktop must score >= 95/100 under architectural-mono, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+    `demo-after desktop must score >= 95/100 under tactile-minimal, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
   assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
   assert.equal(afterAudit.metrics.hasHoverTransition, true);
@@ -586,7 +658,7 @@ async function testCalibrationAndCheckerV7(
   const afterMobile = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewportPreset: "mobile",
-    styleId: "architectural-mono",
+    styleId: "tactile-minimal",
   });
   assert.equal(afterMobile.summary.errors, 0, `demo-after mobile errors: ${JSON.stringify(afterMobile.issues)}`);
   assert.ok(
@@ -594,7 +666,7 @@ async function testCalibrationAndCheckerV7(
     `demo-after mobile must score >= 95/100, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v7 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after desktop=${afterAudit.score}/100 mobile=${afterMobile.score}/100`,
+    `Checker v1.0 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after desktop=${afterAudit.score}/100 mobile=${afterMobile.score}/100`,
   );
 }
 
@@ -617,8 +689,25 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
       [serverEntry, "--extract", `${baseUrl}/demo-after.html`, "--json", "--compact"],
       { encoding: "utf8" },
     );
-    const extractJson = JSON.parse(extractOut) as { palette: { bg: string } };
-    assert.equal(extractJson.palette.bg, "#FFFFFF");
+    const extractJson = JSON.parse(extractOut) as { palette: { bg: string; accent: string } };
+    assert.ok(/^#F[4-9A-F][0-9A-F]{4}$/i.test(extractJson.palette.bg));
+    assert.equal(extractJson.palette.accent, "#2563EB");
+
+    const { stdout: craftOut } = await execFileAsync(
+      process.execPath,
+      [serverEntry, "--craft-kit", "AI agent copilot", "--json", "--compact"],
+      { encoding: "utf8" },
+    );
+    const craftJson = JSON.parse(craftOut) as {
+      totalSelected: number;
+      recommended: Array<{ name: string }>;
+      craftBudget: { maxAmbientEffects: number };
+      recipes: { subtleTactileSound: string };
+    };
+    assert.ok(craftJson.totalSelected >= 3 && craftJson.totalSelected <= 4);
+    assert.ok(craftJson.recommended.some((r) => r.name === "affectUI"));
+    assert.equal(craftJson.craftBudget.maxAmbientEffects, 1);
+    assert.ok(craftJson.recipes.subtleTactileSound.includes("AudioContext"));
 
     const { stdout: checkOut } = await execFileAsync(
       process.execPath,
@@ -737,7 +826,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     <div class="panel">
       <div class="label-row">
         <span class="tag"><span class="dot good"></span>With art-director</span>
-        <span class="meta">architectural-mono + interactive telemetry console</span>
+        <span class="meta">tactile-minimal + specular pills &amp; frosted console</span>
       </div>
       <div class="frame good"><img src="${afterDataUri}" alt="With art-director" /></div>
     </div>
@@ -755,7 +844,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
 }
 
 async function testMcpStdio(): Promise<void> {
-  log("Testing MCP stdio server handshake and 4-tool registration...");
+  log("Testing MCP stdio server handshake and 5-tool registration...");
 
   const child = spawn(process.execPath, [serverEntry], {
     stdio: ["pipe", "pipe", "pipe"],
@@ -811,7 +900,7 @@ async function testMcpStdio(): Promise<void> {
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "verify-script", version: "0.7.0" },
+        clientInfo: { name: "verify-script", version: "1.0.0" },
       },
     })}\n`,
   );
@@ -830,7 +919,7 @@ async function testMcpStdio(): Promise<void> {
   assert.ok(listResp?.result?.tools, "tools/list must return registered tools");
 
   const toolNames = listResp.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(toolNames, ["check_ui", "extract_style", "get_layout", "pick_style"]);
+  assert.deepEqual(toolNames, ["check_ui", "extract_style", "get_craft_kit", "get_layout", "pick_style"]);
   log(`MCP stdio passed: registered tools = ${toolNames.join(", ")}`);
 }
 
@@ -839,11 +928,11 @@ async function main(): Promise<void> {
   try {
     await testPickerLayoutsAndStacks();
     await testExtractor(baseUrl);
-    await testCalibrationAndCheckerV7(baseUrl, setDiffFixed);
+    await testCalibrationAndCheckerV10(baseUrl, setDiffFixed);
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v0.7 verification checks passed.");
+    log("All v1.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

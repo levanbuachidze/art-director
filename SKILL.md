@@ -1,57 +1,38 @@
 ---
 name: art-director
-description: Ruthless art direction, domain-authentic compositional archetypes, honest hygiene auditing, and mandatory red-team critique for coding agents building web interfaces.
+description: Minimalist tactile craft director, domain-routed UI ecosystem orchestrator, and browser-verified functional UX integrity auditor for coding agents.
 ---
 
-# art-director Creative Direction Protocol
+# art-director v1.0 — Minimalist Tactile Craft & Functional UX Integrity
 
-A `100/100` hygiene score is **NEVER** art-direction approval—safe, lifeless Tailwind wireframes pass CSS linting effortlessly. Follow these four rules ruthlessly on every desktop (`1440x900`) and mobile (`390x844`) screen you ship.
+Clean, modern product UI (Linear, Raycast, Arc, Apple, Stripe, Amie) looks effortless **and** actually works—never bloated, never sterile, zero effect circus, zero placebo buttons. A `100/100` hygiene score is **NOT** art-direction approval; execute this 5-step studio loop on desktop (`1440x900`) and mobile (`390x844`).
 
-## Rule 1 — Domain Authenticity Over Feature Checklists (Kill Cargo-Culting)
-- Call `pick_style` (greenfield) or `extract_style` (reference URL) and `get_layout` first. Respect every item in `doNotInclude` and `contextGates`.
-- **Match the world's best reference for the exact category**:
-  - Precision hardware / audio / industrial: Dieter Rams / Braun, Teenage Engineering, Bang & Olufsen, Apple.
-  - Architecture / hospitality / craft / studio: Aesop, Kinfolk, Swiss architectural monographs.
-  - Developer infrastructure / APIs / B2B software: Linear, Stripe, Vercel engineering clarity.
-- **Strict Context Gates — NEVER paste widgets just because they exist**:
-  - **Google Reviews / star bars**: ONLY for local services, clinics, hospitality, or local retail where Google Maps reviews genuinely drive trust (if used, render the real 4-color Google `G` SVG + `#FBBC05` gold stars without a stiff border). **BANNED** on boutique hardware, luxury design, agencies, developer infrastructure, and enterprise software.
-  - **Photo `+` hotspots**: STRICTLY OPTIONAL and **BANNED** unless pinned directly on a specific physical detail with clear contrast—never floating over empty studio wall/sky, never `>= 2` unlabeled `+` circles, never `"Tap any + marker..."` helper pills.
-  - **Peeking carousels & configurator modals**: Use ONLY when the product genuinely needs multi-item visual exploration or multi-parameter configuration.
-  - **Unique imagery**: NEVER reuse the exact same hero photograph in a lower carousel, feature grid, or comparison band.
-  - **Honest 3D**: Use real `.glb`/`.gltf`/Spline assets for realistic physical objects, bespoke high-res photography for physical/architectural brands, and procedural Three.js/WebGL shaders strictly for abstract lighting/optics/data. NEVER assemble trees, speakers, or buildings from raw boxes/spheres or draw fake 3-cube 2D canvases.
+## Step 1: Lock Tokens, Archetype & Craft Kit
+1. Call `pick_style` (try `tactile-minimal` for startups, `anodized-hardware` for hardware, `organic-studio` for studio/editorial) or `extract_style` (from a live reference URL).
+2. Call `get_layout` (`hardware-cinema`, `editorial-poster`, `studio-split-asymmetric`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) and obey every `doNotInclude` and `contextGates` ban.
+3. Call `get_craft_kit` with your product/domain query to get ONLY the **top 3–4 domain-matched libraries** (never stack all 20), polarity-aware micro-primitive recipes (recessed segmented controls, stacked-depth cards, fluted glass, tactile slider toggles, calm chart tokens, optional muted Web Audio micro-click, spring tokens), and your **Anti-Circus Craft Budget**.
 
-## Rule 2 — Kill the Safe 50/50 Tailwind Wireframe
-- Reject washed-out gray (`#EAECEF`) split boxes, dual stacked black+white rectangular CTA buttons, boxed rounded-square header app-icon logos, 4-column single-metric spec/stat strips, `01`–`04` numbered rows, and repeated ALL-CAPS eyebrows.
-- Lead with a bold compositional archetype:
-  - **`hardware-cinema`**: Edge-to-edge full-bleed product stage (`>= 75%` viewport / `100svh`), subtle tonal scrim, balanced display lockup, single crisp primary CTA, alternating dark anodized and warm archival stone bands.
-  - **`editorial-poster`**: Monumental balanced display type (`clamp(4.2rem, 8.5vw, 8.5rem)`, `text-wrap: balance`), intentional negative space, edge-bleeding photography with zero dead side voids.
-  - **`studio-split-asymmetric`**: Reserved for live interactive software consoles/canvases beside tight editorial copy with zero empty right-side void and a full-bleed tonal spread below.
-- **Visual-First `390x844` Mobile Craft**:
-  - Keep the first meaningful hero visual prominently visible above `y = 560px` on `390x844`—never eat the top 65% of mobile with eyebrow + huge heading + long paragraph + two giant stacked buttons.
-  - Always preserve mobile navigation access (visible links or an accessible `<button aria-label="Open menu" aria-expanded="false">`).
-  - Use translucent glass blur (`backdrop-filter`) or scroll-aware polarity on sticky headers crossing dark/light bands, and prevent vertical text clipping (`overflow: hidden` truncating copy).
-  - Apply `text-wrap: balance` on multi-line display headings to eliminate single-word final-line orphans.
+## Step 2: The Tactile Minimal Formula ("Not Too Much, Not Too Less")
+- **Soft Rounded Concentric Geometry**: Default to `9999px` pill or `12px–14px` rounded buttons and `18px–24px` squircle containers; keep concentric corner harmony (`outer = inner + padding`). Use sharp `0px–2px` corners ONLY when explicitly requested.
+- **Tactile 3D Specular Buttons & Crisp Icons**: Primary CTA uses rich fill/gradient + `1px` top inner specular edge (`inset 0 1px 0 rgba(255,255,255,0.24)`) + layered soft shadow + `-1px` hover lift + `active:scale-[0.97]`. Secondary CTA uses frosted translucent glass (`backdrop-filter: blur(12px)`). Standardize icons on `Lucide` or `Phosphor` (`16px–18px`, `stroke-width: 1.75`, `gap: 8px`).
+- **Anti-Circus Budget**: `maxAmbientEffects: 1`, `maxInteractiveShowcases: 1` per viewport, `maxAccentColors: 1`. Never stack spotlights + beams + rainbow glows + 3D tilt cards + spinning globes on one screen. Keep optional Web Audio micro-clicks strictly user-gesture-gated (`gain <= 0.04`), mutable, and disabled under `prefers-reduced-motion`.
+- **Domain Authenticity & Grounded Copy**: `Google Reviews` ONLY for local services/hospitality (with real 4-color `G` + `#FBBC05` stars); photo `+` hotspots OPTIONAL and never over empty walls; real `.glb`/high-res photography/abstract WebGL only (zero raw box/sphere trees, zero 3-cube 2D canvases, zero reused hero photos); apply `text-wrap: balance` on display headings; ban LLM slogans (`"Two X. One Y."`, `"shaped by"`, `"quiet light"`, `"tailored to"`) and dot-chained eyebrows (`"City · Model · Batch 04"`).
 
-## Rule 3 — Write Human, Grounded Copy
-- Write like an actual founder, acoustic engineer, or architect—concrete, specific, plainspoken.
-- **BANNED LLM Copy Slop**:
-  - Antithetical formula slogans (`"Two instruments. One reference plane."`, `"One ledger. One truth."`).
-  - Brochure filler (`"shaped by"`, `"quiet light"`, `"tailored to"`, `"elevate your"`, `"reimagine"`, `"seamlessly"`, `"crafted for those who"`, `"where X meets Y"`).
-  - Dot/pipe-chained mono eyebrow templates (`"Copenhagen · M1 & D1 · Batch 04"`).
+## Step 3: Functional UX Covenant (Zero Placebo UI)
+- **Zero placebo/no-op controls**: Every visible button, tab, switch, and trigger MUST cause a real observable state, DOM, scroll, or dialog change—never leave dead mock buttons.
+- **Zero dead links**: Never ship bare `href="#"` or `javascript:void(0)` links.
+- **Keyboard & Dialog Discipline**: Every modal/drawer MUST close on `Escape` and return focus to its trigger; every interactive control MUST expose a visible `:focus-visible` ring (never bare `outline: none` without a replacement ring).
+- **Real feedback & `390x844` mobile framing**: Forms must give visible confirmation/validation; mobile headers must retain an accessible menu trigger (`aria-expanded`) and keep the hero visual above `y = 560px`.
 
-## Rule 4 — Hygiene Audit + Mandatory Red-Team Rejection Pass
-1. Run `check_ui` with `styleId` on BOTH `desktop` (`1440x900`) and `mobile` (`390x844`), saving clean previews via `cleanScreenshotPath` (zero HUD).
-2. Resolve all `errors` and warnings (`media-reuse`, `copy-slop`, `overlay-clutter`, `mobile-craft`, `typography`, `contrast`, `accessibility`, `motion-craft`, `ai-slop`) until `Technical Hygiene >= 95/100` (`0` errors, `0` regressions).
-3. **STOP AND RED-TEAM YOUR OWN WORK**: Open both clean desktop and mobile screenshots and actively try to **reject** your own design on 5 brutal tests:
-   1. *Does this look like a generic Tailwind wireframe or safe 50/50 template?*
-   2. *Did I paste any widget (Google Reviews, `+` hotspot, carousel, stat strip) just because I read about it, rather than because this exact brand needs it?*
-   3. *Does the hero visual command immediate authority in the first viewport on BOTH `1440x900` and `390x844`?*
-   4. *Are any photographs, section grids, or visual clichés repeated across bands?*
-   5. *Does any headline, eyebrow, or intro paragraph sound written by an LLM?*
-4. Click every interactive control (mode toggles, finish switchers, mobile drawer, modals) to verify real state transitions, fix every red-team failure in one deliberate polish pass, and re-run `check_ui` to confirm zero regressions.
+## Step 4: Audit Visual + Functional Hygiene (`check_ui`)
+Run `check_ui` with `styleId` on BOTH `desktop` (`1440x900`) and `mobile` (`390x844`), saving pristine previews via `cleanScreenshotPath` (captured before interactive probes, zero HUD). Fix all `ux-integrity`, `ai-slop`, `copy-slop`, `media-reuse`, `motion-craft`, `alignment`, `mobile-craft`, `contrast`, and `accessibility` issues until `Technical Hygiene >= 95/100` (`0` errors, `0` regressions).
+
+## Step 5: Mandatory 5-Point Red-Team Rejection Pass
+Inspect both clean screenshots and actively reject your design if ANY fail: (1) Feels like a generic wireframe or flat template? (2) Any cargo-cult widget or effect circus? (3) Hero visual weak or buried on desktop/mobile? (4) Repeated photos or broken concentric corners? (5) Copy sounds LLM-generated or any control feels dead? Polish once and re-verify.
 
 ## CLI Equivalent
 ```bash
-npx -y @levanbuachidze/art-director --check <url> --viewport desktop --style anodized-hardware --clean-out ./desktop.png --compact
-npx -y @levanbuachidze/art-director --check <url> --viewport mobile --style anodized-hardware --clean-out ./mobile.png --compact
+npx -y @levanbuachidze/art-director --craft-kit "consumer startup landing page" --style tactile-minimal --compact
+npx -y @levanbuachidze/art-director --check <url> --viewport desktop --style tactile-minimal --clean-out ./desktop.png --compact
+npx -y @levanbuachidze/art-director --check <url> --viewport mobile --style tactile-minimal --clean-out ./mobile.png --compact
 ```

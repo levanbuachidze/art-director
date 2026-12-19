@@ -5,12 +5,14 @@ import { z } from "zod";
 import { checkUi } from "./checker.js";
 import { extractStyle } from "./extractor.js";
 import { runInit, type InitTarget } from "./init.js";
-import { getLayout, pickStyle } from "./picker.js";
-import type { ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
+import { getCraftKit, getLayout, pickStyle } from "./picker.js";
+import type { ColorMode, ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
 
 function parseCliArgs(argv: string[]): {
-  mode: "mcp" | "check" | "extract" | "init" | "help";
+  mode: "mcp" | "check" | "extract" | "craft-kit" | "init" | "help";
   url?: string;
+  query?: string;
+  polarity?: ColorMode;
   out?: string;
   cleanOut?: string;
   annotate?: boolean;
@@ -71,6 +73,22 @@ function parseCliArgs(argv: string[]): {
       extractViewport,
       format,
       projectDir: getFlagValue("--dir"),
+      json: argv.includes("--json"),
+      compact: argv.includes("--compact"),
+    };
+  }
+
+  const craftIdx = argv.indexOf("--craft-kit");
+  if (craftIdx !== -1) {
+    const polRaw = getFlagValue("--polarity");
+    const polarity: ColorMode | undefined =
+      polRaw === "dark" ? "dark" : polRaw === "light" ? "light" : undefined;
+
+    return {
+      mode: "craft-kit",
+      query: argv[craftIdx + 1],
+      polarity,
+      styleId: getFlagValue("--style"),
       json: argv.includes("--json"),
       compact: argv.includes("--compact"),
     };
@@ -283,10 +301,70 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
   process.exit(0);
 }
 
+function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
+  if (!args.query || args.query.startsWith("--")) {
+    process.stderr.write(
+      'Usage: art-director --craft-kit "<query>" [--polarity light|dark] [--style <id>] [--json] [--compact]\n',
+    );
+    process.exit(2);
+  }
+
+  const result = getCraftKit({
+    query: args.query,
+    polarity: args.polarity,
+    styleId: args.styleId,
+  });
+
+  if (args.json) {
+    const payload = args.compact
+      ? {
+          query: result.query,
+          polarity: result.polarity,
+          totalSelected: result.totalSelected,
+          recommended: result.recommended.map((lib) => ({
+            id: lib.id,
+            name: lib.name,
+            role: lib.role,
+            url: lib.url,
+            summary: lib.summary,
+          })),
+          craftBudget: result.craftBudget,
+          recipes: result.recipes,
+        }
+      : result;
+    process.stdout.write(`${serializeJson(payload, args.compact)}\n`);
+  } else if (args.compact) {
+    const header = `craft-kit (${result.polarity}, ${result.totalSelected} picks, maxAmbient=${result.craftBudget.maxAmbientEffects}): ${result.query}`;
+    const picks = result.recommended.map(
+      (lib) => `- [${lib.role}] ${lib.name} (${lib.url}): ${lib.summary}`,
+    );
+    process.stdout.write(`${[header, ...picks].join("\n")}\n`);
+  } else {
+    const lines: string[] = [
+      `art-director Craft Kit`,
+      `Query:    ${result.query}`,
+      `Polarity: ${result.polarity}${result.styleId ? ` (style: ${result.styleId})` : ""}`,
+      `Budget:   maxAmbientEffects=${result.craftBudget.maxAmbientEffects} | maxInteractiveShowcases=${result.craftBudget.maxInteractiveShowcases} | maxAccentColors=${result.craftBudget.maxAccentColors}`,
+      "",
+      `Recommended (${result.totalSelected} libraries — never stack all effects):`,
+      ...result.recommended.map(
+        (lib) => `  - [${lib.roleLabel}] ${lib.name} (${lib.url}) — ${lib.summary}`,
+      ),
+      "",
+      `Sound Policy: ${result.craftBudget.soundPolicy}`,
+      `Banned Combinations:`,
+      ...result.craftBudget.bannedCombinations.map((rule) => `  - ${rule}`),
+    ];
+    process.stdout.write(`${lines.join("\n")}\n`);
+  }
+
+  process.exit(0);
+}
+
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "0.7.0",
+    version: "1.0.0",
   });
 
   server.registerTool(
@@ -294,7 +372,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic, studio-grade design system with contrastBand polarity rules, tactileButton recipes, domain-tailored doNotInclude bans, and stack-aware token output (css, tailwind-v4, tailwind-v3, or auto-detected from projectDir).",
+        "Select a deterministic, minimalist tactile design system (including tactile-minimal) with rounded concentric radii, 3D specular primary + frosted secondary button recipes, surfaceCraft ambient/glass tokens, motionSignature, domain-tailored doNotInclude bans, and stack-aware token output.",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -381,11 +459,34 @@ async function startMcpServer(): Promise<void> {
   );
 
   server.registerTool(
+    "get_craft_kit",
+    {
+      title: "Get Domain-Routed UI Craft Kit & Micro-Primitive Recipes",
+      description:
+        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal modern UI/motion libraries (from coss ui, Design Minis, affectUI, Evil Charts, React Bits, Cult UI, etc.), polarity-aware copy-ready micro-primitive recipes (recessed segmented control, stacked depth card, fluted glass, tactile slider, calm chart tokens, subtle Web Audio micro-click, spring tokens), and a strict Anti-Circus Craft Budget.",
+      inputSchema: {
+        query: z
+          .string()
+          .min(1)
+          .describe("Product or interface description (e.g. 'AI agent copilot', 'SaaS analytics dashboard', 'consumer startup landing page')"),
+        polarity: z.enum(["light", "dark"]).optional().describe("Preferred surface polarity (default inferred from styleId or light)"),
+        styleId: z.string().optional().describe("Optional styleId from pick_style for polarity and domain alignment"),
+      },
+    },
+    async ({ query, polarity, styleId }) => {
+      const result = getCraftKit({ query, polarity, styleId });
+      return {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+      };
+    },
+  );
+
+  server.registerTool(
     "check_ui",
     {
-      title: "Audit Rendered UI Hygiene, Anti-Slop v3 & Composition with Playwright",
+      title: "Audit Rendered UI Hygiene, Functional UX Integrity & Anti-Circus Craft",
       description:
-        "Audit a URL or local HTML file in headless Chromium for technical hygiene, duplicate section photography (media-reuse), LLM copy clichés (copy-slop), photo text-overlay overload, heading orphans, mobile nav access & first-screen visual balance, live :hover physics, smart font-class styleId compliance, and a tailored Red-Team Art-Direction Gate.",
+        "Audit a URL or local HTML file in headless Chromium for technical hygiene, functional UX integrity (placebo/no-op buttons, dead href='#', Escape modal dismissal, keyboard :focus-visible rings), Effect Circus Guard, sharp/flat primary CTA depth, concentric radii, duplicate section photography (media-reuse), LLM copy clichés (copy-slop), photo overlay clutter, heading orphans, mobile nav/framing, live :hover physics, smart styleId compliance, and a 5-point Red-Team Art-Direction Gate.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z
@@ -454,8 +555,9 @@ async function main(): Promise<void> {
         "Usage:",
         "  art-director                                  Start MCP server over stdio",
         "  art-director init [options]                   Install SKILL.md and agent workflow pointers",
-        "  art-director --check <url|file> [options]     Run Playwright UI audit from CLI",
+        "  art-director --check <url|file> [options]     Run Playwright UI & UX audit from CLI",
         "  art-director --extract <url|file> [options]   Extract design tokens from a URL or file",
+        '  art-director --craft-kit "<query>" [options]  Get top 3-4 routed UI libraries + micro-primitive recipes',
         "",
         "Options for init:",
         "  --target <name>    claude | codex | antigravity | all (default: all)",
@@ -482,6 +584,12 @@ async function main(): Promise<void> {
         "  --json             Output machine-readable JSON",
         "  --compact          Minimal-token output",
         "",
+        "Options for --craft-kit:",
+        "  --polarity <mode>  light | dark",
+        "  --style <id>       Optional styleId for polarity and domain alignment",
+        "  --json             Output machine-readable JSON",
+        "  --compact          Minimal-token output",
+        "",
       ].join("\n"),
     );
     process.exit(0);
@@ -494,6 +602,11 @@ async function main(): Promise<void> {
 
   if (args.mode === "extract") {
     await runCliExtract(args);
+    return;
+  }
+
+  if (args.mode === "craft-kit") {
+    runCliCraftKit(args);
     return;
   }
 

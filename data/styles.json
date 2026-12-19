@@ -1,5 +1,90 @@
 [
   {
+    "id": "tactile-minimal",
+    "name": "Tactile Minimal",
+    "tagline": "OKLCH-tinted airy neutral canvas, soft 22px squircle containers, specular 3D pill buttons, frosted glass depth, and an obsidian contrast stage.",
+    "domains": ["startup", "saas", "app", "productivity", "ai", "consumer", "fintech", "product", "b2b", "indie"],
+    "tones": ["minimal", "tactile", "modern", "soft", "startup", "clean", "friendly", "light"],
+    "mode": "light",
+    "palette": {
+      "bg": "#F8F9FB",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EFF2F7",
+      "text": "#0F131A",
+      "textMuted": "#556070",
+      "border": "#E2E7F0",
+      "accent": "#2563EB",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#16A34A"
+    },
+    "contrastBand": {
+      "bg": "#0D1117",
+      "surface": "#151B24",
+      "ink": "#F4F7FB",
+      "muted": "#95A2B8",
+      "border": "#253041",
+      "rule": "Anchor the live interactive product console or focal stage inside this deep obsidian frosted band so the airy neutral canvas has unmistakable tonal contrast."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px Lucide/Phosphor icon (stroke-width: 1.75), optically aligned with gap: 8px.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 2px 4px rgba(15, 19, 26, 0.14), 0 10px 24px rgba(37, 99, 235, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #3575FF 0%, #2563EB 100%); box-shadow: 0 1px 2px rgba(15, 19, 26, 0.14), 0 6px 16px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.26); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.80); backdrop-filter: blur(12px); border: 1px solid rgba(15, 19, 26, 0.10); box-shadow: 0 1px 2px rgba(15, 19, 26, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(60% 48% at 50% 0%, rgba(37, 99, 235, 0.10), transparent 72%)",
+      "glassPanelCss": "background: rgba(255, 255, 255, 0.74); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.58); box-shadow: 0 12px 32px rgba(15, 19, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);",
+      "tonalElevation": "Separate sections via soft OKLCH tonal steps (#F8F9FB -> #FFFFFF -> #EFF2F7 -> #0D1117) and soft ambient shadow rather than heavy 1px grid lines.",
+      "concentricRadiusRule": "Outer container radius = inner control radius + container padding (e.g. 22px card with 10px padding -> 12px inner panel; 16px segmented track -> 12px active pill with 4px padding).",
+      "oklchNote": "Canvas oklch(0.98 0.004 255), surface-alt oklch(0.95 0.008 255), ink oklch(0.18 0.015 260) — subtly cool-tinted neutral harmony."
+    },
+    "motionSignature": {
+      "activePillCss": "Sliding active-pill indicator inside segmented tabs using transform + 220ms cubic-bezier(0.22, 1, 0.36, 1).",
+      "staggerEntranceCss": "Gentle upward reveal (translateY(12px) -> 0, opacity 0 -> 1, 380ms cubic-bezier(0.22, 1, 0.36, 1), 60ms stagger, <= 450ms total) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide or Phosphor single-weight icons (16px-18px, stroke-width: 1.75), optically aligned with gap: 8px."
+    },
+    "typography": {
+      "displayFont": "Plus Jakarta Sans",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    },
+    "radii": {
+      "sm": "10px",
+      "md": "16px",
+      "lg": "22px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "104px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "160ms",
+      "durationBase": "280ms",
+      "philosophy": "Effortless, tactile micro-motion: sliding active pills, specular hover lift, 0.97 press compression, and gentle <= 450ms staggered reveals."
+    },
+    "antiPatterns": [
+      "No harsh 0px-2px boxy buttons, heavy black borders, or flat zero-elevation CTA rectangles",
+      "No purple/pink neon gradients, glowing orbs, or cluttered 3-card icon boilerplate",
+      "No 4-column stat strips, 01-04 indexed lists, dot-chained mono eyebrows, or LLM brochure slogans",
+      "No broken concentric radii (inner corners larger than parent container) or duplicate hero imagery"
+    ],
+    "signatureDetails": [
+      "Airy OKLCH-tinted #F8F9FB canvas with subtle 10% ambient cobalt light wash and soft tonal elevation",
+      "Tactile 3D specular pill CTAs (top 1px inner highlight, layered soft shadow, 16px Lucide icon, 0.97 press detent)",
+      "Concentric 22px squircle containers paired with a frosted obsidian (#0D1117) interactive showcase stage"
+    ]
+  },
+  {
     "id": "organic-studio",
     "name": "Organic Studio",
     "tagline": "Warm gallery paper, sculptural condensed serif display type, a deep forest-espresso contrast stage, and tactile icon-paired pill controls.",
@@ -24,14 +109,27 @@
       "ink": "#F4F1EA",
       "muted": "#9CA8A1",
       "border": "#2A3832",
-      "rule": "Anchor the focal 3D or media centerpiece inside this deep forest-espresso band so the warm paper canvas hits a dramatic polarity climax."
+      "rule": "Anchor the focal visual or interactive stage inside this deep forest-espresso band so the warm paper canvas hits a dramatic polarity climax."
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "Pair with a crisp 16px-18px inline SVG or Lucide icon inside a subtle circular badge or 8px gap.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 20px rgba(22, 25, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);",
+      "iconSpec": "16px-18px Lucide/Phosphor icon (stroke-width: 1.75) aligned with 8px gap.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 4px rgba(22, 25, 23, 0.14), 0 10px 24px rgba(30, 58, 47, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 6px rgba(22, 25, 23, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.16); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 180ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #274A3C 0%, #1E3A2F 100%); box-shadow: 0 1px 2px rgba(22, 25, 23, 0.14), 0 6px 16px rgba(30, 58, 47, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(12px); border: 1px solid rgba(22, 25, 23, 0.12); box-shadow: 0 1px 2px rgba(22, 25, 23, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.78); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 46% at 50% 0%, rgba(30, 58, 47, 0.08), transparent 72%)",
+      "glassPanelCss": "background: rgba(247, 245, 240, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 12px 30px rgba(22, 25, 23, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);",
+      "tonalElevation": "Separate sections via warm OKLCH linen steps (#F7F5F0 -> #FFFFFF -> #EDE9E0 -> #121916) rather than hard rules.",
+      "concentricRadiusRule": "Pair 24px outer media/card corners with 14px-16px inner controls (outer = inner + padding).",
+      "oklchNote": "Warm paper oklch(0.97 0.008 90) paired with botanical charcoal oklch(0.20 0.015 155)."
+    },
+    "motionSignature": {
+      "activePillCss": "Fluid sliding active-pill tab highlight (220ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "Soft upward settle (translateY(12px) -> 0, 400ms cubic-bezier(0.22, 1, 0.36, 1)) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide or Phosphor 16px-18px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Cormorant Garamond",
@@ -43,9 +141,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     },
     "radii": {
-      "sm": "6px",
-      "md": "12px",
-      "lg": "20px",
+      "sm": "10px",
+      "md": "16px",
+      "lg": "24px",
       "pill": "9999px"
     },
     "spacing": {
@@ -57,25 +155,25 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "160ms",
       "durationBase": "320ms",
-      "philosophy": "Choreographed mask reveals, tactile pill physics (scale 0.97 on press), and smooth drag inertia on 3D stages; honor prefers-reduced-motion."
+      "philosophy": "Choreographed mask reveals, tactile pill physics (scale 0.97 on press), and smooth inertia; honor prefers-reduced-motion."
     },
     "antiPatterns": [
       "No purple gradients, glowing neon orbs, or centered 3-column icon cards",
-      "No flat unstyled colored rectangle buttons without hover physics or icon pairing",
-      "No 4-column stat strips, 01-04 indexed lists, dot-chained mono eyebrows ('City · Model · Batch 04'), or repeated ALL-CAPS eyebrow labels",
+      "No flat unstyled colored rectangle buttons without hover physics or specular depth",
+      "No 4-column stat strips, 01-04 indexed lists, dot-chained mono eyebrows, or repeated ALL-CAPS eyebrow labels",
       "No toy procedural Three.js trees/buildings/furniture, 3-cube 2D canvas placeholders, or duplicate hero photography reused in lower sections",
       "No cargo-cult Google Reviews star bars on off-domain brands, no floating '+' hotspots over empty backgrounds, and no boxed app-icon header logos"
     ],
     "signatureDetails": [
-      "Warm #F7F5F0 paper canvas paired with a deep #121916 forest-espresso showcase contrast band and translucent adaptive sticky header",
+      "Warm #F7F5F0 paper canvas paired with a deep #121916 forest-espresso showcase contrast band and frosted adaptive sticky header",
       "Sculptural oversized serif display type (68px-104px, text-wrap: balance) with tight negative tracking",
-      "Tactile pill buttons with top specular highlight, 16px SVG icon pairing, 0.97 press scale, and clean standalone wordmark"
+      "Tactile 3D specular pill buttons with 16px SVG icon pairing, 0.97 press scale, and clean standalone wordmark"
     ]
   },
   {
     "id": "swiss-editorial",
     "name": "Swiss Editorial",
-    "tagline": "Warm archival paper, commanding 72px-112px serif display type, a deep charcoal contrast stage, and restrained vermilion accents.",
+    "tagline": "Warm archival paper, commanding 72px-112px serif display type, a deep charcoal contrast stage, and tactile vermilion pill accents.",
     "domains": ["editorial", "publishing", "fintech", "developer-tools", "saas", "ai", "legal", "consulting", "agency", "news"],
     "tones": ["editorial", "minimal", "authoritative", "refined", "timeless", "light"],
     "mode": "light",
@@ -101,10 +199,23 @@
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "16px directional arrow or command glyph aligned 8px from label with subtle horizontal shift on hover.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 6px 18px rgba(200, 55, 29, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);",
+      "iconSpec": "16px Lucide directional arrow (stroke-width: 1.75) aligned 8px from label.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 2px 4px rgba(17, 17, 16, 0.14), 0 8px 20px rgba(200, 55, 29, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: 0 1px 3px rgba(17, 17, 16, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #DA4327 0%, #C8371D 100%); box-shadow: 0 1px 3px rgba(17, 17, 16, 0.14), 0 5px 14px rgba(200, 55, 29, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.74); backdrop-filter: blur(12px); border: 1px solid rgba(17, 17, 16, 0.12); box-shadow: 0 1px 2px rgba(17, 17, 16, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.80); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(55% 44% at 50% 0%, rgba(200, 55, 29, 0.08), transparent 72%)",
+      "glassPanelCss": "background: rgba(246, 244, 239, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 10px 28px rgba(17, 17, 16, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);",
+      "tonalElevation": "Alternate archival paper (#F6F4EF), pure crisp sheets (#FFFFFF), and warm stone (#ECE8DF) before pivoting to charcoal (#141413).",
+      "concentricRadiusRule": "Keep 18px outer frame corners paired with 10px-12px inner controls (outer = inner + padding).",
+      "oklchNote": "Archival paper oklch(0.965 0.008 85) with deep ink oklch(0.17 0.005 85)."
+    },
+    "motionSignature": {
+      "activePillCss": "Crisp sliding pill indicator (200ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "Restrained 340ms upward settle (translateY(10px) -> 0) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Instrument Serif",
@@ -116,9 +227,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     },
     "radii": {
-      "sm": "2px",
-      "md": "6px",
-      "lg": "12px",
+      "sm": "8px",
+      "md": "12px",
+      "lg": "18px",
       "pill": "9999px"
     },
     "spacing": {
@@ -130,7 +241,7 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "140ms",
       "durationBase": "240ms",
-      "philosophy": "Crisp editorial transitions with zero bounce; let typography, negative space, and interactive state shifts hold tension."
+      "philosophy": "Crisp editorial transitions with zero bounce; let typography, negative space, and tactile state shifts hold tension."
     },
     "antiPatterns": [
       "No purple gradients, glowing orbs, or centered 3-column icon cards",
@@ -140,25 +251,25 @@
       "No toy procedural 3D boxes/spheres, fake 3-cube 2D canvas drawings, or unlabeled photo hotspot clutter"
     ],
     "signatureDetails": [
-      "Oversized display H1 (68px-104px, >= 4x body size) anchored directly on open warm paper",
-      "One full-bleed warm charcoal (#141413) interactive 3D/canvas showcase band breaking the light editorial rhythm",
-      "Tactile vermilion pill action paired with crisp inline SVG icon and hover lift"
+      "Oversized display H1 (68px-104px, >= 4x body size, text-wrap: balance) anchored directly on warm paper",
+      "One full-bleed warm charcoal (#141413) interactive showcase band breaking the light editorial rhythm",
+      "Tactile specular vermilion pill action paired with crisp 16px SVG icon and hover lift"
     ]
   },
   {
     "id": "architectural-mono",
     "name": "Architectural Mono",
-    "tagline": "Stark gallery white, deep carbon ink, an obsidian technical stage band, and international cobalt precision.",
+    "tagline": "Airy gallery white, deep carbon ink, a frosted obsidian technical stage, rounded tactile cobalt pills, and zero clutter.",
     "domains": ["developer-tools", "infrastructure", "ai", "hardware", "robotics", "systems", "cloud", "database", "architecture"],
     "tones": ["minimal", "technical", "precise", "architectural", "clean", "light"],
     "mode": "light",
     "palette": {
       "bg": "#FFFFFF",
-      "surface": "#F5F6F8",
-      "surfaceAlt": "#EBEEF2",
+      "surface": "#F5F7FA",
+      "surfaceAlt": "#EAEFF5",
       "text": "#0A0B0D",
       "textMuted": "#4B525E",
-      "border": "#D4D9E1",
+      "border": "#D8DEE8",
       "accent": "#0047FF",
       "accentText": "#FFFFFF",
       "danger": "#DC2626",
@@ -170,14 +281,27 @@
       "ink": "#F4F6FA",
       "muted": "#93A0B4",
       "border": "#242C3A",
-      "rule": "Use a crisp obsidian stage band for the interactive 3D schematic or live system canvas."
+      "rule": "Use a rounded frosted obsidian stage band for the interactive live telemetry or system canvas."
     },
     "tactileButton": {
-      "shape": "rounded",
-      "iconSpec": "16px geometric arrow or terminal glyph with crisp 1px outer ring and physical press detent.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 71, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);",
+      "shape": "pill",
+      "iconSpec": "16px Lucide/Phosphor arrow or terminal glyph (stroke-width: 1.75) with crisp specular highlight and 0.97 press detent.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 2px 4px rgba(10, 11, 13, 0.14), 0 10px 24px rgba(0, 71, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 6px; box-shadow: 0 1px 2px rgba(10, 11, 13, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #1E60FF 0%, #0047FF 100%); box-shadow: 0 1px 2px rgba(10, 11, 13, 0.14), 0 6px 16px rgba(0, 71, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(12px); border: 1px solid rgba(10, 11, 13, 0.12); box-shadow: 0 1px 2px rgba(10, 11, 13, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.86); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 45% at 62% 10%, rgba(0, 71, 255, 0.09), transparent 72%)",
+      "glassPanelCss": "background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(10, 11, 13, 0.08); box-shadow: 0 12px 32px rgba(10, 11, 13, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.80);",
+      "tonalElevation": "Rely on crisp white-to-cool-stone tonal planes (#FFFFFF -> #F5F7FA -> #0B0D12) and concentric rounded stages rather than harsh 1px grids.",
+      "concentricRadiusRule": "Pair 20px outer console containers with 12px inner panels or 9999px pill controls (outer = inner + padding).",
+      "oklchNote": "Cool-tinted neutral surfaces oklch(0.97 0.005 250) with deep carbon oklch(0.14 0.006 255)."
+    },
+    "motionSignature": {
+      "activePillCss": "Sliding segmented tab indicator (200ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "Tight 320ms upward settle (translateY(10px) -> 0) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Archivo",
@@ -189,9 +313,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     },
     "radii": {
-      "sm": "2px",
-      "md": "6px",
-      "lg": "10px",
+      "sm": "8px",
+      "md": "14px",
+      "lg": "20px",
       "pill": "9999px"
     },
     "spacing": {
@@ -200,27 +324,27 @@
       "containerMax": "1280px"
     },
     "motion": {
-      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
-      "durationFast": "110ms",
-      "durationBase": "190ms",
-      "philosophy": "Direct, zero-overshoot state changes built for engineering clarity and tactile responsiveness."
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "120ms",
+      "durationBase": "220ms",
+      "philosophy": "Direct, zero-overshoot tactile transitions built for engineering clarity."
     },
     "antiPatterns": [
-      "No generic dark-slate dev-tool clone boxes with glowing accents",
+      "No generic dark-slate dev-tool clone boxes with glowing purple accents",
       "No repeated ALL-CAPS micro-eyebrow labels above every heading",
       "No 01-04 numbered feature rows or 4-column KPI strips under the hero",
-      "No nested bordered containers or dead static CSS charts"
+      "No nested bordered containers, flat zero-shadow rectangular buttons, or dead static CSS charts"
     ],
     "signatureDetails": [
-      "High-impact geometric sans H1 (64px-88px) set tight directly on gallery white",
-      "Full-bleed obsidian stage housing a real interactive 3D/canvas explorer",
-      "Open typographic feature spreads with zero card chrome and strict 62ch prose measure"
+      "High-impact balanced geometric sans H1 (56px-84px) set on airy white with subtle ambient light wash",
+      "Rounded 20px obsidian interactive console housing live mode-switched telemetry",
+      "Open typographic feature spreads with soft tonal elevation and strict 62ch prose measure"
     ]
   },
   {
     "id": "obsidian-terminal",
     "name": "Obsidian Studio",
-    "tagline": "Layered studio obsidian with directional light depth, a warm light contrast band, and tactile amber controls.",
+    "tagline": "Layered studio obsidian with directional light depth, frosted glass elevation, a warm light contrast band, and tactile specular amber pills.",
     "domains": ["developer-tools", "infrastructure", "security", "devtools", "cli", "database", "gaming", "audio"],
     "tones": ["dark", "studio", "engineered", "dramatic", "sharp"],
     "mode": "dark",
@@ -245,11 +369,24 @@
       "rule": "Break dark-mode monotony with one tactile warm-stone light editorial or specification band."
     },
     "tactileButton": {
-      "shape": "rounded",
-      "iconSpec": "16px crisp SVG icon with 1px inner top specular highlight and warm ambient hover glow.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 22px rgba(229, 169, 60, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);",
+      "shape": "pill",
+      "iconSpec": "16px Lucide/Phosphor icon (stroke-width: 1.75) with crisp top specular edge and warm amber lift.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(229, 169, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28); transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms ease, background-color 150ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #F0BC56 0%, #E5A93C 100%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.42), 0 6px 18px rgba(229, 169, 60, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.34); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 46% at 50% 0%, rgba(229, 169, 60, 0.10), transparent 72%)",
+      "glassPanelCss": "background: rgba(18, 22, 28, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);",
+      "tonalElevation": "Step dark surfaces softly via luminance (#0B0D10 -> #12161C -> #191F27) with subtle 1px top specular highlights instead of thick boxes.",
+      "concentricRadiusRule": "Pair 18px-20px outer studio panels with 10px-12px inner displays or 9999px pill triggers.",
+      "oklchNote": "Deep obsidian oklch(0.15 0.008 255) paired with warm stone oklch(0.95 0.008 85)."
+    },
+    "motionSignature": {
+      "activePillCss": "Smooth sliding pill tab highlight (200ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "340ms upward entrance (translateY(12px) -> 0) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Space Grotesk",
@@ -261,9 +398,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     },
     "radii": {
-      "sm": "4px",
-      "md": "6px",
-      "lg": "10px",
+      "sm": "8px",
+      "md": "14px",
+      "lg": "20px",
       "pill": "9999px"
     },
     "spacing": {
@@ -272,9 +409,9 @@
       "containerMax": "1280px"
     },
     "motion": {
-      "easing": "cubic-bezier(0.2, 0, 0, 1)",
-      "durationFast": "120ms",
-      "durationBase": "220ms",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "140ms",
+      "durationBase": "240ms",
       "philosophy": "Crisp interactive state transitions and smooth WebGL/canvas motion; zero ambient floating purple blobs."
     },
     "antiPatterns": [
@@ -284,15 +421,15 @@
       "No purple/cyan neon radial glows or dead static CSS charts"
     ],
     "signatureDetails": [
-      "Directional studio depth reserved for a single focal interactive 3D/canvas workspace",
-      "Bold 56px-80px open display typography paired with one warm-light contrast band",
-      "Tactile amber controls with inner specular edge and 0.97 active press"
+      "Directional studio depth and frosted dark panels reserved for a single focal interactive workspace",
+      "Bold 56px-80px balanced display typography paired with one warm-light contrast band",
+      "Tactile specular amber pill controls with 0.97 active press compression"
     ]
   },
   {
     "id": "paper-atelier",
     "name": "Paper Atelier",
-    "tagline": "Tactile linen neutrals and deep botanical forest green built for calm, durable products.",
+    "tagline": "Tactile linen neutrals, soft 22px rounded surfaces, and deep botanical forest green built for calm, durable products.",
     "domains": ["climate", "sustainability", "craft", "finance", "banking", "education", "nonprofit", "wellness"],
     "tones": ["warm", "calm", "trustworthy", "editorial", "organic"],
     "mode": "light",
@@ -318,10 +455,23 @@
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "16px organic arrow or leaf/spark line icon with smooth hover translate.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 20px rgba(27, 67, 50, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);",
+      "iconSpec": "16px Lucide arrow or leaf line icon (stroke-width: 1.75) with smooth hover translate.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 4px rgba(24, 33, 28, 0.14), 0 10px 24px rgba(27, 67, 50, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.24);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 6px rgba(24, 33, 28, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.14); transition: transform 180ms cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 180ms ease, background-color 180ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #245741 0%, #1B4332 100%); box-shadow: 0 1px 3px rgba(24, 33, 28, 0.14), 0 6px 16px rgba(27, 67, 50, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.20); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(24, 33, 28, 0.11); box-shadow: 0 1px 2px rgba(24, 33, 28, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.84); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 46% at 50% 0%, rgba(27, 67, 50, 0.09), transparent 72%)",
+      "glassPanelCss": "background: rgba(250, 248, 245, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.56); box-shadow: 0 10px 28px rgba(24, 33, 28, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72);",
+      "tonalElevation": "Separate sections via soft linen tones (#FAF8F5 -> #FFFFFF -> #EFECE5 -> #13241C).",
+      "concentricRadiusRule": "Pair 22px outer containers with 12px-14px nested elements (outer = inner + padding).",
+      "oklchNote": "Warm linen oklch(0.98 0.006 85) with forest ink oklch(0.22 0.02 155)."
+    },
+    "motionSignature": {
+      "activePillCss": "Sliding botanical pill indicator (220ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "380ms gentle upward settle with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Newsreader",
@@ -333,9 +483,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap"
     },
     "radii": {
-      "sm": "4px",
-      "md": "8px",
-      "lg": "14px",
+      "sm": "10px",
+      "md": "16px",
+      "lg": "22px",
       "pill": "9999px"
     },
     "spacing": {
@@ -344,10 +494,10 @@
       "containerMax": "1200px"
     },
     "motion": {
-      "easing": "cubic-bezier(0.25, 0.8, 0.25, 1)",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "160ms",
       "durationBase": "280ms",
-      "philosophy": "Unhurried, natural deceleration with responsive interactive states."
+      "philosophy": "Unhurried, natural deceleration with responsive tactile states."
     },
     "antiPatterns": [
       "No purple gradients or saturated lime-green eco cliches",
@@ -355,15 +505,15 @@
       "No flat dead buttons or fake static gauges"
     ],
     "signatureDetails": [
-      "Expressive optical-size Newsreader headlines (60px-88px) with 60ch-65ch prose",
+      "Expressive optical-size Newsreader headlines (60px-88px, text-wrap: balance) with 60ch-65ch prose",
       "Full-bleed deep botanical contrast band for interactive storytelling",
-      "Tactile forest-green pill actions with crisp white contrast"
+      "Tactile specular forest-green pill actions with crisp white contrast"
     ]
   },
   {
     "id": "hardware-manual",
     "name": "Hardware Manual",
-    "tagline": "Warm archival stone, machined carbon ink, full-bleed anodized titanium showcase bands, and Braun/Teenage Engineering international orange precision.",
+    "tagline": "Warm archival stone, machined carbon ink, full-bleed anodized titanium showcase bands, soft milled corners, and Braun/Teenage Engineering international orange.",
     "domains": ["hardware", "manufacturing", "logistics", "enterprise", "automotive", "aerospace", "industrial", "electronics", "camera"],
     "tones": ["industrial", "utilitarian", "bold", "structured", "raw", "precision", "light"],
     "mode": "light",
@@ -389,10 +539,23 @@
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "Milled tactile pill or chamfered trigger paired with a 16px precision chevron/dot indicator—never plain stacked black-and-white rectangular boxes.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 22px rgba(232, 74, 39, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
+      "iconSpec": "16px Lucide/Phosphor chevron or hardware dot indicator (stroke-width: 1.75) inside a milled specular pill—never plain stacked black-and-white rectangles.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 2px 5px rgba(17, 18, 20, 0.16), 0 10px 24px rgba(232, 74, 39, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.30);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 6px rgba(17, 18, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #F45B38 0%, #E84A27 100%); box-shadow: 0 1px 3px rgba(17, 18, 20, 0.16), 0 6px 16px rgba(232, 74, 39, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.26); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(17, 18, 20, 0.12); box-shadow: 0 1px 2px rgba(17, 18, 20, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(56% 44% at 50% 0%, rgba(232, 74, 39, 0.08), transparent 72%)",
+      "glassPanelCss": "background: rgba(243, 241, 236, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 12px 28px rgba(17, 18, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.70);",
+      "tonalElevation": "Alternate tactile archival stone (#F3F1EC) and anodized dark titanium (#0D0F12) with milled 18px corners.",
+      "concentricRadiusRule": "Pair 18px outer hardware frames with 10px-12px inner gauges or 9999px milled pill controls.",
+      "oklchNote": "Warm ceramic stone oklch(0.955 0.008 85) with carbon ink oklch(0.18 0.006 250)."
+    },
+    "motionSignature": {
+      "activePillCss": "Calibrated sliding pill switch (190ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "Crisp 320ms upward settle with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Archivo",
@@ -404,9 +567,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     },
     "radii": {
-      "sm": "2px",
-      "md": "6px",
-      "lg": "12px",
+      "sm": "8px",
+      "md": "14px",
+      "lg": "18px",
       "pill": "9999px"
     },
     "spacing": {
@@ -415,9 +578,9 @@
       "containerMax": "1320px"
     },
     "motion": {
-      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
-      "durationFast": "110ms",
-      "durationBase": "200ms",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "120ms",
+      "durationBase": "220ms",
       "philosophy": "Calibrated mechanical detents and deliberate full-bleed material transitions; zero bouncy SaaS gimmicks."
     },
     "antiPatterns": [
@@ -428,8 +591,8 @@
     ],
     "signatureDetails": [
       "Full-bleed photographic/3D product stage (>= 75% viewport) alternating warm archival stone (#F3F1EC) and anodized titanium (#0D0F12)",
-      "International signal orange (#E84A27) reserved strictly for the single primary action and precision calibration markers",
-      "Monumental balanced display type (text-wrap: balance) with quiet architectural spec rails"
+      "International signal orange (#E84A27) specular pill trigger reserved for the single primary action",
+      "Monumental balanced display type (text-wrap: balance) with milled concentric 18px containers"
     ]
   },
   {
@@ -461,10 +624,23 @@
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "Precision-milled tactile pill with subtle specular top edge and 16px directional icon—keep to one dominant CTA per viewport.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 10px 26px rgba(232, 74, 39, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
+      "iconSpec": "16px Lucide/Phosphor directional icon (stroke-width: 1.75) inside a milled specular pill—keep to one dominant CTA per viewport.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.50), 0 12px 28px rgba(232, 74, 39, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.32);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #F45B38 0%, #E84A27 100%); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(232, 74, 39, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.26); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(60% 48% at 50% 0%, rgba(232, 74, 39, 0.11), transparent 72%)",
+      "glassPanelCss": "background: rgba(21, 24, 28, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.09);",
+      "tonalElevation": "Separate machined aluminum surfaces via subtle luminance elevation and frosted specular edges instead of stark boxes.",
+      "concentricRadiusRule": "Pair 20px outer studio frames with 12px inner panels or 9999px milled pill triggers.",
+      "oklchNote": "Anodized obsidian oklch(0.15 0.006 255) paired with archival stone oklch(0.95 0.008 85)."
+    },
+    "motionSignature": {
+      "activePillCss": "Weighted sliding pill switch (200ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "340ms upward settle with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Archivo",
@@ -476,9 +652,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     },
     "radii": {
-      "sm": "2px",
-      "md": "6px",
-      "lg": "12px",
+      "sm": "8px",
+      "md": "14px",
+      "lg": "20px",
       "pill": "9999px"
     },
     "spacing": {
@@ -487,7 +663,7 @@
       "containerMax": "1320px"
     },
     "motion": {
-      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "120ms",
       "durationBase": "220ms",
       "philosophy": "Weighted mechanical response, dramatic full-bleed photographic lighting, and crisp acoustic/telemetry state shifts."
@@ -500,14 +676,14 @@
     ],
     "signatureDetails": [
       "Edge-to-edge dark studio photography (100svh) where the physical object commands >= 75% of desktop and mobile first-screen area",
-      "Single international orange (#E84A27) tactile trigger paired with quiet technical hairline specifications",
+      "Single international orange (#E84A27) specular pill trigger paired with frosted dark controls",
       "Warm archival stone (#F1EEE8) contrast band for acoustic measurements, material tolerances, and cutaway details"
     ]
   },
   {
     "id": "nocturne-luxury",
     "name": "Nocturne Luxury",
-    "tagline": "Warm pitch obsidian, understated espresso depth, an ivory lookbook band, and brushed champagne brass.",
+    "tagline": "Warm pitch obsidian, understated espresso depth, frosted smoked-glass surfaces, an ivory lookbook band, and brushed champagne brass.",
     "domains": ["luxury", "hospitality", "fashion", "portfolio", "creative", "studio", "real-estate"],
     "tones": ["luxury", "dark", "editorial", "dramatic", "refined"],
     "mode": "dark",
@@ -533,10 +709,23 @@
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "16px hairline arrow inside a subtle brass border ring.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 10px 26px rgba(198, 167, 110, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);",
+      "iconSpec": "16px Lucide hairline arrow (stroke-width: 1.75) inside a warm champagne specular pill.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(198, 167, 110, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-color 220ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #D5B982 0%, #C6A76E 100%); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.34); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, filter 200ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(245, 241, 232, 0.06); backdrop-filter: blur(14px); border: 1px solid rgba(245, 241, 232, 0.14); box-shadow: inset 0 1px 0 rgba(245, 241, 232, 0.10); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 46% at 50% 0%, rgba(198, 167, 110, 0.10), transparent 72%)",
+      "glassPanelCss": "background: rgba(23, 21, 19, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(245, 241, 232, 0.09); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(245, 241, 232, 0.08);",
+      "tonalElevation": "Separate pitch obsidian and espresso tones through directional lighting and smoked glass rather than hard lines.",
+      "concentricRadiusRule": "Pair 22px editorial frames with 12px-14px inner controls (outer = inner + padding).",
+      "oklchNote": "Warm obsidian oklch(0.15 0.006 60) with champagne ivory oklch(0.95 0.012 80)."
+    },
+    "motionSignature": {
+      "activePillCss": "Unhurried sliding pill highlight (260ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "420ms gentle upward reveal with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Cormorant Garamond",
@@ -548,9 +737,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap"
     },
     "radii": {
-      "sm": "2px",
-      "md": "6px",
-      "lg": "12px",
+      "sm": "10px",
+      "md": "16px",
+      "lg": "22px",
       "pill": "9999px"
     },
     "spacing": {
@@ -562,7 +751,7 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "durationFast": "200ms",
       "durationBase": "360ms",
-      "philosophy": "Slow, deliberate editorial pacing with tactile hotspot reveals and smooth scroll choreography."
+      "philosophy": "Slow, deliberate editorial pacing with tactile reveals and smooth scroll choreography."
     },
     "antiPatterns": [
       "No cold blue-black SaaS dashboards or glowing purple blurs",
@@ -572,13 +761,13 @@
     "signatureDetails": [
       "Monumental serif display headlines (72px-112px, text-wrap: balance) with generous vertical breathing room",
       "Full-bleed editorial photography with unique assets per section and clean unobstructed framing",
-      "Warm champagne pill triggers with tactile press feedback"
+      "Warm champagne specular pill triggers with tactile press feedback"
     ]
   },
   {
     "id": "clinical-precision",
     "name": "Clinical Precision",
-    "tagline": "Crisp alabaster canvas, disciplined cobalt accents, a deep slate interactive band, and effortless legibility.",
+    "tagline": "Crisp alabaster canvas, soft 20px rounded cards, disciplined cobalt specular pills, a deep slate interactive band, and effortless legibility.",
     "domains": ["healthcare", "biotech", "saas", "analytics", "b2b", "compliance", "hr", "productivity"],
     "tones": ["clinical", "clean", "trustworthy", "minimal", "modern"],
     "mode": "light",
@@ -603,11 +792,24 @@
       "rule": "Frame interactive diagnostic workflows or data simulations in this deep slate contrast band."
     },
     "tactileButton": {
-      "shape": "rounded",
-      "iconSpec": "16px clean stroke icon with subtle cobalt elevation on hover.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 82, 186, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);",
+      "shape": "pill",
+      "iconSpec": "16px Lucide stroke icon (stroke-width: 1.75) with crisp cobalt specular elevation.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 2px 4px rgba(15, 23, 42, 0.14), 0 10px 24px rgba(15, 82, 186, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 8px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16); transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms ease, background-color 150ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #1A62D0 0%, #0F52BA 100%); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14), 0 6px 16px rgba(15, 82, 186, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); border: 1px solid rgba(15, 23, 42, 0.10); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.88); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 46% at 50% 0%, rgba(15, 82, 186, 0.09), transparent 72%)",
+      "glassPanelCss": "background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.62); box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.78);",
+      "tonalElevation": "Separate diagnostic panels via alabaster-to-white tonal lifts (#F8FAFC -> #FFFFFF -> #F1F5F9) rather than heavy grids.",
+      "concentricRadiusRule": "Pair 20px outer cards with 12px nested controls (outer = inner + padding).",
+      "oklchNote": "Clinical alabaster oklch(0.985 0.004 250) with deep slate ink oklch(0.20 0.025 260)."
+    },
+    "motionSignature": {
+      "activePillCss": "Sliding pill indicator (200ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "340ms upward settle with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Plus Jakarta Sans",
@@ -619,9 +821,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
     },
     "radii": {
-      "sm": "4px",
-      "md": "8px",
-      "lg": "12px",
+      "sm": "8px",
+      "md": "14px",
+      "lg": "20px",
       "pill": "9999px"
     },
     "spacing": {
@@ -630,9 +832,9 @@
       "containerMax": "1280px"
     },
     "motion": {
-      "easing": "cubic-bezier(0.2, 0, 0, 1)",
-      "durationFast": "130ms",
-      "durationBase": "220ms",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "140ms",
+      "durationBase": "240ms",
       "philosophy": "Predictable, tactile feedback prioritizing scannability and reduced-motion support."
     },
     "antiPatterns": [
@@ -642,14 +844,14 @@
     ],
     "signatureDetails": [
       "Clean alabaster-to-deep-slate contrast band for interactive product proof",
-      "Tactile cobalt actions with subtle top highlight and press detent",
+      "Tactile specular cobalt pill actions with top highlight and 0.97 press detent",
       "Strict 60ch-68ch prose measure on all narrative copy"
     ]
   },
   {
     "id": "warm-terracotta",
     "name": "Warm Terracotta",
-    "tagline": "Sunlit sand canvas, clay surfaces, a deep espresso showcase band, and terracotta tactile pills.",
+    "tagline": "Sunlit sand canvas, clay surfaces, soft 24px rounded containers, a deep espresso showcase band, and terracotta specular pills.",
     "domains": ["consumer", "food", "hospitality", "ecommerce", "wellness", "social", "travel", "lifestyle", "creative", "indie"],
     "tones": ["warm", "friendly", "human", "inviting", "tactile", "bold"],
     "mode": "light",
@@ -671,14 +873,27 @@
       "ink": "#FBF7F2",
       "muted": "#C2B2A6",
       "border": "#3E2E26",
-      "rule": "Anchor the interactive product gallery or configurator modal trigger inside this warm espresso band."
+      "rule": "Anchor the interactive product gallery or configurator trigger inside this warm espresso band."
     },
     "tactileButton": {
       "shape": "pill",
-      "iconSpec": "16px rounded stroke icon with warm tactile shadow lift on hover.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 20px rgba(184, 74, 39, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);",
+      "iconSpec": "16px Lucide/Phosphor rounded stroke icon (stroke-width: 1.75) with warm specular shadow lift.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 2px 5px rgba(35, 26, 21, 0.14), 0 10px 24px rgba(184, 74, 39, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 5px rgba(35, 26, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #CA5733 0%, #B84A27 100%); box-shadow: 0 1px 3px rgba(35, 26, 21, 0.14), 0 6px 16px rgba(184, 74, 39, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(35, 26, 21, 0.11); box-shadow: 0 1px 2px rgba(35, 26, 21, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.84); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 46% at 50% 0%, rgba(184, 74, 39, 0.09), transparent 72%)",
+      "glassPanelCss": "background: rgba(251, 247, 242, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.58); box-shadow: 0 12px 28px rgba(35, 26, 21, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.74);",
+      "tonalElevation": "Separate sunlit sand (#FBF7F2), crisp cards (#FFFFFF), clay (#F2E9DF), and espresso (#1F1612) via warm tonal lifts.",
+      "concentricRadiusRule": "Pair 24px outer media cards with 14px-16px nested controls (outer = inner + padding).",
+      "oklchNote": "Sunlit sand oklch(0.975 0.01 70) with warm espresso ink oklch(0.22 0.02 45)."
+    },
+    "motionSignature": {
+      "activePillCss": "Warm sliding pill switcher (220ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "380ms gentle upward reveal with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
       "displayFont": "Fraunces",
@@ -690,9 +905,9 @@
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400&display=swap"
     },
     "radii": {
-      "sm": "6px",
-      "md": "10px",
-      "lg": "16px",
+      "sm": "10px",
+      "md": "16px",
+      "lg": "24px",
       "pill": "9999px"
     },
     "spacing": {
@@ -714,7 +929,7 @@
     "signatureDetails": [
       "Commanding optical-size Fraunces display headlines (64px-92px, text-wrap: balance) on warm sand",
       "Full-bleed sand-to-espresso contrast band with bespoke photography (hotspots optional only when anchored directly on a physical subject)",
-      "Generous tactile pill buttons (44px+) paired with inline SVG icons"
+      "Generous tactile specular pill buttons (44px+) paired with 16px Lucide/Phosphor icons"
     ]
   }
 ]

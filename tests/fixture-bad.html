@@ -120,12 +120,48 @@
     .hero-cta {
       display: inline-block;
       padding: 12px 26px;
-      border-radius: 9999px;
+      border-radius: 0px;
       background: #ffffff;
       color: #4f46e5;
       font-weight: 700;
       font-size: 14px;
       text-decoration: none;
+      border: none;
+      box-shadow: none;
+    }
+    .hero-cta:focus, .hero-cta:focus-visible {
+      outline: none;
+    }
+    .circus-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .circus-glow {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.55);
+      color: #ffffff;
+      font-size: 12px;
+      box-shadow: 0 0 42px rgba(236, 72, 153, 0.72);
+    }
+    .trapped-dialog {
+      display: none;
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: 320px;
+      height: 160px;
+      padding: 20px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      z-index: 999;
+    }
+    .trapped-dialog.open {
+      display: block;
     }
     .stat-strip {
       max-width: 1200px;
@@ -158,6 +194,7 @@
     }
     .card.tall-card {
       min-height: 190px;
+      border-radius: 8px;
     }
     .card.alpha-card {
       background: rgba(255, 255, 255, 0.55);
@@ -168,7 +205,7 @@
       padding: 10px 12px;
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 18px;
       min-height: 64px;
     }
     .card h3 {
@@ -273,7 +310,20 @@
     <h1>Unleash Next-Gen AI-Powered Workflows</h1>
     <p id="wide-prose">Shaped by quiet light and tailored to autonomous cloud agents engineered to seamlessly orchestrate complex distributed workloads across enterprise teams without manual configuration overhead.</p>
     <a class="hero-cta" href="#start">Start Free Trial</a>
+    <a id="dead-hash-link" href="#" style="display:inline-block;margin-left:12px;color:#ffffff;font-size:14px;">Learn more</a>
+    <button type="button" id="placebo-btn" style="margin-left:12px;padding:10px 16px;background:#1e293b;color:#ffffff;border:none;cursor:pointer;">Placebo Export</button>
+    <button type="button" id="trapped-modal-trigger" style="margin-left:8px;padding:10px 16px;background:#0f172a;color:#ffffff;border:none;cursor:pointer;">Open Modal</button>
+    <div class="circus-row" aria-hidden="false">
+      <span class="circus-glow">Glow 1</span>
+      <span class="circus-glow">Glow 2</span>
+      <span class="circus-glow">Glow 3</span>
+      <span class="circus-glow">Glow 4</span>
+      <span class="circus-glow">Glow 5</span>
+    </div>
   </section>
+  <div id="trapped-modal" class="trapped-dialog" role="dialog" aria-modal="true" aria-label="Trapped dialog">
+    <p>This modal deliberately ignores the Escape key.</p>
+  </div>
 
   <section class="stat-strip" id="cliche-stats">
     <div class="stat-cell"><strong>18ms</strong><div>Latency</div></div>
@@ -349,5 +399,10 @@
     <p>Reusing the exact same primary photograph in a lower band.</p>
     <img id="duplicate-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Crect width='320' height='200' fill='%23334155'/%3E%3C/svg%3E" width="320" height="200" alt="Repeated studio monitor scene" style="margin-top: 12px;" />
   </section>
+  <script>
+    document.getElementById("trapped-modal-trigger")?.addEventListener("click", () => {
+      document.getElementById("trapped-modal")?.classList.add("open");
+    });
+  </script>
 </body>
 </html>

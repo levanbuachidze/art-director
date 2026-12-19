@@ -1,29 +1,28 @@
 # art-director
 
-Ruthless creative direction, domain-authentic compositional archetypes, live URL token extraction, and calibrated Playwright technical-hygiene auditing for coding agents (Claude Code, Codex, Antigravity).
+[![npm version](https://img.shields.io/npm/v/%40levanbuachidze%2Fart-director?style=flat-square&color=2563EB)](https://www.npmjs.com/package/@levanbuachidze/art-director)
+[![CI](https://img.shields.io/github/actions/workflow/status/levanbuachidze/art-director/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/levanbuachidze/art-director/actions)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F131A?style=flat-square)](./LICENSE)
 
-`art-director` stops LLM-generated websites from shipping as safe 50/50 Tailwind wireframes or checklist cargo-cult pages—eliminating 2023 AI slop (purple gradients, 3 centered icon cards), 2025/2026 AI slop (washed-out gray boxes, 4-stat strips, `01`–`04` lists, eyebrow spam, zero-hover buttons), and blind-test craft failures (off-domain Google Reviews on hardware/dev tools, floating `+` hotspots on empty walls, duplicate hero photography reused in lower sections, LLM brochure slogans, heading orphans, missing mobile nav triggers, and buried mobile hero media).
+**Fixes how AI-built websites look AND how they actually work — zero generic templates, zero effect circus, zero placebo buttons.**
+
+`art-director` is an open-source MCP server + CLI for coding agents (Claude Code, Cursor, Antigravity, Codex, Windsurf). It replaces sterile Tailwind wireframes, neon AI slop, and dead mock UI with minimalist tactile craft (`tactile-minimal` + 9 domain presets), flagship layout archetypes, a domain-routed UI library orchestrator (`get_craft_kit`), live URL token extraction (`extract_style`), and real Playwright visual + functional UX integrity auditing (`check_ui`).
 
 ![Before and after using art-director](./assets/before-after.png)
 
 ![art-director redline UI audit](./assets/audit-preview.png)
 
-## What It Does
+## 5 MCP Tools
 
-1. **Material-Driven Design Systems (`pick_style`)** — Maps product, domain, tone, and polarity to 10 curated light and dark identities (`anodized-hardware`, `hardware-manual`, `organic-studio`, `swiss-editorial`, `architectural-mono`, `obsidian-terminal`, `paper-atelier`, `nocturne-luxury`, `clinical-precision`, `warm-terracotta`). Ships paired `contrastBand` tokens, `tactileButton` recipes, stack-aware `tokenSnippet` output (`tailwind-v4`, `tailwind-v3`, `css`), and a domain-tailored `doNotInclude` ban list.
-2. **Flagship Compositional Archetypes & Context Gates (`get_layout`)** — Replaces safe 50/50 split-hero defaults with domain-matched archetypes (`hardware-cinema`, `editorial-poster`, `studio-split-asymmetric`, `saas-product-showcase`, `developer-docs-hub`, `portfolio-monograph`, `ecommerce-atelier`, `dashboard-operational`). Enforces strict `contextGates` (Google Reviews only for local service/hospitality, hotspots optional and never on empty backgrounds, zero duplicate section photography) and visual-first `390px` mobile skeletons.
-3. **Live URL Style Extraction (`extract_style` / `--extract`)** — Inspects computed styles of any URL or HTML file in headless Chromium using visual-area weighted sampling, extracting palette roles (`bg`, `surface`, `ink`, `muted`, `border`, `accent`), loaded typography via `document.fonts`, geometry, stack-aware tokens, and a 5-rule style contract.
-4. **Honest Technical Hygiene & Anti-Slop v3 Auditor (`check_ui` / `--check`)** — Audits rendered pages across `desktop` (`1440x900`), `tablet` (`768x1024`), and `mobile` (`390x844`), explicitly framing lint passes as **`Technical Hygiene: X/100 (HYGIENE PASS — NOT art-direction approval)`** alongside a page-specific 5-point Red-Team Art-Direction Gate:
-   - **Duplicate image detection (`media-reuse`)**: flags repeating the exact same large photograph across 2+ distinct sections
-   - **LLM copy-slop detector (`copy-slop`)**: catches antithetical slogans (`"Two instruments. One reference plane."`), brochure clichés (`"shaped by"`, `"quiet light"`, `"tailored to"`, `"seamlessly"`), and 3-segment dot/pipe-chained mono eyebrows (`"Copenhagen · M1 & D1 · Batch 04"`)
-   - **Photo overlay & hotspot discipline (`overlay-clutter`)**: flags `>= 2` unlabeled `+` circles, oversized overlays (`> 6%`), instructional meta-pills (`Tap any + marker...`), and `>= 3` stacked text/badge blocks over a photo
-   - **Typography balance (`typography`)**: flags timid desktop display scale, overly wide prose (`> 760px`), and multi-line desktop `h1`/`h2` single-word orphans (`<= 6` chars) missing `text-wrap: balance`
-   - **Mobile framing & nav access (`mobile-craft`)**: flags clipped text on `390x844`, missing mobile nav/drawer triggers, buried mobile hero media pushed below `y = 560px`, and harsh opaque light sticky headers clashing over dark bands
-   - **Visual richness, motion physics, brand craft & smart `styleId` tolerance**: verifies real visual centerpieces, live Playwright `:hover` transitions, `prefers-reduced-motion`, authentic third-party brand marks, unboxed header wordmarks, and font-class tolerance (`Instrument Serif` accepted on serif presets)
-   - **Deduplicated scoring & clean vs. redline PNGs**: `(xN)` deduplication, per-category score caps, per-URL session `diff`, and separate `--clean-out` (zero HUD) vs. `--out` (redline overlay)
-5. **Creative Director `SKILL.md` + `init` CLI (`art-director init`)** — Ships an anti-cargo-cult `SKILL.md` enforcing Domain Authenticity, killing 50/50 Tailwind wireframes, grounded human copy, and a mandatory 5-question Red-Team Rejection Pass.
+| Tool | Inputs | What It Gives Your Agent |
+| :--- | :--- | :--- |
+| `pick_style` | `product`, `domain?`, `tone?`, `mode?`, `projectDir?`, `format?` | 10 curated tactile presets (`tactile-minimal`, `anodized-hardware`, `organic-studio`, `swiss-editorial`, `architectural-mono`, `obsidian-terminal`, etc.) with rounded concentric radii, 3D specular primary + frosted secondary button recipes, `surfaceCraft` OKLCH/glass tokens, `motionSignature`, stack-aware `tokenSnippet` (`tailwind-v4`, `tailwind-v3`, `css`), and domain-tailored `doNotInclude` bans |
+| `get_layout` | `pageType`, `product?`, `density?` | Anti-wireframe compositional archetypes (`hardware-cinema`, `editorial-poster`, `studio-split-asymmetric`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) with strict `contextGates`, `doNotInclude` bans, honest `interactiveCenterpiece` specs, wireframe, and copy-ready `tailwindSkeleton` |
+| `get_craft_kit` | `query`, `polarity?`, `styleId?` | Routes strictly by domain to return ONLY the **top 3–4** highest-signal UI/motion libraries (across `coss ui`, `Animate UI`, `SmoothUI`, `beUI`, `Design Minis`, `Kobra`, `Bencho`, `Motion Primitives`, `Transitions.dev`, `Fancy Components`, `affectUI`, `Libraries.dev`, `Board UI`, `Evil Charts`, `Arc UI`, `React Bits`, `HorizonX`, `Cult UI`, `Magic UI`, `Aceternity UI`), 7 polarity-aware micro-primitive recipes (recessed segmented control, stacked-depth card, fluted glass, tactile slider toggle, calm chart tokens, optional muted Web Audio micro-click, spring tokens), and a strict **Anti-Circus Craft Budget** (`maxAmbientEffects: 1`) |
+| `extract_style` | `url`, `viewport?`, `projectDir?`, `format?` | Visual-area weighted computed-style extraction from any live URL or local HTML file in headless Chromium: hex palette roles, loaded typography via `document.fonts`, geometry, stack-aware `tokenSnippet`, and a 5-rule style contract |
+| `check_ui` | `url`, `viewport?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `cleanScreenshotPath?`, `annotate?`, `fullPage?` | Honest `Technical Hygiene: X/100 (HYGIENE PASS — NOT art-direction approval)` audit across `desktop` (`1440x900`), `tablet` (`768x1024`), and `mobile` (`390x844`): real click probes catching **placebo/no-op buttons**, dead `href="#"` links, **`Escape`-trapped modals**, suppressed keyboard **`:focus-visible`** rings, **Effect Circus Guard**, sharp/flat primary CTAs, broken concentric radii, duplicate section photography (`media-reuse`), LLM copy clichés (`copy-slop`), photo overlay clutter, heading orphans, mobile framing/nav access, live `:hover` physics, session `diff`, pristine clean previews (`cleanScreenshotPath`), and a 5-point Red-Team Art-Direction Gate |
 
-## Install
+## Quick Setup
 
 Install Chromium once for Playwright:
 
@@ -31,11 +30,10 @@ Install Chromium once for Playwright:
 npx playwright install chromium
 ```
 
-### Project Skill Setup (`init`)
+Optional project skill setup (`SKILL.md` for Claude Code, Codex, Antigravity):
 
 ```bash
 npx -y @levanbuachidze/art-director init --target all
-npx -y @levanbuachidze/art-director init --target claude --dry-run
 ```
 
 ### Claude Code
@@ -52,7 +50,9 @@ command = "npx"
 args = ["-y", "@levanbuachidze/art-director"]
 ```
 
-### Antigravity / Generic MCP JSON
+### Cursor / Antigravity / Windsurf (MCP JSON)
+
+Add to `.cursor/mcp.json`, Antigravity MCP config, or `~/.codeium/windsurf/mcp_config.json`:
 
 ```json
 {
@@ -75,35 +75,25 @@ npx playwright install chromium
 npm run build
 ```
 
-Then point your MCP client at `node /path/to/art-director/dist/index.js`.
+Point your MCP client at `node /path/to/art-director/dist/index.js`.
 
-## CLI Mode
-
-Audit any local dev server, production URL, or HTML file:
+## CLI Usage
 
 ```bash
-npx -y @levanbuachidze/art-director --check http://localhost:3000 --style anodized-hardware --out ./audit.png --clean-out ./preview.png
+# Domain-routed UI craft kit (returns top 3-4 libraries + recipes + Anti-Circus Budget)
+npx -y @levanbuachidze/art-director --craft-kit "AI agent copilot" --polarity dark --compact
+npx -y @levanbuachidze/art-director --craft-kit "SaaS analytics dashboard" --style tactile-minimal --json
+
+# Visual + functional UX hygiene audit (desktop & mobile)
+npx -y @levanbuachidze/art-director --check http://localhost:3000 --style tactile-minimal --out ./audit.png --clean-out ./preview.png
 npx -y @levanbuachidze/art-director --check https://linear.app --compact
 npx -y @levanbuachidze/art-director --check ./dist/index.html --viewport mobile --json --compact
-```
 
-Extract stack-aware design tokens from any URL or local file:
-
-```bash
+# Extract stack-aware tokens from any URL or local HTML file
 npx -y @levanbuachidze/art-director --extract https://example.com --format auto --dir .
-npx -y @levanbuachidze/art-director --extract ./index.html --format tailwind-v3 --json --compact
 ```
 
 `--check` exits `0` on technical hygiene pass (`0` errors and score >= `80`), `1` on hygiene failure.
-
-## MCP Tools
-
-| Tool | Inputs | Output |
-| :--- | :--- | :--- |
-| `pick_style` | `product`, `domain?`, `tone?`, `mode?`, `projectDir?`, `format?` | Curated palette, `contrastBand`, `tactileButton` recipe, typography, motion, `detectedStack`, drop-in `tokenSnippet`, domain-tailored `doNotInclude` bans |
-| `extract_style` | `url`, `viewport?` (`desktop` \| `mobile`), `projectDir?`, `format?` | Area-weighted hex palette roles, loaded fonts & scale, geometry, `detectedStack`, `tokenSnippet`, 5-rule style contract |
-| `get_layout` | `pageType`, `product?`, `density?` (`airy` \| `balanced` \| `compact`) | Compositional archetype (`hardware-cinema`, `editorial-poster`, `studio-split-asymmetric`, etc.), `contextGates`, `doNotInclude`, `interactiveCenterpiece`, wireframe, copy-ready `tailwindSkeleton` |
-| `check_ui` | `url`, `viewport?` (`desktop` \| `tablet` \| `mobile`), `width?`, `height?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `cleanScreenshotPath?`, `annotate?`, `fullPage?` | `hygieneLabel`, numeric `score` (`0-100`), deduplicated issues (`count`, `suggestedFix`), `media-reuse`/`copy-slop`/overlay/orphan/mobile/motion checks, session `diff`, 5-point Red-Team `visualCritiqueChecklist`, clean or redline PNG |
 
 ## Development
 

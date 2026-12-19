@@ -67,6 +67,21 @@ export interface TactileButtonSpec {
   hoverCss: string;
   pressScale: string;
   recipeCss: string;
+  secondaryRecipeCss?: string;
+}
+
+export interface SurfaceCraftSpec {
+  ambientGlow: string;
+  glassPanelCss: string;
+  tonalElevation: string;
+  concentricRadiusRule: string;
+  oklchNote: string;
+}
+
+export interface MotionSignatureSpec {
+  activePillCss: string;
+  staggerEntranceCss: string;
+  iconSystem: string;
 }
 
 export interface DesignStyle {
@@ -79,6 +94,8 @@ export interface DesignStyle {
   palette: StylePalette;
   contrastBand: ContrastBand;
   tactileButton: TactileButtonSpec;
+  surfaceCraft?: SurfaceCraftSpec;
+  motionSignature?: MotionSignatureSpec;
   typography: StyleTypography;
   radii: StyleRadii;
   spacing: StyleSpacing;
@@ -155,6 +172,60 @@ export interface GetLayoutInput {
   density?: "airy" | "balanced" | "compact";
 }
 
+export type CraftKitRole =
+  | "foundations"
+  | "tactile-motion"
+  | "ai-native"
+  | "data-charts"
+  | "atmosphere";
+
+export interface CraftLibrary {
+  id: string;
+  name: string;
+  url: string;
+  role: CraftKitRole;
+  roleLabel: string;
+  summary: string;
+  bestFor: string[];
+  keywords: string[];
+  installHint: string;
+}
+
+export interface CraftBudget {
+  maxAmbientEffects: number;
+  maxInteractiveShowcases: number;
+  maxAccentColors: number;
+  soundPolicy: string;
+  bannedCombinations: string[];
+}
+
+export interface CraftKitRecipes {
+  recessedSegmentedControl: string;
+  stackedDepthCard: string;
+  flutedGlassPanel: string;
+  tactileSliderToggle: string;
+  calmDataChartTokens: string;
+  subtleTactileSound: string;
+  springTokens: string;
+}
+
+export interface GetCraftKitInput {
+  query: string;
+  polarity?: ColorMode;
+  styleId?: string;
+}
+
+export interface GetCraftKitResult {
+  query: string;
+  polarity: ColorMode;
+  styleId?: string;
+  totalSelected: number;
+  recommended: CraftLibrary[];
+  recommendedByRole: Partial<Record<CraftKitRole, CraftLibrary[]>>;
+  recipes: CraftKitRecipes;
+  craftBudget: CraftBudget;
+}
+
 export interface GetLayoutResult {
   layout: LayoutBlueprint;
   score: number;
@@ -177,6 +248,7 @@ export type AuditCategory =
   | "typography"
   | "ai-slop"
   | "accessibility"
+  | "ux-integrity"
   | "media"
   | "media-richness"
   | "media-reuse"

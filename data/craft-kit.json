@@ -1,0 +1,235 @@
+{
+  "libraries": [
+    {
+      "id": "coss-ui",
+      "name": "coss ui",
+      "url": "https://coss.com/ui",
+      "role": "foundations",
+      "roleLabel": "Accessible Animated Foundations",
+      "summary": "Base UI + Tailwind accessible primitives with calm tactile polish and clean keyboard ergonomics.",
+      "bestFor": ["SaaS web apps", "startups", "accessible dialogs, popovers, and menus"],
+      "keywords": ["saas", "startup", "consumer", "app", "accessible", "base-ui", "tailwind", "primitives", "landing", "web", "forms", "popover", "dialog", "clean"],
+      "installHint": "Copy primitives from coss.com/ui built on @base-ui-components/react + Tailwind CSS."
+    },
+    {
+      "id": "animate-ui",
+      "name": "Animate UI",
+      "url": "https://animate-ui.com",
+      "role": "foundations",
+      "roleLabel": "Accessible Animated Foundations",
+      "summary": "Drop-in animated Radix, Base UI, and React Aria components wired with Motion springs.",
+      "bestFor": ["SaaS dashboards", "animated Radix/Base UI primitives", "interactive forms"],
+      "keywords": ["saas", "startup", "radix", "base-ui", "react-aria", "accessible", "animated", "app", "dashboard", "tabs", "accordion", "dialog"],
+      "installHint": "npx shadcn@latest add from animate-ui.com registry."
+    },
+    {
+      "id": "smooth-ui",
+      "name": "SmoothUI",
+      "url": "https://smoothui.dev",
+      "role": "foundations",
+      "roleLabel": "Accessible Animated Foundations",
+      "summary": "Restrained animated shadcn/ui blocks and product interactions ready for startup launches.",
+      "bestFor": ["startup landing pages", "animated shadcn sections", "feature switchers"],
+      "keywords": ["startup", "landing", "shadcn", "saas", "blocks", "consumer", "product", "pricing", "smooth", "marketing"],
+      "installHint": "Copy or install blocks via shadcn CLI from smoothui.dev."
+    },
+    {
+      "id": "be-ui",
+      "name": "beUI",
+      "url": "https://beui.dev",
+      "role": "foundations",
+      "roleLabel": "Accessible Animated Foundations",
+      "summary": "Cross-platform animated web and mobile interaction components built for responsive fluidity.",
+      "bestFor": ["mobile-first consumer apps", "responsive drawers and sheets", "cross-platform startups"],
+      "keywords": ["mobile", "consumer", "app", "responsive", "drawer", "sheet", "interaction", "startup", "touch"],
+      "installHint": "Install component primitives from beUI for web and responsive mobile sheets."
+    },
+    {
+      "id": "design-minis",
+      "name": "Design Minis",
+      "url": "https://designminis.com",
+      "role": "tactile-motion",
+      "roleLabel": "Tactile Micro-Craft & Sound-Enhanced Motion",
+      "summary": "Recessed sliders, stacked-depth toast cards, specular pill controls, soft toggles, and segmented switches.",
+      "bestFor": ["consumer startup landing pages", "tactile toggles and sliders", "Apple/Linear/Amie micro-craft"],
+      "keywords": ["consumer", "startup", "landing", "tactile", "micro", "slider", "toggle", "pill", "toast", "segmented", "switch", "specular", "minimal", "product", "interactive"],
+      "installHint": "Adopt micro-component patterns from designminis.com with Tailwind + Motion."
+    },
+    {
+      "id": "kobra",
+      "name": "Kobra",
+      "url": "https://kobra.dev",
+      "role": "tactile-motion",
+      "roleLabel": "Tactile Micro-Craft & Sound-Enhanced Motion",
+      "summary": "Polished motion components with optional subtle micro-sound feedback built for shadcn/ui.",
+      "bestFor": ["tactile consumer startups", "sound-enhanced buttons/switches", "shadcn micro-interactions"],
+      "keywords": ["consumer", "startup", "landing", "sound", "audio", "tactile", "shadcn", "motion", "micro", "click", "interactive", "product"],
+      "installHint": "Add Kobra shadcn components and gate subtle audio strictly behind user click + mute control."
+    },
+    {
+      "id": "bencho",
+      "name": "Bencho",
+      "url": "https://bencho.dev",
+      "role": "tactile-motion",
+      "roleLabel": "Tactile Micro-Craft & Sound-Enhanced Motion",
+      "summary": "Tactile micro-interactions with crisp mechanical detents and subtle user-triggered sound feedback.",
+      "bestFor": ["hardware-inspired controls", "interactive product demos", "tactile dials and switches"],
+      "keywords": ["tactile", "sound", "micro", "hardware", "dial", "switch", "mechanical", "product", "interactive", "audio"],
+      "installHint": "Use Bencho tactile interaction patterns with a visible mute toggle and reduced-motion guard."
+    },
+    {
+      "id": "motion-primitives",
+      "name": "Motion Primitives",
+      "url": "https://motion-primitives.com",
+      "role": "tactile-motion",
+      "roleLabel": "Tactile Micro-Craft & Sound-Enhanced Motion",
+      "summary": "Spring-driven text effects, carousels, disclosure panels, and dialogs with clean Motion physics.",
+      "bestFor": ["editorial reveals", "spring dialogs and morphing tabs", "reusable motion building blocks"],
+      "keywords": ["motion", "spring", "carousel", "dialog", "text", "editorial", "portfolio", "transitions", "startup", "landing"],
+      "installHint": "Copy spring primitives from motion-primitives.com with Motion (motion/react)."
+    },
+    {
+      "id": "transitions-dev",
+      "name": "Transitions.dev",
+      "url": "https://transitions.dev",
+      "role": "tactile-motion",
+      "roleLabel": "Tactile Micro-Craft & Sound-Enhanced Motion",
+      "summary": "Copy-paste element, shared-layout, and page transitions built for fluid navigation continuity.",
+      "bestFor": ["page and route transitions", "shared-element card morphs", "editorial portfolios"],
+      "keywords": ["transition", "transitions", "route", "page", "morph", "shared-element", "portfolio", "editorial", "view-transition"],
+      "installHint": "Copy transition recipes from transitions.dev and honor prefers-reduced-motion."
+    },
+    {
+      "id": "fancy-components",
+      "name": "Fancy Components",
+      "url": "https://fancycomponents.dev",
+      "role": "tactile-motion",
+      "roleLabel": "Tactile Micro-Craft & Sound-Enhanced Motion",
+      "summary": "Playful, expressive React micro-effects for creative studios, indie launches, and interactive showcases.",
+      "bestFor": ["creative agencies", "playful consumer launches", "interactive typographic accents"],
+      "keywords": ["creative", "playful", "agency", "studio", "indie", "typography", "micro", "portfolio", "interactive"],
+      "installHint": "Pick at most 1 focal micro-effect from fancycomponents.dev to avoid visual noise."
+    },
+    {
+      "id": "affect-ui",
+      "name": "affectUI",
+      "url": "https://affectui.com",
+      "role": "ai-native",
+      "roleLabel": "AI-Native Product & Agent Interfaces",
+      "summary": "Agent orchestration maps, voice orbs, tool-call traces, and AI workflow node primitives.",
+      "bestFor": ["AI agent copilots", "multi-agent workflow canvases", "voice AI interfaces"],
+      "keywords": ["ai", "agent", "copilot", "llm", "orchestration", "workflow", "voice", "orb", "nodes", "chat", "assistant", "automation", "mcp"],
+      "installHint": "Adopt affectUI agent canvas/voice state primitives for live AI workflow visibility."
+    },
+    {
+      "id": "libraries-dev",
+      "name": "Libraries.dev",
+      "url": "https://libraries.dev",
+      "role": "ai-native",
+      "roleLabel": "AI-Native Product & Agent Interfaces",
+      "summary": "Thinking orbs, soft ambient AI state indicators, and calm reasoning progress visuals.",
+      "bestFor": ["AI copilots", "streaming reasoning states", "minimalist AI assistants"],
+      "keywords": ["ai", "agent", "copilot", "llm", "thinking", "orb", "reasoning", "streaming", "assistant", "prompt", "chat", "model"],
+      "installHint": "Use Libraries.dev soft state indicators for thinking/streaming status without neon clutter."
+    },
+    {
+      "id": "board-ui",
+      "name": "Board UI",
+      "url": "https://boardui.dev",
+      "role": "ai-native",
+      "roleLabel": "AI-Native Product & Agent Interfaces",
+      "summary": "AI product dashboards, generative chat cards, tool output blocks, and clean metric layouts.",
+      "bestFor": ["AI workspaces", "generative UI cards", "copilot operational consoles"],
+      "keywords": ["ai", "agent", "copilot", "chat", "generative", "workspace", "dashboard", "cards", "metrics", "assistant", "saas"],
+      "installHint": "Compose Board UI generative cards inside a clean tonal workspace grid."
+    },
+    {
+      "id": "evil-charts",
+      "name": "Evil Charts",
+      "url": "https://evilcharts.com",
+      "role": "data-charts",
+      "roleLabel": "Dashboards, Calm Data Blocks & Charts",
+      "summary": "High-craft animated bar, radial, area, and Sankey charts with restrained typography and crisp hover states.",
+      "bestFor": ["SaaS analytics dashboards", "fintech/billing telemetry", "executive data visualizations"],
+      "keywords": ["dashboard", "analytics", "charts", "chart", "data", "fintech", "saas", "metrics", "telemetry", "billing", "sankey", "bar", "radial", "finance", "kpi"],
+      "installHint": "Copy Recharts-compatible chart recipes from evilcharts.com and cap hues to 1-2 tones."
+    },
+    {
+      "id": "arc-ui",
+      "name": "Arc UI",
+      "url": "https://arcui.dev",
+      "role": "data-charts",
+      "roleLabel": "Dashboards, Calm Data Blocks & Charts",
+      "summary": "Calm animated data blocks, subtle holo cards, and crisp global telemetry globes.",
+      "bestFor": ["analytics workspaces", "global network/infrastructure metrics", "fintech/SaaS overview blocks"],
+      "keywords": ["dashboard", "analytics", "data", "saas", "fintech", "globe", "metrics", "telemetry", "infrastructure", "cloud", "calm", "cards"],
+      "installHint": "Use Arc UI calm data blocks; if using a globe, keep it as the single focal showcase."
+    },
+    {
+      "id": "react-bits",
+      "name": "React Bits",
+      "url": "https://reactbits.dev",
+      "role": "atmosphere",
+      "roleLabel": "Atmospheric Shaders, Fluted Glass & Focal Depth (Max 1 per page)",
+      "summary": "Lightweight WebGL/shader backgrounds (GradientWaves, Silk) and restrained focal micro-components.",
+      "bestFor": ["single subtle hero atmospheric shader", "creative startup mood depth"],
+      "keywords": ["shader", "webgl", "waves", "atmosphere", "background", "hero", "landing", "startup", "creative", "consumer"],
+      "installHint": "Use at most ONE subtle React Bits shader background at low opacity with reduced-motion pause."
+    },
+    {
+      "id": "horizon-x",
+      "name": "HorizonX",
+      "url": "https://horizonx.dev",
+      "role": "atmosphere",
+      "roleLabel": "Atmospheric Shaders, Fluted Glass & Focal Depth (Max 1 per page)",
+      "summary": "Live animated shaders, subtle film/surface textures, and clean 3D product stage mockups.",
+      "bestFor": ["hardware/product lighting mood", "subtle surface textures", "3D stage frames"],
+      "keywords": ["shader", "texture", "3d", "hardware", "product", "atmosphere", "stage", "mockup", "lighting", "luxury"],
+      "installHint": "Mount at most ONE HorizonX texture or shader stage per page."
+    },
+    {
+      "id": "cult-ui",
+      "name": "Cult UI",
+      "url": "https://cult-ui.com",
+      "role": "atmosphere",
+      "roleLabel": "Atmospheric Shaders, Fluted Glass & Focal Depth (Max 1 per page)",
+      "summary": "Fluted glass surfaces, architectural product frames, and refined AI shadcn blocks.",
+      "bestFor": ["fluted glass hero panels", "AI product frames", "studio/editorial product showcases"],
+      "keywords": ["glass", "fluted", "ai", "shadcn", "editorial", "studio", "frame", "product", "landing", "architecture"],
+      "installHint": "Apply fluted glass sparingly to ONE focal hero frame or card surface."
+    },
+    {
+      "id": "magic-ui",
+      "name": "Magic UI",
+      "url": "https://magicui.design",
+      "role": "atmosphere",
+      "roleLabel": "Atmospheric Shaders, Fluted Glass & Focal Depth (Max 1 per page)",
+      "summary": "Dither textures, restrained shimmer borders, and smooth marquee strips for SaaS launches.",
+      "bestFor": ["subtle dither surface texture", "clean customer logo marquee", "single shimmer focal border"],
+      "keywords": ["dither", "shimmer", "marquee", "saas", "landing", "startup", "developer", "texture", "border"],
+      "installHint": "Pick at most ONE restrained Magic UI effect; never stack beams + marquee + confetti together."
+    },
+    {
+      "id": "aceternity-ui",
+      "name": "Aceternity UI",
+      "url": "https://ui.aceternity.com",
+      "role": "atmosphere",
+      "roleLabel": "Atmospheric Shaders, Fluted Glass & Focal Depth (Max 1 per page)",
+      "summary": "Directional hero spotlight, subtle architectural beams, and focal 3D perspective frames.",
+      "bestFor": ["single dark-mode directional hero spotlight", "developer-tool focal showcase"],
+      "keywords": ["spotlight", "beams", "dark", "developer", "devtools", "infrastructure", "3d", "hero", "focal"],
+      "installHint": "Use at most ONE directional spotlight on dark canvases; never combine spotlights + beams + 3D tilt cards."
+    }
+  ],
+  "craftBudget": {
+    "maxAmbientEffects": 1,
+    "maxInteractiveShowcases": 1,
+    "maxAccentColors": 1,
+    "soundPolicy": "Optional, user-gesture-gated only (click/toggle), gain <= 0.04, 18ms damped micro-click, visible mute toggle required, disabled under prefers-reduced-motion, never auto-playing.",
+    "bannedCombinations": [
+      "Never stack spotlight + animated beams + rainbow gradients + 3D tilt cards + spinning globes on one screen",
+      "Never combine more than 1 WebGL/shader background with heavy backdrop-filter blur grids",
+      "Never auto-play audio or play hover/scroll sound effects"
+    ]
+  }
+}

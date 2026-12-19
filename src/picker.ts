@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { buildStackTokenSnippet, detectProjectStack } from "./stack.js";
 import type {
+  ColorMode,
+  CraftBudget,
+  CraftKitRecipes,
+  CraftKitRole,
+  CraftLibrary,
   DesignStyle,
+  GetCraftKitInput,
+  GetCraftKitResult,
   GetLayoutInput,
   GetLayoutResult,
   LayoutBlueprint,
@@ -11,9 +18,11 @@ import type {
 
 const stylesUrl = new URL("../data/styles.json", import.meta.url);
 const layoutsUrl = new URL("../data/layouts.json", import.meta.url);
+const craftKitUrl = new URL("../data/craft-kit.json", import.meta.url);
 
 let cachedStyles: DesignStyle[] | null = null;
 let cachedLayouts: LayoutBlueprint[] | null = null;
+let cachedCraftKit: { libraries: CraftLibrary[]; craftBudget: CraftBudget } | null = null;
 
 export function loadStyles(): DesignStyle[] {
   if (!cachedStyles) {
@@ -152,6 +161,8 @@ const STYLE_ID_ALIASES: Record<string, string> = {
   "obsidian-studio": "obsidian-terminal",
   "industrial-grid": "hardware-manual",
   "machined-studio": "anodized-hardware",
+  "startup-minimal": "tactile-minimal",
+  "minimal-tactile": "tactile-minimal",
 };
 
 export function getStyleById(styleId: string): DesignStyle | undefined {
@@ -230,10 +241,12 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --space-section-y: ${spacing.sectionY};`,
     `  --container-max: ${spacing.containerMax};`,
     ``,
-    `  /* Motion */`,
+    `  /* Motion & Atmosphere */`,
     `  --ease-standard: ${motion.easing};`,
     `  --duration-fast: ${motion.durationFast};`,
     `  --duration-base: ${motion.durationBase};`,
+    `  --btn-press-scale: ${style.tactileButton.pressScale};`,
+    ...(style.surfaceCraft ? [`  --ambient-glow: ${style.surfaceCraft.ambientGlow};`] : []),
     `}`,
   ].join("\n");
 }
@@ -370,11 +383,12 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     doNotInclude,
     implementationRules: [
       `Load fonts via: ${chosen.style.typography.googleFontsUrl}`,
-      `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}) and apply text-wrap: balance on display headings to prevent final-line orphans.`,
-      `Polarity contrast: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}). Use translucent backdrop-filter blur or scroll-aware polarity on sticky headers over dark bands.`,
-      `Tactile primary CTA (${chosen.style.tactileButton.shape}): ${chosen.style.tactileButton.iconSpec} Press scale: ${chosen.style.tactileButton.pressScale}.`,
-      `Domain authenticity & Context Gates: Never force Google Reviews, '+' photo hotspots, or peeking carousels onto off-domain brands. Use unique imagery in every section (never repeat the hero photo) and keep a visible mobile nav/menu trigger on 390x844 with the hero visual above y=560px.`,
-      `Write plainspoken human copy: ban 'Two X. One Y.' slogans, 'shaped by' / 'quiet light' / 'tailored to' brochure phrasing, and dot-chained mono eyebrow templates.`,
+      `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}) and apply text-wrap: balance on display headings.`,
+      `Soft rounded concentric geometry: default to pill/rounded buttons (${chosen.style.tactileButton.shape}), ${chosen.style.radii.lg} outer containers, and concentric nested radii (outer = inner + padding). Keep sharp 0px-2px corners ONLY if the user explicitly requests brutalist/print style.`,
+      `Tactile 3D buttons & icons: ${chosen.style.tactileButton.iconSpec} Use top 1px inner specular highlight (inset 0 1px 0 rgba(255,255,255,0.24)), layered soft shadow, frosted translucent secondary buttons, hover lift (-1px), and press scale ${chosen.style.tactileButton.pressScale}.`,
+      `Atmospheric depth & polarity: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}). Separate surfaces with OKLCH tonal steps, subtle ambient light washes (8%-12% opacity), and frosted glass (backdrop-filter: blur(16px)) instead of heavy 1px grid borders.`,
+      `Domain authenticity & Context Gates: Never force Google Reviews, '+' photo hotspots, or peeking carousels onto off-domain brands. Use unique imagery in every section, preserve a mobile nav trigger on 390x844, and keep the first hero visual above y=560px.`,
+      `Write plainspoken human copy: ban 'Two X. One Y.' slogans, 'shaped by' / 'quiet light' / 'tailored to' brochure phrasing, and dot-chained mono eyebrows.`,
       ...chosen.style.antiPatterns.map((rule) => `Avoid: ${rule}`),
     ],
   };
@@ -502,5 +516,214 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     experiencePatterns: chosen.layout.experiencePatterns,
     contextGates: chosen.layout.contextGates ?? [],
     doNotInclude,
+  };
+}
+
+export function loadCraftKit(): { libraries: CraftLibrary[]; craftBudget: CraftBudget } {
+  if (!cachedCraftKit) {
+    cachedCraftKit = JSON.parse(readFileSync(craftKitUrl, "utf8")) as {
+      libraries: CraftLibrary[];
+      craftBudget: CraftBudget;
+    };
+  }
+  return cachedCraftKit;
+}
+
+function buildCraftRecipes(polarity: ColorMode): CraftKitRecipes {
+  const isDark = polarity === "dark";
+  return {
+    recessedSegmentedControl: isDark
+      ? `.seg-track { display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,0.05); box-shadow: inset 0 1px 2px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.06); } .seg-pill { border-radius: 12px; padding: 6px 14px; transition: transform 220ms cubic-bezier(0.22,1,0.36,1), background-color 180ms ease; } .seg-pill[aria-selected="true"] { background: #F4F7FB; color: #0D1117; box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.7); }`
+      : `.seg-track { display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px; background: rgba(15,19,26,0.05); box-shadow: inset 0 1px 2px rgba(15,19,26,0.10), 0 1px 0 rgba(255,255,255,0.85); } .seg-pill { border-radius: 12px; padding: 6px 14px; transition: transform 220ms cubic-bezier(0.22,1,0.36,1), background-color 180ms ease; } .seg-pill[aria-selected="true"] { background: #FFFFFF; color: #0F131A; box-shadow: 0 2px 8px rgba(15,19,26,0.09), inset 0 1px 0 rgba(255,255,255,0.95); }`,
+    stackedDepthCard: isDark
+      ? `.stacked-card { position: relative; border-radius: 22px; background: #151B24; border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09); } .stacked-card::after { content: ""; position: absolute; inset: 8px 12px -8px; z-index: -1; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05); }`
+      : `.stacked-card { position: relative; border-radius: 22px; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.07); box-shadow: 0 14px 34px rgba(15,19,26,0.08), inset 0 1px 0 rgba(255,255,255,0.92); } .stacked-card::after { content: ""; position: absolute; inset: 8px 12px -8px; z-index: -1; border-radius: 20px; background: rgba(15,19,26,0.03); border: 1px solid rgba(15,19,26,0.05); }`,
+    flutedGlassPanel: isDark
+      ? `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 9px), rgba(18,22,28,0.68); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 16px 36px rgba(0,0,0,0.42); }`
+      : `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(15,19,26,0.025) 0px, rgba(15,19,26,0.025) 1px, transparent 1px, transparent 9px), rgba(255,255,255,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 12px 30px rgba(15,19,26,0.08); }`,
+    tactileSliderToggle: isDark
+      ? `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #2563EB); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`
+      : `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(15,19,26,0.12); box-shadow: inset 0 1px 3px rgba(15,19,26,0.18); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #2563EB); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 5px rgba(15,19,26,0.18); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`,
+    calmDataChartTokens: isDark
+      ? `/* Calm Dark Chart Tokens */ --chart-grid: rgba(255,255,255,0.07); --chart-axis: #95A2B8; --chart-primary: var(--accent, #3B82F6); --chart-secondary: rgba(148,163,184,0.35); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`
+      : `/* Calm Light Chart Tokens */ --chart-grid: rgba(15,19,26,0.07); --chart-axis: #556070; --chart-primary: var(--accent, #2563EB); --chart-secondary: rgba(15,19,26,0.14); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`,
+    subtleTactileSound: [
+      `let _ac; export function playMicroClick(muted = false) {`,
+      `  if (muted || matchMedia("(prefers-reduced-motion: reduce)").matches) return;`,
+      `  const ctx = (_ac ??= new (window.AudioContext || window.webkitAudioContext)());`,
+      `  const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime;`,
+      `  osc.type = "triangle"; osc.frequency.setValueAtTime(620, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.018);`,
+      `  gain.gain.setValueAtTime(0.035, t); gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);`,
+      `  osc.connect(gain).connect(ctx.destination); osc.start(t); osc.stop(t + 0.018);`,
+      `}`,
+    ].join("\n"),
+    springTokens: `/* CSS */ --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1); /* Motion/React */ const SPRING = { type: "spring", stiffness: 380, damping: 30 }; /* Guard */ @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }`,
+  };
+}
+
+const AI_QUERY_TOKENS = new Set([
+  "ai",
+  "agent",
+  "agents",
+  "copilot",
+  "llm",
+  "chat",
+  "voice",
+  "assistant",
+  "orchestration",
+  "workflow",
+  "reasoning",
+  "generative",
+  "mcp",
+]);
+const DATA_QUERY_TOKENS = new Set([
+  "dashboard",
+  "analytics",
+  "chart",
+  "charts",
+  "fintech",
+  "metrics",
+  "telemetry",
+  "data",
+  "billing",
+  "sankey",
+  "kpi",
+  "finance",
+]);
+const CONSUMER_TACTILE_TOKENS = new Set([
+  "consumer",
+  "startup",
+  "landing",
+  "tactile",
+  "sound",
+  "micro",
+  "slider",
+  "toggle",
+  "pill",
+  "marketing",
+  "product",
+  "launch",
+]);
+const ATMOSPHERE_TOKENS = new Set([
+  "shader",
+  "webgl",
+  "glass",
+  "fluted",
+  "spotlight",
+  "dither",
+  "atmosphere",
+  "waves",
+  "3d",
+  "texture",
+]);
+
+export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
+  const { libraries, craftBudget } = loadCraftKit();
+  const queryTokens = tokenize(input.query);
+  const style = input.styleId ? getStyleById(input.styleId) : undefined;
+  const styleTokens = style ? tokenize(`${style.id} ${style.domains.join(" ")} ${style.tones.join(" ")}`) : [];
+  const polarity: ColorMode = input.polarity ?? style?.mode ?? "light";
+
+  const hasAiIntent = queryTokens.some((t) => AI_QUERY_TOKENS.has(t));
+  const hasDataIntent = queryTokens.some((t) => DATA_QUERY_TOKENS.has(t));
+  const hasConsumerIntent = queryTokens.some((t) => CONSUMER_TACTILE_TOKENS.has(t));
+  const hasAtmosphereIntent = queryTokens.some((t) => ATMOSPHERE_TOKENS.has(t));
+
+  const scored = libraries.map((lib) => {
+    let score = 0;
+
+    for (const token of queryTokens) {
+      if (lib.keywords.includes(token)) {
+        score += 22;
+      } else if (lib.keywords.some((kw) => kw.includes(token) || token.includes(kw))) {
+        score += 10;
+      }
+      if (lib.name.toLowerCase().includes(token) || lib.id.includes(token)) {
+        score += 18;
+      }
+    }
+
+    for (const token of styleTokens) {
+      if (lib.keywords.includes(token)) {
+        score += 4;
+      }
+    }
+
+    if (hasAiIntent && lib.role === "ai-native") score += 28;
+    if (hasDataIntent && lib.role === "data-charts") score += 28;
+    if (hasConsumerIntent && lib.role === "tactile-motion") score += 16;
+    if (hasConsumerIntent && lib.role === "foundations") score += 12;
+    if (hasAtmosphereIntent && lib.role === "atmosphere") score += 18;
+
+    // Slight dark-mode affinity for spotlight/shader atmosphere when dark requested
+    if (polarity === "dark" && (lib.id === "aceternity-ui" || lib.id === "horizon-x")) {
+      score += 4;
+    }
+
+    const tieBreaker = fnv1aHash(`${input.query.toLowerCase()}|${polarity}:${lib.id}`) % 1000;
+    return { lib, score, tieBreaker };
+  });
+
+  scored.sort((a, b) => (b.score !== a.score ? b.score - a.score : b.tieBreaker - a.tieBreaker));
+
+  // Enforce strict 3-4 library cap and maxAmbientEffects = 1 (at most 1 atmosphere library)
+  const selected: CraftLibrary[] = [];
+  const roleCounts: Record<CraftKitRole, number> = {
+    foundations: 0,
+    "tactile-motion": 0,
+    "ai-native": 0,
+    "data-charts": 0,
+    atmosphere: 0,
+  };
+
+  for (const item of scored) {
+    if (selected.length >= 4) break;
+    const role = item.lib.role;
+    if (role === "atmosphere" && roleCounts.atmosphere >= craftBudget.maxAmbientEffects) continue;
+    const maxPerRole =
+      role === "ai-native" && hasAiIntent
+        ? 3
+        : role === "data-charts" && hasDataIntent
+          ? 2
+          : role === "tactile-motion" && hasConsumerIntent
+            ? 2
+            : role === "foundations"
+              ? 2
+              : 1;
+    if (roleCounts[role] >= maxPerRole) continue;
+
+    selected.push(item.lib);
+    roleCounts[role] += 1;
+  }
+
+  // Ensure at least 3 picks if query was very sparse
+  if (selected.length < 3) {
+    for (const item of scored) {
+      if (selected.length >= 3) break;
+      if (selected.some((s) => s.id === item.lib.id)) continue;
+      if (item.lib.role === "atmosphere" && roleCounts.atmosphere >= craftBudget.maxAmbientEffects) {
+        continue;
+      }
+      selected.push(item.lib);
+      roleCounts[item.lib.role] += 1;
+    }
+  }
+
+  const recommendedByRole: Partial<Record<CraftKitRole, CraftLibrary[]>> = {};
+  for (const lib of selected) {
+    const bucket = recommendedByRole[lib.role] ?? [];
+    bucket.push(lib);
+    recommendedByRole[lib.role] = bucket;
+  }
+
+  return {
+    query: input.query,
+    polarity,
+    ...(style ? { styleId: style.id } : input.styleId ? { styleId: input.styleId } : {}),
+    totalSelected: selected.length,
+    recommended: selected,
+    recommendedByRole,
+    recipes: buildCraftRecipes(polarity),
+    craftBudget,
   };
 }

@@ -35,6 +35,7 @@ const CATEGORY_SCORE_CAPS: Record<AuditCategory, number> = {
   "media-richness": 10,
   "media-reuse": 15,
   "copy-slop": 15,
+  "ux-integrity": 20,
   "motion-craft": 15,
   "visual-rhythm": 10,
   "overlay-clutter": 15,
@@ -271,6 +272,27 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         }
       }
     });
+
+    // Capture pristine clean preview screenshot BEFORE any hover, Tab, or click probes
+    let resolvedCleanScreenshotPath: string | undefined;
+    if (options.cleanScreenshotPath) {
+      resolvedCleanScreenshotPath = resolve(options.cleanScreenshotPath);
+      mkdirSync(dirname(resolvedCleanScreenshotPath), { recursive: true });
+      await page.screenshot({
+        path: resolvedCleanScreenshotPath,
+        fullPage,
+      });
+    }
+
+    let resolvedScreenshotPath: string | undefined;
+    if (options.screenshotPath && !shouldAnnotate) {
+      resolvedScreenshotPath = resolve(options.screenshotPath);
+      mkdirSync(dirname(resolvedScreenshotPath), { recursive: true });
+      await page.screenshot({
+        path: resolvedScreenshotPath,
+        fullPage,
+      });
+    }
 
     const rawAudit = await page.evaluate(
       ({ complianceSpec }: { complianceSpec: ResolvedCompliance | null }): RawDomAudit => {
@@ -1196,6 +1218,101 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        // 5f. Effect Circus Guard (v1.0): > 4 large colored glow shadows or > 6 heavy backdrop-blur panels in hero
+        let coloredGlowHeroCount = 0;
+        let heavyBlurHeroCount = 0;
+        let firstGlowEl: Element | null = null;
+        let firstBlurEl: Element | null = null;
+
+        for (const el of allElements) {
+          if (el.closest("header, nav, footer")) continue;
+          const r = el.getBoundingClientRect();
+          if (r.top >= viewportH || r.bottom <= 0 || r.width < 24 || r.height < 20) continue;
+          const s = window.getComputedStyle(el);
+
+          const shadow = s.boxShadow;
+          if (shadow && shadow !== "none") {
+            const colorMatches = Array.from(
+              shadow.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/gi),
+            );
+            const pxMatches = Array.from(shadow.matchAll(/(-?[\d.]+)px/gi)).map((m) =>
+              Math.abs(parseFloat(m[1])),
+            );
+            const hasLargeBlurOrSpread = pxMatches.some((px) => px >= 30);
+            const hasColoredGlow = colorMatches.some((m) => {
+              const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+              if (a < 0.15) return false;
+              const [, sat] = rgbToHsl(Number(m[1]), Number(m[2]), Number(m[3]));
+              return sat >= 35;
+            });
+            if (hasLargeBlurOrSpread && hasColoredGlow) {
+              coloredGlowHeroCount += 1;
+              if (!firstGlowEl) firstGlowEl = el;
+            }
+          }
+
+          const bf =
+            (s.backdropFilter && s.backdropFilter !== "none" ? s.backdropFilter : "") ||
+            s.getPropertyValue("-webkit-backdrop-filter") ||
+            "";
+          const blurMatch = bf.match(/blur\(\s*([\d.]+)px\s*\)/i);
+          if (blurMatch && parseFloat(blurMatch[1]) >= 8) {
+            heavyBlurHeroCount += 1;
+            if (!firstBlurEl) firstBlurEl = el;
+          }
+        }
+
+        if (coloredGlowHeroCount > 4 && firstGlowEl) {
+          issues.push({
+            id: nextId("circus"),
+            severity: "warning",
+            category: "ai-slop",
+            selector: buildSelector(firstGlowEl),
+            message: `Effect circus: ${coloredGlowHeroCount} hero elements stack large colored glow shadows (max 4)`,
+            details: `Stacking multiple giant colored glow shadows in one viewport creates noisy AI-template glare.`,
+            suggestedFix: `Enforce the Minimalist Craft Budget (maxAmbientEffects: 1): remove excess colored glow box-shadows and keep at most one restrained ambient light wash.`,
+            rect: toRect(firstGlowEl.getBoundingClientRect()),
+          });
+        }
+        if (heavyBlurHeroCount > 6 && firstBlurEl) {
+          issues.push({
+            id: nextId("circus"),
+            severity: "warning",
+            category: "ai-slop",
+            selector: buildSelector(firstBlurEl),
+            message: `Effect circus: ${heavyBlurHeroCount} heavy backdrop-filter blur panels crowded in hero (max 6)`,
+            details: `Layering more than 6 heavy frosted glass blurs inside one viewport degrades legibility and frame rate.`,
+            suggestedFix: `Reserve frosted glass for 1-2 focal surfaces and use clean OKLCH tonal stepping elsewhere.`,
+            rect: toRect(firstBlurEl.getBoundingClientRect()),
+          });
+        }
+
+        // 5g. Dead href="#" or javascript:void(0) links (v1.0 ux-integrity)
+        let deadLinksReported = 0;
+        const allAnchors = Array.from(document.querySelectorAll("a[href]")).filter(isVisible);
+        for (const link of allAnchors) {
+          if (deadLinksReported >= 3) break;
+          const rawHref = (link.getAttribute("href") ?? "").trim();
+          const isBareDeadHref = rawHref === "#" || /^javascript\s*:/i.test(rawHref);
+          if (!isBareDeadHref) continue;
+          const wiredAsWidget =
+            link.getAttribute("role") === "button" ||
+            link.hasAttribute("aria-controls") ||
+            link.hasAttribute("aria-expanded");
+          if (wiredAsWidget) continue;
+
+          deadLinksReported += 1;
+          issues.push({
+            id: nextId("ux"),
+            severity: "warning",
+            category: "ux-integrity",
+            selector: buildSelector(link),
+            message: `Dead placeholder link (${rawHref}) on ${buildSelector(link)}`,
+            details: `Links pointing to bare "#" or javascript:void(0) scroll to top or do nothing when clicked.`,
+            suggestedFix: `Point ${buildSelector(link)} to a real destination/section ID, or convert it to a working <button type="button"> action.`,
+            rect: toRect(link.getBoundingClientRect()),
+          });
+        }
         // 6. Typography Scale Ratio & Readable Line Measure (v0.4)
         const h1s = Array.from(document.querySelectorAll("h1")).filter(isVisible);
         const primaryH1 = h1s[0] ?? null;
@@ -1717,8 +1834,14 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             const radPx = parseFloat(radToken);
             if (Number.isNaN(radPx)) continue;
 
-            const isPillCta = radPx >= 999 && r.height <= 46 && /^(a|button)$/i.test(el.tagName);
-            if (radPx > complianceSpec.maxRadiusPx + 1 && !isPillCta) {
+            const isPillControl =
+              radPx >= 999 &&
+              r.height <= 56 &&
+              (/^(a|button)$/i.test(el.tagName) ||
+                el.getAttribute("role") === "tablist" ||
+                el.classList.contains("segmented-track") ||
+                el.classList.contains("trust-pill"));
+            if (radPx > complianceSpec.maxRadiusPx + 1 && !isPillControl) {
               radiusDriftReported += 1;
               issues.push({
                 id: nextId("drift"),
@@ -2432,6 +2555,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
         // Identify primary CTA for real Playwright :hover physics test
         const primaryCtaCandidates = interactiveEls.filter((el) => {
+          if (el.closest('[role="tablist"]') !== null) return false;
           const r = el.getBoundingClientRect();
           if (r.width < 72 || r.height < 30 || r.top < 0 || r.bottom > viewportH) return false;
           const style = window.getComputedStyle(el);
@@ -2454,8 +2578,47 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           const maxTransDur = Math.max(
             ...s.transitionDuration.split(",").map((d) => parseFloat(d) || 0),
           );
+          const ctaSelector = buildSelector(preferredCta);
+          const ctaRadToken = s.borderRadius.split(" ")[0]?.trim() ?? "0px";
+          const ctaRadPx = ctaRadToken.includes("%") ? 999 : parseFloat(ctaRadToken) || 0;
+          const ctaHasShadow = s.boxShadow !== "none" && s.boxShadow.trim().length > 0;
+          const ctaHasGradient = s.backgroundImage.includes("gradient(");
+          const ctaBorderColor = parseColor(s.borderTopColor);
+          const ctaHasBorder =
+            parseFloat(s.borderTopWidth || "0") > 0 &&
+            s.borderTopStyle !== "none" &&
+            ctaBorderColor !== null &&
+            ctaBorderColor.a >= 0.08;
+          const isBrutalistStyle = /brutal/i.test(complianceSpec?.styleName ?? "");
+
+          if (!isCompactAppShell && !isBrutalistStyle) {
+            if (ctaRadPx <= 2) {
+              issues.push({
+                id: nextId("motion"),
+                severity: "warning",
+                category: "motion-craft",
+                selector: ctaSelector,
+                message: `Harsh sharp primary CTA (${Math.round(ctaRadPx)}px radius): flat boxy corners feel rigid on modern landing pages`,
+                details: `Soft pill (9999px) or rounded (12px-14px) specular buttons feel more tactile and inviting than 0px-2px rectangles.`,
+                suggestedFix: `Set border-radius: 9999px; box-shadow: 0 6px 16px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.24); on ${ctaSelector}.`,
+                rect: toRect(r),
+              });
+            } else if (!ctaHasShadow && !ctaHasGradient && !ctaHasBorder) {
+              issues.push({
+                id: nextId("motion"),
+                severity: "warning",
+                category: "motion-craft",
+                selector: ctaSelector,
+                message: `Flat primary CTA lacks tactile 3D depth (${ctaSelector} has no specular shadow, gradient, or edge highlight)`,
+                details: `Adding a subtle top inner highlight and soft elevation makes primary buttons feel physical.`,
+                suggestedFix: `Add box-shadow: 0 1px 2px rgba(0,0,0,0.12), 0 6px 16px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.24); on ${ctaSelector}.`,
+                rect: toRect(r),
+              });
+            }
+          }
+
           primaryCta = {
-            selector: buildSelector(preferredCta),
+            selector: ctaSelector,
             cx: Math.round(r.left + r.width / 2),
             cy: Math.round(r.top + r.height / 2),
             hasCssTransition: maxTransDur > 0,
@@ -2469,6 +2632,74 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             },
             rect: toRect(r),
           };
+        }
+
+        // Concentric Radius Consistency check (v0.8): flag nested panels/buttons/inputs with larger radius than parent container
+        let concentricReported = 0;
+        const roundedContainers = allElements.filter((el) => {
+          if (el.closest("header, nav, footer")) return false;
+          const tag = el.tagName.toLowerCase();
+          if (!["div", "section", "article", "aside", "form", "dialog"].includes(tag)) return false;
+          const pr = el.getBoundingClientRect();
+          if (pr.width < 140 || pr.height < 64) return false;
+          const ps = window.getComputedStyle(el);
+          const pRadToken = ps.borderRadius.split(" ")[0]?.trim() ?? "0px";
+          if (pRadToken.includes("%")) return false;
+          const pRad = parseFloat(pRadToken);
+          if (Number.isNaN(pRad) || pRad < 4 || pRad >= 999) return false;
+          const hasFill = (parseColor(ps.backgroundColor)?.a ?? 0) >= 0.25;
+          const hasBorder = parseFloat(ps.borderTopWidth || "0") > 0 && ps.borderTopStyle !== "none";
+          return hasFill || hasBorder;
+        });
+
+        for (const parent of roundedContainers) {
+          if (concentricReported >= 2) break;
+          const pr = parent.getBoundingClientRect();
+          const pRad = parseFloat(window.getComputedStyle(parent).borderRadius.split(" ")[0] ?? "0");
+          const nested = Array.from(
+            parent.querySelectorAll("div, button, a, input, select, article"),
+          ).filter((child) => child !== parent && isVisible(child));
+
+          for (const child of nested) {
+            if (concentricReported >= 2) break;
+            const cr = child.getBoundingClientRect();
+            if (cr.width < 48 || cr.height < 28) continue;
+            const cs = window.getComputedStyle(child);
+            const cRadToken = cs.borderRadius.split(" ")[0]?.trim() ?? "0px";
+            if (cRadToken.includes("%")) continue;
+            const cRad = parseFloat(cRadToken);
+            if (Number.isNaN(cRad) || cRad <= pRad + 2) continue;
+
+            // Exempt full pill controls (9999px or half-height pills) and circular badges/avatars
+            const isFullPill =
+              cRad >= 999 ||
+              (cr.height <= 52 && cRad >= cr.height * 0.45) ||
+              (Math.abs(cr.width - cr.height) <= 4 && cRad >= cr.width * 0.45);
+            if (isFullPill) continue;
+
+            const cHasFill = (parseColor(cs.backgroundColor)?.a ?? 0) >= 0.25;
+            const cHasBorder = parseFloat(cs.borderTopWidth || "0") > 0 && cs.borderTopStyle !== "none";
+            if (!cHasFill && !cHasBorder) continue;
+
+            const edgeDistX = Math.min(Math.abs(cr.left - pr.left), Math.abs(pr.right - cr.right));
+            const edgeDistY = Math.min(Math.abs(cr.top - pr.top), Math.abs(pr.bottom - cr.bottom));
+            if (edgeDistX > 36 && edgeDistY > 48 && child.parentElement !== parent) continue;
+
+            concentricReported += 1;
+            const parentSel = buildSelector(parent);
+            const childSel = buildSelector(child);
+            const recommended = Math.max(4, Math.round(pRad - 4));
+            issues.push({
+              id: nextId("align"),
+              severity: "warning",
+              category: "alignment",
+              selector: `${parentSel} > ${childSel}`,
+              message: `Broken concentric radii: ${childSel} (${Math.round(cRad)}px) has larger border-radius than parent ${parentSel} (${Math.round(pRad)}px)`,
+              details: `Inner corners larger than outer container corners disrupt visual harmony (outer = inner + padding).`,
+              suggestedFix: `Set border-radius: ${recommended}px; on ${childSel} (or increase ${parentSel} border-radius to >= ${Math.round(cRad + 8)}px).`,
+              rect: toRect(cr),
+            });
+          }
         }
 
         return {
@@ -2543,7 +2774,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       }
     }
 
-    // 11. Keyboard focus visibility check (Tab through up to 8 primary interactive elements)
+    // 11. Keyboard :focus-visible integrity check (Tab through up to 8 primary interactive elements)
     const preFocusSnapshots = await page.evaluate(() => {
       const snaps: Record<
         string,
@@ -2581,7 +2812,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
         const key = el.getAttribute("data-ad-focus-key") ?? "";
         const prev = key ? snaps[key] : undefined;
-        const outlineHidden = s.outlineStyle === "none" || parseFloat(s.outlineWidth || "0") === 0;
+        const outlineWidth = parseFloat(s.outlineWidth || "0");
+        const outlineColorMatch = s.outlineColor.match(
+          /rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*([\d.]+))?\s*\)/i,
+        );
+        const outlineAlpha = outlineColorMatch?.[1] !== undefined ? parseFloat(outlineColorMatch[1]) : 1;
+        const outlineHidden =
+          s.outlineStyle === "none" || outlineWidth === 0 || outlineAlpha < 0.1;
         const hasShadow = s.boxShadow !== "none" && (!prev || s.boxShadow !== prev.boxShadow);
         const borderChanged = prev !== undefined && s.borderColor !== prev.borderColor;
         const bgChanged = prev !== undefined && s.backgroundColor !== prev.backgroundColor;
@@ -2608,11 +2845,11 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       if (focused.suppressed) {
         focusIssuesAdded += 1;
         rawAudit.issues.push({
-          id: `focus-${rawAudit.issues.length + 1}`,
+          id: `ux-focus-${rawAudit.issues.length + 1}`,
           severity: "warning",
-          category: "accessibility",
+          category: "ux-integrity",
           selector: focused.selector,
-          message: `Keyboard focus ring is suppressed on ${focused.selector}`,
+          message: `Keyboard :focus-visible ring is suppressed on ${focused.selector}`,
           details: `Element has outline: none (0px) with no compensating box-shadow or border/background focus indicator.`,
           suggestedFix: `Add :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } to ${focused.selector}.`,
           rect: focused.rect,
@@ -2628,6 +2865,296 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         .querySelectorAll("[data-ad-focus-key]")
         .forEach((el) => el.removeAttribute("data-ad-focus-key"));
     });
+
+    // 12. Safe Functional UX Click Probes & Modal Escape Dismissal (v1.0 ux-integrity)
+    const initialOriginUrl = page.url().split("#")[0];
+    const probeCandidates = await page.evaluate(() => {
+      const isVis = (el: Element): boolean => {
+        const s = window.getComputedStyle(el);
+        if (s.display === "none" || s.visibility === "hidden" || parseFloat(s.opacity || "1") < 0.05) {
+          return false;
+        }
+        const r = el.getBoundingClientRect();
+        return r.width >= 16 && r.height >= 16;
+      };
+      const buildSel = (el: Element): string => {
+        const h = el as HTMLElement;
+        if (h.id) return `#${h.id}`;
+        const tag = el.tagName.toLowerCase();
+        const cls = Array.from(el.classList).filter((c) => !c.startsWith("__art_director")).slice(0, 2);
+        return cls.length ? `${tag}.${cls.join(".")}` : tag;
+      };
+
+      const raw = Array.from(
+        document.querySelectorAll('button:not([disabled]):not([type="submit"]), [role="tab"], [role="switch"]'),
+      ).filter((el) => {
+        if (!isVis(el)) return false;
+        if (el.getAttribute("aria-disabled") === "true") return false;
+        if (el.closest("footer, form")) return false;
+        // Skip already-active tabs/toggles (clicking active tab is legitimately a no-op)
+        if (
+          el.getAttribute("aria-selected") === "true" ||
+          el.getAttribute("aria-pressed") === "true" ||
+          (el.classList.contains("active") && el.closest('[role="tablist"], .segmented-track, .mode-pills') !== null)
+        ) {
+          return false;
+        }
+        const meta = `${el.id} ${el.className?.toString() ?? ""} ${el.getAttribute("aria-label") ?? ""} ${(el.textContent ?? "").trim()}`;
+        if (/\b(cookie|consent|accept all|reject all|privacy|close|dismiss|back to top)\b/i.test(meta)) {
+          return false;
+        }
+        const r = el.getBoundingClientRect();
+        return r.top + window.scrollY <= Math.max(window.innerHeight * 2.2, 1800);
+      });
+
+      // Prioritize main-content buttons first, then header controls, capping at 4 probes
+      const inMain = raw.filter((el) => el.closest("header, nav") === null);
+      const inHeader = raw.filter((el) => el.closest("header, nav") !== null);
+      const chosen = [...inMain, ...inHeader].slice(0, 4);
+
+      return chosen.map((el, idx) => {
+        el.setAttribute("data-ad-probe-idx", String(idx));
+        const r = el.getBoundingClientRect();
+        return {
+          idx,
+          selector: buildSel(el),
+          rect: {
+            x: Math.round(r.left + window.scrollX),
+            y: Math.round(r.top + window.scrollY),
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+          },
+        };
+      });
+    });
+
+    let placeboReported = 0;
+    let trappedModalReported = 0;
+    let navigatedAway = false;
+
+    for (const cand of probeCandidates) {
+      if (navigatedAway) break;
+      try {
+        const pre = await page.evaluate(() => {
+          const w = window as unknown as {
+            __adMutCount?: number;
+            __adObserver?: MutationObserver;
+          };
+          w.__adMutCount = 0;
+          if (w.__adObserver) w.__adObserver.disconnect();
+          w.__adObserver = new MutationObserver((records) => {
+            for (const rec of records) {
+              if (
+                rec.type === "attributes" &&
+                (rec.attributeName === "data-ad-probe-idx" || rec.attributeName === "data-ad-focus-key")
+              ) {
+                continue;
+              }
+              w.__adMutCount = (w.__adMutCount ?? 0) + 1;
+            }
+          });
+          w.__adObserver.observe(document.body, {
+            attributes: true,
+            childList: true,
+            subtree: true,
+            characterData: true,
+          });
+
+          const countDialogs = () =>
+            Array.from(
+              document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]'),
+            ).filter((d) => {
+              const s = window.getComputedStyle(d);
+              const r = d.getBoundingClientRect();
+              return (
+                s.display !== "none" &&
+                s.visibility !== "hidden" &&
+                parseFloat(s.opacity || "1") >= 0.05 &&
+                r.width >= 60 &&
+                r.height >= 40
+              );
+            }).length;
+
+          const videoStates = Array.from(document.querySelectorAll("video"))
+            .map((v) => `${v.paused ? "p" : "r"}:${Math.round(v.currentTime)}`)
+            .join("|");
+
+          let canvasSig = "";
+          try {
+            const firstCanvas = document.querySelector("canvas");
+            if (firstCanvas) canvasSig = String(firstCanvas.toDataURL().length);
+          } catch {
+            canvasSig = "";
+          }
+
+          return {
+            url: location.href,
+            scrollY: Math.round(window.scrollY),
+            openDialogs: countDialogs(),
+            videoStates,
+            canvasSig,
+          };
+        });
+
+        const loc = page.locator(`[data-ad-probe-idx="${cand.idx}"]`).first();
+        if (!(await loc.isVisible())) continue;
+        await loc.click({ timeout: 2000 });
+        await page.waitForTimeout(130);
+
+        if (page.url().split("#")[0] !== initialOriginUrl) {
+          navigatedAway = true;
+          continue;
+        }
+
+        const post = await page.evaluate(() => {
+          const w = window as unknown as {
+            __adMutCount?: number;
+            __adObserver?: MutationObserver;
+          };
+          if (w.__adObserver) {
+            w.__adObserver.disconnect();
+            w.__adObserver = undefined;
+          }
+          const dialogs = Array.from(
+            document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]'),
+          ).filter((d) => {
+            const s = window.getComputedStyle(d);
+            const r = d.getBoundingClientRect();
+            return (
+              s.display !== "none" &&
+              s.visibility !== "hidden" &&
+              parseFloat(s.opacity || "1") >= 0.05 &&
+              r.width >= 60 &&
+              r.height >= 40
+            );
+          });
+          const lastDialog = dialogs[dialogs.length - 1] ?? null;
+          const dialogSel = lastDialog
+            ? (lastDialog as HTMLElement).id
+              ? `#${(lastDialog as HTMLElement).id}`
+              : lastDialog.tagName.toLowerCase()
+            : "";
+          const dialogRect = lastDialog
+            ? (() => {
+                const r = lastDialog.getBoundingClientRect();
+                return {
+                  x: Math.round(r.left + window.scrollX),
+                  y: Math.round(r.top + window.scrollY),
+                  width: Math.round(r.width),
+                  height: Math.round(r.height),
+                };
+              })()
+            : undefined;
+
+          const videoStates = Array.from(document.querySelectorAll("video"))
+            .map((v) => `${v.paused ? "p" : "r"}:${Math.round(v.currentTime)}`)
+            .join("|");
+
+          let canvasSig = "";
+          try {
+            const firstCanvas = document.querySelector("canvas");
+            if (firstCanvas) canvasSig = String(firstCanvas.toDataURL().length);
+          } catch {
+            canvasSig = "";
+          }
+
+          return {
+            mutCount: w.__adMutCount ?? 0,
+            url: location.href,
+            scrollY: Math.round(window.scrollY),
+            openDialogs: dialogs.length,
+            dialogSel,
+            dialogRect,
+            videoStates,
+            canvasSig,
+          };
+        });
+
+        const observedEffect =
+          post.mutCount > 0 ||
+          post.url !== pre.url ||
+          Math.abs(post.scrollY - pre.scrollY) >= 4 ||
+          post.openDialogs !== pre.openDialogs ||
+          post.videoStates !== pre.videoStates ||
+          post.canvasSig !== pre.canvasSig;
+
+        if (!observedEffect && placeboReported < 2) {
+          placeboReported += 1;
+          rawAudit.issues.push({
+            id: `ux-placebo-${rawAudit.issues.length + 1}`,
+            severity: "warning",
+            category: "ux-integrity",
+            selector: cand.selector,
+            message: `Placebo/no-op button: clicking ${cand.selector} produced zero DOM, state, scroll, or dialog change`,
+            details: `Visible interactive controls must perform a real observable action instead of doing nothing.`,
+            suggestedFix: `Wire ${cand.selector} to a real interactive state change, modal/drawer, or navigation target—or remove it if decorative.`,
+            rect: cand.rect,
+          });
+        }
+
+        // Modal / Drawer Escape Dismissal Test
+        if (post.openDialogs > pre.openDialogs && trappedModalReported < 2) {
+          await page.keyboard.press("Escape");
+          await page.waitForTimeout(130);
+          const dialogsAfterEsc = await page.evaluate(() =>
+            Array.from(
+              document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]'),
+            ).filter((d) => {
+              const s = window.getComputedStyle(d);
+              const r = d.getBoundingClientRect();
+              return (
+                s.display !== "none" &&
+                s.visibility !== "hidden" &&
+                parseFloat(s.opacity || "1") >= 0.05 &&
+                r.width >= 60 &&
+                r.height >= 40
+              );
+            }).length,
+          );
+
+          if (dialogsAfterEsc >= post.openDialogs) {
+            trappedModalReported += 1;
+            rawAudit.issues.push({
+              id: `ux-modal-esc-${rawAudit.issues.length + 1}`,
+              severity: "error",
+              category: "ux-integrity",
+              selector: post.dialogSel || cand.selector,
+              message: `Trapped modal ignores Escape key: ${post.dialogSel || "dialog"} stayed open after pressing Escape`,
+              details: `All dialogs and drawers must close on Escape and return keyboard focus to the trigger.`,
+              suggestedFix: `Add a keydown listener for Escape (or use native <dialog>.showModal() without blocking cancel) to close ${post.dialogSel || "the modal"} and restore focus.`,
+              rect: post.dialogRect ?? cand.rect,
+            });
+
+            // Clean up trapped modal so subsequent probes or screenshots are unobstructed
+            await page.evaluate(() => {
+              document
+                .querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]')
+                .forEach((d) => {
+                  if (d instanceof HTMLDialogElement && d.open) d.close();
+                  else (d as HTMLElement).style.display = "none";
+                });
+            });
+          }
+        }
+      } catch {
+        // Safely skip detached/obscured/unclickable controls without false positives
+      }
+    }
+
+    if (navigatedAway) {
+      try {
+        await page.goto(targetUrl, { waitUntil: "load", timeout: timeoutMs });
+      } catch {
+        // Ignore reload error after external nav
+      }
+    } else {
+      await page.evaluate(() => {
+        document
+          .querySelectorAll("[data-ad-probe-idx]")
+          .forEach((el) => el.removeAttribute("data-ad-probe-idx"));
+        window.scrollTo(0, 0);
+      });
+    }
 
     // Deduplicate identical findings and compute calibrated per-category score
     const dedupedIssues = deduplicateIssues(rawAudit.issues);
@@ -2674,19 +3201,8 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
     sessionAudits.set(auditKey, { score, issueKeys: currentKeys });
 
-    // Capture clean preview screenshot BEFORE any redline overlay if requested
-    let resolvedCleanScreenshotPath: string | undefined;
-    if (options.cleanScreenshotPath) {
-      resolvedCleanScreenshotPath = resolve(options.cleanScreenshotPath);
-      mkdirSync(dirname(resolvedCleanScreenshotPath), { recursive: true });
-      await page.screenshot({
-        path: resolvedCleanScreenshotPath,
-        fullPage,
-      });
-    }
-
-    let resolvedScreenshotPath: string | undefined;
-    if (options.screenshotPath) {
+    // Annotated redline screenshot (clean previews were already captured pristine before interactive probes)
+    if (options.screenshotPath && shouldAnnotate) {
       resolvedScreenshotPath = resolve(options.screenshotPath);
       mkdirSync(dirname(resolvedScreenshotPath), { recursive: true });
 
