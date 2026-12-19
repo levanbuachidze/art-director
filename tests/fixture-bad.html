@@ -38,6 +38,21 @@
       font-size: 14px;
       padding: 10px 8px;
     }
+    nav a:focus, nav a:focus-visible {
+      outline: none;
+    }
+    .unlabeled-icon-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
     .tiny-icon-btn {
       width: 18px;
       height: 18px;
@@ -147,6 +162,11 @@
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
       <a href="#docs">Docs</a>
+      <button class="unlabeled-icon-btn" id="unlabeled-search" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
       <button class="tiny-icon-btn" id="help-trigger" aria-label="Help">?</button>
     </nav>
   </header>
@@ -172,7 +192,7 @@
     </article>
 
     <article class="card">
-      <h3>Enterprise Controls</h3>
+      <h4 id="skipped-heading" style="font-size:19px;font-weight:700;color:#0f172a;margin-bottom:10px;">Enterprise Controls</h4>
       <p>Enforce role-based permissions, audit trails, and deterministic retention policies.</p>
     </article>
   </section>

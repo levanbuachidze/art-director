@@ -12,7 +12,12 @@ import type {
   ExpectedDesignTokens,
 } from "./types.js";
 
-const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
+const VIEWPORT_PRESETS = {
+  desktop: { width: 1440, height: 900 },
+  tablet: { width: 768, height: 1024 },
+  mobile: { width: 390, height: 844 },
+} as const;
+const DEFAULT_VIEWPORT = VIEWPORT_PRESETS.desktop;
 const DEFAULT_TIMEOUT_MS = 25000;
 
 interface AuditSnapshot {
@@ -105,7 +110,9 @@ interface RawDomAudit {
 
 export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
   const targetUrl = normalizeTargetUrl(options.url);
-  const viewport = options.viewport ?? DEFAULT_VIEWPORT;
+  const viewport =
+    options.viewport ??
+    (options.viewportPreset ? VIEWPORT_PRESETS[options.viewportPreset] : DEFAULT_VIEWPORT);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fullPage = options.fullPage ?? false;
   const compliance = resolveCompliance(options.styleId, options.expectedTokens);
@@ -1059,10 +1066,15 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 9. Media & Accessibility
+        // 9. Media & Accessibility (v3: non-decorative alt, heading jumps, unlabeled icon buttons)
         let brokenImages = 0;
         const imgs = Array.from(document.querySelectorAll("img"));
         for (const img of imgs) {
+          const isDecorative =
+            img.getAttribute("aria-hidden") === "true" ||
+            img.getAttribute("role") === "presentation" ||
+            img.getAttribute("role") === "none";
+
           if (img.complete && img.naturalWidth === 0) {
             brokenImages += 1;
             issues.push({
@@ -1075,16 +1087,73 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               suggestedFix: `Fix the image path or replace "${img.getAttribute("src") ?? ""}" with a valid asset.`,
               rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
             });
-          } else if (!img.hasAttribute("alt") || img.getAttribute("alt")?.trim() === "") {
+          } else if (!isDecorative && (!img.hasAttribute("alt") || img.getAttribute("alt")?.trim() === "")) {
             issues.push({
               id: nextId("a11y"),
               severity: "warning",
               category: "accessibility",
               selector: buildSelector(img),
-              message: `Image missing descriptive alt attribute`,
-              details: `Add concise alt text or alt="" only if purely decorative with aria-hidden="true".`,
+              message: `Non-decorative image missing descriptive alt attribute`,
+              details: `Provide concise alt text or mark purely decorative images with alt="" and aria-hidden="true".`,
               suggestedFix: `Add alt="Descriptive summary" to ${buildSelector(img)}.`,
               rect: isVisible(img) ? toRect(img.getBoundingClientRect()) : undefined,
+            });
+          }
+        }
+
+        // 9b. Heading hierarchy jumps (e.g. h1 -> h4)
+        const allHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter(isVisible);
+        let prevHeadingLevel = 0;
+        let headingJumpReported = 0;
+        for (const h of allHeadings) {
+          if (headingJumpReported >= 2) break;
+          const level = Number(h.tagName.slice(1));
+          if (prevHeadingLevel > 0 && level - prevHeadingLevel > 1) {
+            headingJumpReported += 1;
+            issues.push({
+              id: nextId("a11y"),
+              severity: "warning",
+              category: "accessibility",
+              selector: buildSelector(h),
+              message: `Heading level skipped: <h${prevHeadingLevel}> to <h${level}>`,
+              details: `Document outline jumps from h${prevHeadingLevel} directly to h${level} ("${(h.textContent ?? "").trim().slice(0, 40)}").`,
+              suggestedFix: `Change ${buildSelector(h)} to <h${prevHeadingLevel + 1}> to preserve sequential heading hierarchy.`,
+              rect: toRect(h.getBoundingClientRect()),
+            });
+          }
+          prevHeadingLevel = level;
+        }
+
+        // 9c. Unlabeled icon-only <button> / <a> controls
+        let unlabeledReported = 0;
+        const labelCheckControls = Array.from(
+          document.querySelectorAll('button, a[href], [role="button"]'),
+        ).filter(isVisible);
+
+        for (const ctrl of labelCheckControls) {
+          if (unlabeledReported >= 3) break;
+          const text = (ctrl.textContent ?? "").replace(/\s+/g, " ").trim();
+          const ariaLabel = (ctrl.getAttribute("aria-label") ?? "").trim();
+          const titleAttr = (ctrl.getAttribute("title") ?? "").trim();
+          const labelledBy = (ctrl.getAttribute("aria-labelledby") ?? "")
+            .split(/\s+/)
+            .map((id) => (id ? document.getElementById(id)?.textContent?.trim() ?? "" : ""))
+            .join(" ")
+            .trim();
+          const imgAlt = (ctrl.querySelector("img[alt]")?.getAttribute("alt") ?? "").trim();
+          const svgTitle = (ctrl.querySelector("svg title")?.textContent ?? "").trim();
+
+          if (!text && !ariaLabel && !titleAttr && !labelledBy && !imgAlt && !svgTitle) {
+            unlabeledReported += 1;
+            issues.push({
+              id: nextId("a11y"),
+              severity: "error",
+              category: "accessibility",
+              selector: buildSelector(ctrl),
+              message: `Unlabeled icon-only interactive control has no accessible name`,
+              details: `${buildSelector(ctrl)} has no visible text, aria-label, title, or accessible inner label.`,
+              suggestedFix: `Add aria-label="Descriptive action" to ${buildSelector(ctrl)}.`,
+              rect: toRect(ctrl.getBoundingClientRect()),
             });
           }
         }
@@ -1103,6 +1172,85 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       },
       { complianceSpec: compliance },
     );
+
+    // 10. Keyboard focus visibility check (Tab through up to 8 primary interactive elements)
+    const preFocusSnapshots = await page.evaluate(() => {
+      const snaps: Record<string, { borderColor: string; backgroundColor: string; boxShadow: string }> = {};
+      const els = Array.from(
+        document.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), [tabindex="0"]'),
+      );
+      els.forEach((el, idx) => {
+        const key = `ad-tab-${idx}`;
+        el.setAttribute("data-ad-focus-key", key);
+        const s = window.getComputedStyle(el);
+        snaps[key] = {
+          borderColor: s.borderColor,
+          backgroundColor: s.backgroundColor,
+          boxShadow: s.boxShadow,
+        };
+      });
+      return snaps;
+    });
+
+    const seenFocused = new Set<string>();
+    let focusIssuesAdded = 0;
+    for (let step = 0; step < 8 && focusIssuesAdded < 2; step += 1) {
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate((snaps) => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body || el === document.documentElement) return null;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 2 || r.height <= 2) return null;
+        const s = window.getComputedStyle(el);
+        if (s.clip === "rect(0px, 0px, 0px, 0px)" || el.classList.contains("sr-only")) return null;
+
+        const key = el.getAttribute("data-ad-focus-key") ?? "";
+        const prev = key ? snaps[key] : undefined;
+        const outlineHidden = s.outlineStyle === "none" || parseFloat(s.outlineWidth || "0") === 0;
+        const hasShadow = s.boxShadow !== "none" && (!prev || s.boxShadow !== prev.boxShadow);
+        const borderChanged = prev !== undefined && s.borderColor !== prev.borderColor;
+        const bgChanged = prev !== undefined && s.backgroundColor !== prev.backgroundColor;
+
+        const selector = el.id
+          ? `#${el.id}`
+          : `${el.tagName.toLowerCase()}${el.classList.length ? `.${Array.from(el.classList).slice(0, 2).join(".")}` : ""}`;
+
+        return {
+          key: key || selector,
+          selector,
+          suppressed: outlineHidden && !hasShadow && !borderChanged && !bgChanged,
+          rect: {
+            x: Math.round(r.left + window.scrollX),
+            y: Math.round(r.top + window.scrollY),
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+          },
+        };
+      }, preFocusSnapshots);
+
+      if (!focused || seenFocused.has(focused.key)) continue;
+      seenFocused.add(focused.key);
+      if (focused.suppressed) {
+        focusIssuesAdded += 1;
+        rawAudit.issues.push({
+          id: `focus-${rawAudit.issues.length + 1}`,
+          severity: "warning",
+          category: "accessibility",
+          selector: focused.selector,
+          message: `Keyboard focus ring is suppressed on ${focused.selector}`,
+          details: `Element has outline: none (0px) with no compensating box-shadow or border/background focus indicator.`,
+          suggestedFix: `Add :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } to ${focused.selector}.`,
+          rect: focused.rect,
+        });
+      }
+    }
+
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      document.querySelectorAll("[data-ad-focus-key]").forEach((el) => el.removeAttribute("data-ad-focus-key"));
+    });
 
     const errors = rawAudit.issues.filter((i) => i.severity === "error").length;
     const warnings = rawAudit.issues.filter((i) => i.severity === "warning").length;

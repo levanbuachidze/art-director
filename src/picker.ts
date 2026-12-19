@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { buildStackTokenSnippet, detectProjectStack } from "./stack.js";
 import type {
   DesignStyle,
   GetLayoutInput,
@@ -200,12 +201,36 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
       ? Array.from(new Set(chosen.reasons))
       : [`deterministic-seed:${chosen.style.id}`];
 
+  const cssVariables = generateCssVariables(chosen.style);
+  const tailwindTheme = generateTailwindTheme(chosen.style);
+  const detectedStack = detectProjectStack(input.projectDir, input.format ?? "auto");
+  const tokenSnippet = buildStackTokenSnippet(detectedStack.format, cssVariables, tailwindTheme, {
+    label: chosen.style.name,
+    bg: chosen.style.palette.bg,
+    surface: chosen.style.palette.surface,
+    surfaceAlt: chosen.style.palette.surfaceAlt,
+    ink: chosen.style.palette.text,
+    muted: chosen.style.palette.textMuted,
+    border: chosen.style.palette.border,
+    accent: chosen.style.palette.accent,
+    accentFg: chosen.style.palette.accentText,
+    displayFont: chosen.style.typography.displayFont,
+    bodyFont: chosen.style.typography.bodyFont,
+    monoFont: chosen.style.typography.monoFont,
+    radiusSm: chosen.style.radii.sm,
+    radiusMd: chosen.style.radii.md,
+    radiusLg: chosen.style.radii.lg,
+    containerMax: chosen.style.spacing.containerMax,
+  });
+
   return {
     style: chosen.style,
     score: Math.max(0, chosen.score),
     matchedReasons,
-    cssVariables: generateCssVariables(chosen.style),
-    tailwindTheme: generateTailwindTheme(chosen.style),
+    detectedStack,
+    tokenSnippet,
+    cssVariables,
+    tailwindTheme,
     implementationRules: [
       `Load fonts via: ${chosen.style.typography.googleFontsUrl}`,
       `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}).`,

@@ -1,5 +1,14 @@
 export type ColorMode = "light" | "dark";
 
+export type TokenFormat = "css" | "tailwind-v4" | "tailwind-v3" | "auto";
+
+export interface DetectedStack {
+  framework: "next" | "vite" | "astro" | "remix" | "plain";
+  styling: "tailwind-v4" | "tailwind-v3" | "css";
+  format: "css" | "tailwind-v4" | "tailwind-v3";
+  detectedFrom: string[];
+}
+
 export interface StylePalette {
   bg: string;
   surface: string;
@@ -85,12 +94,16 @@ export interface PickStyleInput {
   domain?: string;
   tone?: string;
   mode?: ColorMode;
+  projectDir?: string;
+  format?: TokenFormat;
 }
 
 export interface PickStyleResult {
   style: DesignStyle;
   score: number;
   matchedReasons: string[];
+  detectedStack: DetectedStack;
+  tokenSnippet: string;
   cssVariables: string;
   tailwindTheme: string;
   implementationRules: string[];
@@ -162,9 +175,12 @@ export interface ExpectedDesignTokens {
   maxRadiusPx?: number;
 }
 
+export type ViewportPreset = "desktop" | "tablet" | "mobile";
+
 export interface CheckUiOptions {
   url: string;
   viewport?: ViewportSize;
+  viewportPreset?: ViewportPreset;
   screenshotPath?: string;
   fullPage?: boolean;
   timeoutMs?: number;
@@ -203,6 +219,8 @@ export interface ExtractStyleInput {
   url: string;
   viewport?: ExtractViewportPreset;
   timeoutMs?: number;
+  projectDir?: string;
+  format?: TokenFormat;
 }
 
 export interface ExtractedTypographyRole {
@@ -245,6 +263,8 @@ export interface ExtractStyleResult {
     };
   };
   geometry: ExtractedGeometry;
+  detectedStack: DetectedStack;
+  tokenSnippet: string;
   cssVariables: string;
   tailwindTheme: string;
   styleContract: string[];

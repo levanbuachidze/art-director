@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { buildStackTokenSnippet, detectProjectStack } from "./stack.js";
 import type {
   ColorMode,
   ExtractedGeometry,
@@ -585,6 +586,24 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       };
     });
 
+    const cssVariables = generateExtractedCssVariables(extracted);
+    const tailwindTheme = generateExtractedTailwindTheme(extracted);
+    const detectedStack = detectProjectStack(input.projectDir, input.format ?? "auto");
+    const tokenSnippet = buildStackTokenSnippet(detectedStack.format, cssVariables, tailwindTheme, {
+      label: `Extracted (${targetUrl})`,
+      bg: extracted.palette.bg,
+      surface: extracted.palette.surface,
+      ink: extracted.palette.ink,
+      muted: extracted.palette.muted,
+      border: extracted.palette.border,
+      accent: extracted.palette.accent,
+      displayFont: extracted.typography.displayFont,
+      bodyFont: extracted.typography.bodyFont,
+      monoFont: extracted.typography.monoFont ?? "ui-monospace",
+      radiusMd: extracted.geometry.dominantRadius,
+      containerMax: extracted.geometry.containerMaxWidth,
+    });
+
     return {
       url: targetUrl,
       viewport,
@@ -592,8 +611,10 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       palette: extracted.palette,
       typography: extracted.typography,
       geometry: extracted.geometry,
-      cssVariables: generateExtractedCssVariables(extracted),
-      tailwindTheme: generateExtractedTailwindTheme(extracted),
+      detectedStack,
+      tokenSnippet,
+      cssVariables,
+      tailwindTheme,
       styleContract: buildStyleContract(extracted),
     };
   } finally {

@@ -4,19 +4,26 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { checkUi } from "./checker.js";
 import { extractStyle } from "./extractor.js";
+import { runInit, type InitTarget } from "./init.js";
 import { getLayout, pickStyle } from "./picker.js";
-import type { ExtractViewportPreset } from "./types.js";
+import type { ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
 
 function parseCliArgs(argv: string[]): {
-  mode: "mcp" | "check" | "extract" | "help";
+  mode: "mcp" | "check" | "extract" | "init" | "help";
   url?: string;
   out?: string;
   styleId?: string;
   width?: number;
   height?: number;
-  viewportPreset?: ExtractViewportPreset;
+  viewportPreset?: ViewportPreset;
+  extractViewport?: ExtractViewportPreset;
+  format?: TokenFormat;
+  projectDir?: string;
+  target?: InitTarget;
+  dryRun?: boolean;
   fullPage?: boolean;
   json?: boolean;
+  compact?: boolean;
 } {
   if (argv.includes("--help") || argv.includes("-h")) {
     return { mode: "help" };
@@ -27,17 +34,43 @@ function parseCliArgs(argv: string[]): {
     return idx !== -1 && idx + 1 < argv.length ? argv[idx + 1] : undefined;
   };
 
+  if (argv[0] === "init" || argv.includes("--init")) {
+    const targetRaw = getFlagValue("--target");
+    const target: InitTarget =
+      targetRaw === "claude" || targetRaw === "codex" || targetRaw === "antigravity" || targetRaw === "all"
+        ? targetRaw
+        : "all";
+
+    return {
+      mode: "init",
+      target,
+      projectDir: getFlagValue("--dir"),
+      dryRun: argv.includes("--dry-run"),
+      json: argv.includes("--json"),
+      compact: argv.includes("--compact"),
+    };
+  }
+
+  const formatRaw = getFlagValue("--format");
+  const format: TokenFormat | undefined =
+    formatRaw === "css" || formatRaw === "tailwind-v4" || formatRaw === "tailwind-v3" || formatRaw === "auto"
+      ? formatRaw
+      : undefined;
+
   const extractIdx = argv.indexOf("--extract");
   if (extractIdx !== -1) {
     const vpRaw = getFlagValue("--viewport");
-    const viewportPreset: ExtractViewportPreset | undefined =
+    const extractViewport: ExtractViewportPreset | undefined =
       vpRaw === "mobile" ? "mobile" : vpRaw === "desktop" ? "desktop" : undefined;
 
     return {
       mode: "extract",
       url: argv[extractIdx + 1],
-      viewportPreset,
+      extractViewport,
+      format,
+      projectDir: getFlagValue("--dir"),
       json: argv.includes("--json"),
+      compact: argv.includes("--compact"),
     };
   }
 
@@ -45,6 +78,9 @@ function parseCliArgs(argv: string[]): {
   if (checkIdx !== -1) {
     const widthRaw = getFlagValue("--width");
     const heightRaw = getFlagValue("--height");
+    const vpRaw = getFlagValue("--viewport");
+    const viewportPreset: ViewportPreset | undefined =
+      vpRaw === "desktop" || vpRaw === "tablet" || vpRaw === "mobile" ? vpRaw : undefined;
 
     return {
       mode: "check",
@@ -53,18 +89,48 @@ function parseCliArgs(argv: string[]): {
       styleId: getFlagValue("--style"),
       width: widthRaw ? Number(widthRaw) : undefined,
       height: heightRaw ? Number(heightRaw) : undefined,
+      viewportPreset,
       fullPage: argv.includes("--full-page"),
       json: argv.includes("--json"),
+      compact: argv.includes("--compact"),
     };
   }
 
   return { mode: "mcp" };
 }
 
+function serializeJson(value: unknown, compact?: boolean): string {
+  return compact ? JSON.stringify(value) : JSON.stringify(value, null, 2);
+}
+
+function runCliInit(args: ReturnType<typeof parseCliArgs>): void {
+  const result = runInit({
+    target: args.target,
+    projectDir: args.projectDir,
+    dryRun: args.dryRun,
+  });
+
+  if (args.json) {
+    process.stdout.write(`${serializeJson(result, args.compact)}\n`);
+  } else {
+    const modeLabel = result.dryRun ? " (dry-run)" : "";
+    const lines: string[] = [
+      `art-director init${modeLabel}`,
+      `Target: ${result.target} | Dir: ${result.projectDir}`,
+      ...result.actions.map((a) => `  [${a.action.toUpperCase()}] ${a.path} — ${a.reason}`),
+      "",
+      "MCP Setup:",
+      result.mcpHint,
+    ];
+    process.stdout.write(`${lines.join("\n")}\n`);
+  }
+  process.exit(0);
+}
+
 async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void> {
   if (!args.url || args.url.startsWith("--")) {
     process.stderr.write(
-      "Usage: art-director --check <url|file> [--out <screenshot.png>] [--width 1440] [--height 900] [--full-page] [--json]\n",
+      "Usage: art-director --check <url|file> [--style <id>] [--viewport desktop|tablet|mobile] [--out <screenshot.png>] [--json] [--compact]\n",
     );
     process.exit(2);
   }
@@ -73,13 +139,37 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
     url: args.url,
     viewport:
       args.width && args.height ? { width: args.width, height: args.height } : undefined,
+    viewportPreset: args.viewportPreset,
     screenshotPath: args.out,
     fullPage: args.fullPage,
     styleId: args.styleId,
   });
 
   if (args.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    const payload = args.compact
+      ? {
+          url: result.url,
+          passed: result.passed,
+          score: result.score,
+          summary: result.summary,
+          diff: result.diff,
+          issues: result.issues.map((i) => ({
+            severity: i.severity,
+            category: i.category,
+            selector: i.selector,
+            message: i.message,
+            suggestedFix: i.suggestedFix,
+          })),
+        }
+      : result;
+    process.stdout.write(`${serializeJson(payload, args.compact)}\n`);
+  } else if (args.compact) {
+    const status = result.passed ? "PASS" : "FAIL";
+    const summaryLine = `${status} ${result.score}/100 (${result.summary.errors}E/${result.summary.warnings}W) ${result.url}`;
+    const issueLines = result.issues.map(
+      (i) => `- [${i.severity[0].toUpperCase()}:${i.category}] ${i.selector}: ${i.message} -> ${i.suggestedFix}`,
+    );
+    process.stdout.write(`${[summaryLine, ...issueLines].join("\n")}\n`);
   } else {
     const lines: string[] = [
       `art-director UI Audit`,
@@ -119,28 +209,54 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
 async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<void> {
   if (!args.url || args.url.startsWith("--")) {
     process.stderr.write(
-      "Usage: art-director --extract <url|file> [--viewport desktop|mobile] [--json]\n",
+      "Usage: art-director --extract <url|file> [--viewport desktop|mobile] [--format auto|css|tailwind-v4|tailwind-v3] [--dir <path>] [--json] [--compact]\n",
     );
     process.exit(2);
   }
 
   const result = await extractStyle({
     url: args.url,
-    viewport: args.viewportPreset,
+    viewport: args.extractViewport,
+    format: args.format,
+    projectDir: args.projectDir,
   });
 
   if (args.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    const payload = args.compact
+      ? {
+          url: result.url,
+          mode: result.mode,
+          palette: result.palette,
+          typography: {
+            displayFont: result.typography.displayFont,
+            bodyFont: result.typography.bodyFont,
+            monoFont: result.typography.monoFont,
+          },
+          geometry: result.geometry,
+          detectedStack: result.detectedStack,
+          tokenSnippet: result.tokenSnippet,
+          styleContract: result.styleContract,
+        }
+      : result;
+    process.stdout.write(`${serializeJson(payload, args.compact)}\n`);
+  } else if (args.compact) {
+    process.stdout.write(
+      [
+        `${result.mode} | bg=${result.palette.bg} surface=${result.palette.surface} ink=${result.palette.ink} muted=${result.palette.muted} border=${result.palette.border} accent=${result.palette.accent} | radius=${result.geometry.dominantRadius} | format=${result.detectedStack.format}`,
+        result.tokenSnippet,
+      ].join("\n") + "\n",
+    );
   } else {
     const lines: string[] = [
       `art-director Style Extraction`,
       `Target:   ${result.url}`,
       `Viewport: ${result.viewport.width}x${result.viewport.height} (${result.mode})`,
+      `Stack:    ${result.detectedStack.framework} / ${result.detectedStack.format}`,
       `Palette:  bg=${result.palette.bg} surface=${result.palette.surface} ink=${result.palette.ink} muted=${result.palette.muted} border=${result.palette.border} accent=${result.palette.accent}`,
       `Fonts:    display="${result.typography.displayFont}" body="${result.typography.bodyFont}" mono="${result.typography.monoFont ?? "none"}"`,
       `Geometry: radius=${result.geometry.dominantRadius} surface=${result.geometry.surfaceTreatment} maxWidth=${result.geometry.containerMaxWidth}`,
       "",
-      result.cssVariables,
+      result.tokenSnippet,
       "",
       "Style Contract:",
       ...result.styleContract.map((rule, idx) => `  ${idx + 1}. ${rule}`),
@@ -154,7 +270,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "0.2.0",
+    version: "0.3.0",
   });
 
   server.registerTool(
@@ -162,7 +278,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic, opinionated design system (palette, typography, spacing, motion, CSS variables, Tailwind @theme tokens, and anti-patterns) tailored to a product, domain, tone, and color mode.",
+        "Select a deterministic, opinionated design system with stack-aware token output (css, tailwind-v4, tailwind-v3, or auto-detected from projectDir).",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -174,17 +290,20 @@ async function startMcpServer(): Promise<void> {
           .optional()
           .describe("Desired aesthetic tone (e.g. minimal, technical, editorial, warm, brutalist, luxury, clinical)"),
         mode: z.enum(["light", "dark"]).optional().describe("Preferred color mode"),
+        projectDir: z
+          .string()
+          .optional()
+          .describe("Optional project directory to auto-detect framework and Tailwind version"),
+        format: z
+          .enum(["auto", "css", "tailwind-v4", "tailwind-v3"])
+          .optional()
+          .describe("Output token format (default: auto)"),
       },
     },
-    async ({ product, domain, tone, mode }) => {
-      const result = pickStyle({ product, domain, tone, mode });
+    async ({ product, domain, tone, mode, projectDir, format }) => {
+      const result = pickStyle({ product, domain, tone, mode, projectDir, format });
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
+        content: [{ type: "text", text: JSON.stringify(result) }],
       };
     },
   );
@@ -194,24 +313,27 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Extract Design Tokens from Live URL",
       description:
-        "Inspect computed styles of any live URL or local HTML file in headless Chromium and extract palette roles (bg, surface, ink, muted, border, accent), typography scale, geometry, :root CSS variables, Tailwind v4 @theme block, and a 5-rule style contract.",
+        "Inspect computed styles of any live URL or local HTML file in headless Chromium and return visual-area weighted palette roles, typography scale, geometry, stack-aware tokenSnippet, and a 5-rule style contract.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z
           .enum(["desktop", "mobile"])
           .optional()
           .describe("Viewport preset: desktop (1440x900) or mobile (390x844)"),
+        projectDir: z
+          .string()
+          .optional()
+          .describe("Optional project directory to auto-detect framework and Tailwind version"),
+        format: z
+          .enum(["auto", "css", "tailwind-v4", "tailwind-v3"])
+          .optional()
+          .describe("Output token format (default: auto)"),
       },
     },
-    async ({ url, viewport }) => {
-      const result = await extractStyle({ url, viewport });
+    async ({ url, viewport, projectDir, format }) => {
+      const result = await extractStyle({ url, viewport, projectDir, format });
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
+        content: [{ type: "text", text: JSON.stringify(result) }],
       };
     },
   );
@@ -221,7 +343,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Anti-Cliche Layout Blueprint",
       description:
-        "Return a concrete, anti-cliche layout blueprint with grid specs, above-the-fold rules, section wireframe, copy-ready Tailwind structural skeleton, and explicit patterns to avoid.",
+        "Return a concrete, anti-cliche layout blueprint with grid specs, above-the-fold rules, wireframe, copy-ready Tailwind structural skeleton, and explicit patterns to avoid.",
       inputSchema: {
         pageType: z
           .string()
@@ -237,12 +359,7 @@ async function startMcpServer(): Promise<void> {
     async ({ pageType, product, density }) => {
       const result = getLayout({ pageType, product, density });
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
+        content: [{ type: "text", text: JSON.stringify(result) }],
       };
     },
   );
@@ -252,11 +369,15 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Audit Rendered UI with Playwright",
       description:
-        "Audit a URL or local HTML file in headless Chromium for overflow, element overlap, WCAG contrast, tap targets, layout alignment, above-the-fold hierarchy, broken images, and AI-slop cliches. Returns session diff when re-run on the same URL and optional redline PNG.",
+        "Audit a URL or local HTML file in headless Chromium for overflow, overlap, alpha-composited WCAG contrast, tap targets, alignment, hierarchy, focus rings, a11y labels, heading order, AI-slop cliches, and optional styleId compliance. Returns session diff on re-runs and optional redline PNG.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
-        width: z.number().int().min(320).max(3840).optional().describe("Viewport width in px (default 1440)"),
-        height: z.number().int().min(320).max(2160).optional().describe("Viewport height in px (default 900)"),
+        viewport: z
+          .enum(["desktop", "tablet", "mobile"])
+          .optional()
+          .describe("Viewport preset: desktop (1440x900), tablet (768x1024), or mobile (390x844)"),
+        width: z.number().int().min(320).max(3840).optional().describe("Custom viewport width in px"),
+        height: z.number().int().min(320).max(2160).optional().describe("Custom viewport height in px"),
         screenshotPath: z
           .string()
           .optional()
@@ -276,22 +397,18 @@ async function startMcpServer(): Promise<void> {
           .describe("Optional custom token compliance rules (allowedColors hex list, allowedFonts, maxRadiusPx)"),
       },
     },
-    async ({ url, width, height, screenshotPath, fullPage, styleId, expectedTokens }) => {
+    async ({ url, viewport, width, height, screenshotPath, fullPage, styleId, expectedTokens }) => {
       const result = await checkUi({
         url,
         viewport: width && height ? { width, height } : undefined,
+        viewportPreset: viewport,
         screenshotPath,
         fullPage,
         styleId,
         expectedTokens,
       });
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
+        content: [{ type: "text", text: JSON.stringify(result) }],
       };
     },
   );
@@ -309,25 +426,42 @@ async function main(): Promise<void> {
         "art-director — Design systems, token extraction, layout blueprints, and Playwright UI auditing",
         "",
         "Usage:",
-        "  art-director                                 Start MCP server over stdio",
-        "  art-director --check <url|file> [options]    Run Playwright UI audit from CLI",
-        "  art-director --extract <url|file> [options]  Extract design tokens from a URL or file",
+        "  art-director                                  Start MCP server over stdio",
+        "  art-director init [options]                   Install SKILL.md and agent workflow pointers",
+        "  art-director --check <url|file> [options]     Run Playwright UI audit from CLI",
+        "  art-director --extract <url|file> [options]   Extract design tokens from a URL or file",
+        "",
+        "Options for init:",
+        "  --target <name>    claude | codex | antigravity | all (default: all)",
+        "  --dir <path>       Target project directory (default: cwd)",
+        "  --dry-run          Preview planned file operations without writing",
+        "  --json             Output machine-readable JSON",
         "",
         "Options for --check:",
         "  --out <path>       Save redline-annotated PNG screenshot",
         "  --style <id>       Enforce style compliance (e.g. obsidian-craft, swiss-editorial)",
-        "  --width <px>       Viewport width (default: 1440)",
-        "  --height <px>      Viewport height (default: 900)",
+        "  --viewport <mode>  desktop (1440x900) | tablet (768x1024) | mobile (390x844)",
+        "  --width <px>       Custom viewport width",
+        "  --height <px>      Custom viewport height",
         "  --full-page        Capture full scrollable page",
         "  --json             Output machine-readable JSON",
+        "  --compact          Minimal-token output",
         "",
         "Options for --extract:",
-        "  --viewport <mode>  desktop (1440x900) or mobile (390x844)",
+        "  --viewport <mode>  desktop (1440x900) | mobile (390x844)",
+        "  --format <fmt>     auto | css | tailwind-v4 | tailwind-v3",
+        "  --dir <path>       Project directory for stack auto-detection",
         "  --json             Output machine-readable JSON",
+        "  --compact          Minimal-token output",
         "",
       ].join("\n"),
     );
     process.exit(0);
+  }
+
+  if (args.mode === "init") {
+    runCliInit(args);
+    return;
   }
 
   if (args.mode === "extract") {

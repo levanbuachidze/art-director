@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { dirname, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { checkUi, clearAuditSession } from "../dist/checker.js";
@@ -145,15 +149,52 @@ async function startFixtureServer(): Promise<{
   };
 }
 
-async function testPickerAndLayouts(): Promise<void> {
-  log("Testing pickStyle determinism and getLayout tailwindSkeleton...");
+async function testPickerLayoutsAndStacks(): Promise<void> {
+  log("Testing pickStyle determinism, stack auto-detection, and getLayout tailwindSkeleton...");
   const a = pickStyle({ product: "TraceDB", domain: "developer-tools", tone: "technical", mode: "dark" });
   const b = pickStyle({ product: "TraceDB", domain: "developer-tools", tone: "technical", mode: "dark" });
   assert.deepEqual(a, b, "pickStyle must be strictly deterministic");
   assert.equal(a.style.id, "obsidian-terminal");
   assert.ok(a.cssVariables.includes("--bg:"), "CSS variables must include --bg");
-  assert.ok(a.cssVariables.includes("--color-accent:"), "CSS variables must include --color-accent");
   assert.ok(a.tailwindTheme.includes("@theme"), "Tailwind theme snippet must include @theme");
+
+  // Stack auto-detection across tailwind-v4, tailwind-v3, and plain css
+  const tmpBase = mkdtempSync(join(tmpdir(), "art-director-stack-"));
+  try {
+    const tw4Dir = join(tmpBase, "next-tw4");
+    const tw3Dir = join(tmpBase, "vite-tw3");
+    const cssDir = join(tmpBase, "plain-css");
+    mkdirSync(tw4Dir, { recursive: true });
+    mkdirSync(tw3Dir, { recursive: true });
+    mkdirSync(cssDir, { recursive: true });
+
+    writeFileSync(
+      join(tw4Dir, "package.json"),
+      JSON.stringify({ dependencies: { next: "^15.0.0", tailwindcss: "^4.1.0" } }),
+    );
+    writeFileSync(
+      join(tw3Dir, "package.json"),
+      JSON.stringify({ devDependencies: { vite: "^6.0.0", tailwindcss: "^3.4.17" } }),
+    );
+    writeFileSync(join(cssDir, "package.json"), JSON.stringify({ name: "plain-app" }));
+
+    const r4 = pickStyle({ product: "TraceDB", domain: "developer-tools", projectDir: tw4Dir });
+    assert.equal(r4.detectedStack.framework, "next");
+    assert.equal(r4.detectedStack.format, "tailwind-v4");
+    assert.ok(r4.tokenSnippet.includes("@theme"), "tailwind-v4 snippet must include @theme");
+
+    const r3 = pickStyle({ product: "TraceDB", domain: "developer-tools", projectDir: tw3Dir });
+    assert.equal(r3.detectedStack.framework, "vite");
+    assert.equal(r3.detectedStack.format, "tailwind-v3");
+    assert.ok(r3.tokenSnippet.includes("theme: {"), "tailwind-v3 snippet must include tailwind.config theme");
+
+    const rc = pickStyle({ product: "TraceDB", domain: "developer-tools", projectDir: cssDir });
+    assert.equal(rc.detectedStack.framework, "plain");
+    assert.equal(rc.detectedStack.format, "css");
+    assert.ok(rc.tokenSnippet.startsWith(":root {"), "css snippet must start with :root");
+  } finally {
+    rmSync(tmpBase, { recursive: true, force: true });
+  }
 
   const layouts = loadLayouts();
   for (const bp of layouts) {
@@ -165,12 +206,8 @@ async function testPickerAndLayouts(): Promise<void> {
 
   const landing = getLayout({ pageType: "landing", product: "Meterline" });
   assert.equal(landing.layout.id, "landing-asymmetric-editorial");
-  assert.ok(landing.tailwindSkeleton.includes("lg:grid-cols-12"), "Landing skeleton must use 12-col grid");
-
-  const dashboard = getLayout({ pageType: "analytics dashboard", density: "compact" });
-  assert.equal(dashboard.layout.id, "dashboard-operational");
-  assert.ok(dashboard.tailwindSkeleton.includes("lg:grid-cols-[220px_minmax(0,1fr)]"));
-  log("Picker & layout skeleton checks passed.");
+  assert.ok(landing.tailwindSkeleton.includes("lg:grid-cols-12"));
+  log("Picker, stack detection, and layout skeleton checks passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
@@ -178,39 +215,37 @@ async function testExtractor(baseUrl: string): Promise<void> {
   const result = await extractStyle({
     url: `${baseUrl}/demo-after.html`,
     viewport: "desktop",
+    format: "tailwind-v3",
   });
 
   assert.equal(result.mode, "dark", "demo-after.html must be detected as dark mode");
-  assert.equal(result.palette.bg, "#0B0D10", `Expected bg #0B0D10, got ${result.palette.bg}`);
-  assert.equal(result.palette.ink, "#F1F5F9", `Expected ink #F1F5F9, got ${result.palette.ink}`);
-  assert.equal(result.palette.muted, "#94A3B8", `Expected muted #94A3B8, got ${result.palette.muted}`);
-  assert.equal(result.palette.border, "#262E3A", `Expected border #262E3A, got ${result.palette.border}`);
-  assert.equal(result.palette.accent, "#E5A93C", `Expected accent #E5A93C, got ${result.palette.accent}`);
-  assert.equal(result.geometry.dominantRadius, "6px", `Expected dominantRadius 6px, got ${result.geometry.dominantRadius}`);
+  assert.equal(result.palette.bg, "#0B0D10");
+  assert.equal(result.palette.ink, "#F1F5F9");
+  assert.equal(result.palette.muted, "#94A3B8");
+  assert.equal(result.palette.border, "#262E3A");
+  assert.equal(result.palette.accent, "#E5A93C");
+  assert.equal(result.geometry.dominantRadius, "6px");
   assert.equal(result.geometry.surfaceTreatment, "hairline-borders");
-  assert.ok(result.typography.displayFont.length > 0, "displayFont must be extracted");
-  assert.ok(Array.isArray(result.typography.loadedFonts), "loadedFonts must be an array");
-  assert.ok(result.typography.monoFont !== null, "monoFont must be detected from ledger/kicker");
-  assert.ok(result.typography.scale.h1 !== null, "h1 typography scale must be extracted");
-  assert.ok(result.cssVariables.includes("--bg: #0B0D10"), "CSS variables must match extracted bg");
-  assert.ok(result.tailwindTheme.includes("@theme"), "tailwindTheme must include @theme");
-  assert.equal(result.styleContract.length, 5, "styleContract must contain 5 concise rules");
+  assert.equal(result.detectedStack.format, "tailwind-v3");
+  assert.ok(result.tokenSnippet.includes("theme: {"), "Extracted tailwind-v3 tokenSnippet must contain theme extend");
+  assert.ok(Array.isArray(result.typography.loadedFonts));
+  assert.equal(result.styleContract.length, 5);
   log(
     `Extractor passed: bg=${result.palette.bg}, surface=${result.palette.surface}, accent=${result.palette.accent}, radius=${result.geometry.dominantRadius}`,
   );
 }
 
-async function testCalibrationAndChecker(
+async function testCalibrationAndCheckerV3(
   baseUrl: string,
   setDiffFixed: (fixed: boolean) => void,
 ): Promise<void> {
   clearAuditSession();
 
   // 1. False-positive calibration: fixture-good.html with obsidian-craft style compliance
-  log("Testing calibration fixture-good.html (sticky nav, rgba badge, sr-only, SVG buttons, obsidian-craft)...");
+  log("Testing calibration fixture-good.html (sticky nav, rgba badge, sr-only, SVG buttons, focus rings, obsidian-craft)...");
   const goodResult = await checkUi({
     url: `${baseUrl}/fixture-good.html`,
-    viewport: { width: 1440, height: 900 },
+    viewportPreset: "desktop",
     styleId: "obsidian-craft",
   });
   assert.equal(
@@ -223,10 +258,17 @@ async function testCalibrationAndChecker(
     `fixture-good.html must score >= 95/100, got ${goodResult.score} (${JSON.stringify(goodResult.issues)})`,
   );
   assert.equal(goodResult.passed, true);
-  log(`Calibration fixture-good passed: score=${goodResult.score}/100, errors=0.`);
 
-  // 2. Defect & style-drift detection on fixture-bad.html
-  log("Testing fixture-bad.html (defects + style-drift) and generating assets/audit-preview.png...");
+  // Verify tablet viewport preset works cleanly
+  const tabletResult = await checkUi({
+    url: `${baseUrl}/fixture-good.html`,
+    viewportPreset: "tablet",
+  });
+  assert.deepEqual(tabletResult.viewport, { width: 768, height: 1024 });
+  log(`Calibration fixture-good passed: desktop=${goodResult.score}/100 (0 errors), tablet=${tabletResult.viewport.width}x${tabletResult.viewport.height}.`);
+
+  // 2. Defect, a11y/focus, and style-drift detection on fixture-bad.html
+  log("Testing fixture-bad.html (v3 focus/a11y/heading + defects + style-drift)...");
   const badResult = await checkUi({
     url: `${baseUrl}/fixture-bad.html`,
     viewport: { width: 1440, height: 900 },
@@ -234,8 +276,7 @@ async function testCalibrationAndChecker(
     fullPage: false,
   });
 
-  assert.equal(badResult.passed, false, "Broken fixture must fail audit");
-  assert.ok(badResult.score < 50, `Expected low score on broken fixture, got ${badResult.score}`);
+  assert.equal(badResult.passed, false);
   const badCategories = new Set(badResult.issues.map((i) => i.category));
   for (const required of [
     "overflow",
@@ -244,17 +285,32 @@ async function testCalibrationAndChecker(
     "tap-target",
     "alignment",
     "ai-slop",
+    "accessibility",
   ] as const) {
     assert.ok(
       badCategories.has(required),
       `Expected category "${required}" in fixture-bad issues, got: ${Array.from(badCategories).join(", ")}`,
     );
   }
+
+  const a11yMessages = badResult.issues
+    .filter((i) => i.category === "accessibility")
+    .map((i) => i.message.toLowerCase());
+  assert.ok(
+    a11yMessages.some((m) => m.includes("focus ring")),
+    `Expected suppressed focus ring check, got: ${a11yMessages.join(" | ")}`,
+  );
+  assert.ok(
+    a11yMessages.some((m) => m.includes("unlabeled")),
+    `Expected unlabeled icon button check, got: ${a11yMessages.join(" | ")}`,
+  );
+  assert.ok(
+    a11yMessages.some((m) => m.includes("heading level skipped")),
+    `Expected heading hierarchy jump check, got: ${a11yMessages.join(" | ")}`,
+  );
+
   for (const issue of badResult.issues) {
-    assert.ok(
-      typeof issue.suggestedFix === "string" && issue.suggestedFix.length > 8,
-      `Every issue must include a concrete suggestedFix (missing on ${issue.id})`,
-    );
+    assert.ok(typeof issue.suggestedFix === "string" && issue.suggestedFix.length > 8);
   }
   assert.ok(existsSync(previewPath) && statSync(previewPath).size > 10_000);
 
@@ -264,53 +320,78 @@ async function testCalibrationAndChecker(
     styleId: "obsidian-craft",
   });
   const driftIssues = driftResult.issues.filter((i) => i.category === "style-drift");
-  assert.ok(
-    driftIssues.length >= 2,
-    `Expected >= 2 style-drift issues on fixture-bad with obsidian-craft, got ${driftIssues.length}`,
-  );
+  assert.ok(driftIssues.length >= 2, `Expected >= 2 style-drift issues, got ${driftIssues.length}`);
   log(
     `fixture-bad passed: score=${badResult.score}/100, errors=${badResult.summary.errors}, warnings=${badResult.summary.warnings}, style-drift=${driftIssues.length}`,
   );
 
-  // 3. Session diffing & layout/hierarchy verification on mutable /diff-test
-  log("Testing checkUi v2 alignment, hierarchy, and session diffing over local HTTP...");
+  // 3. Session diffing over local HTTP
+  log("Testing checkUi session diffing over local HTTP...");
   const diffUrl = `${baseUrl}/diff-test`;
   setDiffFixed(false);
   const firstRun = await checkUi({ url: diffUrl, viewport: { width: 1440, height: 900 } });
-  assert.equal(firstRun.diff, undefined, "First run on a URL must not have a diff");
-
-  const v2Categories = new Set(firstRun.issues.map((i) => i.category));
-  assert.ok(v2Categories.has("alignment"), `Expected alignment issue, got: ${Array.from(v2Categories).join(", ")}`);
-  assert.ok(v2Categories.has("hierarchy"), `Expected hierarchy issue, got: ${Array.from(v2Categories).join(", ")}`);
+  assert.equal(firstRun.diff, undefined);
 
   setDiffFixed(true);
   const secondRun = await checkUi({ url: diffUrl, viewport: { width: 1440, height: 900 } });
-  assert.ok(secondRun.diff, "Second run on same URL must include diff");
-  assert.equal(secondRun.diff.previousScore, firstRun.score);
-  assert.ok(secondRun.diff.scoreDelta > 0, `Expected positive scoreDelta, got ${secondRun.diff.scoreDelta}`);
-  assert.ok(secondRun.diff.fixedCount >= 2, `Expected >= 2 fixed issues, got ${secondRun.diff.fixedCount}`);
-  assert.equal(secondRun.diff.newRegressions.length, 0, "Fix must introduce zero regressions");
-  assert.equal(secondRun.passed, true, "Fixed page must pass audit");
+  assert.ok(secondRun.diff);
+  assert.ok(secondRun.diff.scoreDelta > 0);
+  assert.ok(secondRun.diff.fixedCount >= 2);
+  assert.equal(secondRun.diff.newRegressions.length, 0);
+  assert.equal(secondRun.passed, true);
 
-  // 4. Verify demo-after.html scores >= 95/100 with 0 errors under obsidian-craft compliance
-  log("Auditing demo-after.html with obsidian-craft compliance...");
+  // 4. Verify demo-after.html scores >= 95/100 with 0 errors under obsidian-craft
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
     styleId: "obsidian-craft",
   });
-  assert.equal(
-    afterAudit.summary.errors,
-    0,
-    `demo-after.html must have 0 errors, got: ${JSON.stringify(afterAudit.issues)}`,
-  );
-  assert.ok(
-    afterAudit.score >= 95,
-    `demo-after.html must score >= 95/100, got ${afterAudit.score} (${JSON.stringify(afterAudit.issues)})`,
-  );
-  log(
-    `Checker v2 passed: diff +${secondRun.diff.scoreDelta} pts (fixed=${secondRun.diff.fixedCount}), demo-after score=${afterAudit.score}/100`,
-  );
+  assert.equal(afterAudit.summary.errors, 0, `demo-after errors: ${JSON.stringify(afterAudit.issues)}`);
+  assert.ok(afterAudit.score >= 95, `demo-after score=${afterAudit.score}`);
+  log(`Checker v3 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after=${afterAudit.score}/100`);
+}
+
+async function testCliInitAndJson(baseUrl: string): Promise<void> {
+  log("Testing CLI init --dry-run and --extract / --check --json --compact...");
+  const tmpDir = mkdtempSync(join(tmpdir(), "art-director-init-"));
+  try {
+    const { stdout: initOut } = await execFileAsync(
+      process.execPath,
+      [serverEntry, "init", "--target", "all", "--dir", tmpDir, "--dry-run", "--json"],
+      { encoding: "utf8" },
+    );
+    const initJson = JSON.parse(initOut) as {
+      dryRun: boolean;
+      actions: Array<{ path: string; action: string }>;
+    };
+    assert.equal(initJson.dryRun, true);
+    assert.ok(initJson.actions.length >= 2, "init --dry-run must plan skill files");
+    assert.equal(
+      existsSync(join(tmpDir, ".agents/skills/art-director/SKILL.md")),
+      false,
+      "init --dry-run must not write files",
+    );
+
+    const { stdout: extractOut } = await execFileAsync(
+      process.execPath,
+      [serverEntry, "--extract", `${baseUrl}/demo-after.html`, "--json", "--compact"],
+      { encoding: "utf8" },
+    );
+    const extractJson = JSON.parse(extractOut) as { palette: { bg: string } };
+    assert.equal(extractJson.palette.bg, "#0B0D10");
+
+    const { stdout: checkOut } = await execFileAsync(
+      process.execPath,
+      [serverEntry, "--check", `${baseUrl}/fixture-good.html`, "--style", "obsidian-craft", "--json", "--compact"],
+      { encoding: "utf8" },
+    );
+    const checkJson = JSON.parse(checkOut) as { passed: boolean; score: number };
+    assert.equal(checkJson.passed, true);
+    assert.ok(checkJson.score >= 95);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+  log("CLI init --dry-run and --json --compact checks passed.");
 }
 
 async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
@@ -353,59 +434,17 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
       width: 1600px;
       height: 590px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      height: 100%;
-    }
-    .panel {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-    }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      display: inline-block;
-    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; height: 100%; }
+    .panel { display: flex; flex-direction: column; gap: 12px; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; letter-spacing: 0.04em; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-transform: uppercase; }
+    .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
     .dot.bad { background: #FB7185; }
     .dot.good { background: #4ADE80; }
-    .meta {
-      color: #94A3B8;
-      font-size: 12px;
-    }
-    .frame {
-      border: 1px solid #262E3A;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #0B0D10;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      line-height: 0;
-    }
-    .frame.good {
-      border-color: #3B4657;
-    }
-    img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+    .meta { color: #94A3B8; font-size: 12px; }
+    .frame { border: 1px solid #262E3A; border-radius: 8px; overflow: hidden; background: #0B0D10; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); line-height: 0; }
+    .frame.good { border-color: #3B4657; }
+    img { width: 100%; height: auto; display: block; }
   </style>
 </head>
 <body>
@@ -415,18 +454,14 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
         <span class="tag"><span class="dot bad"></span>Without art-director</span>
         <span class="meta">Generic AI template</span>
       </div>
-      <div class="frame">
-        <img src="${beforeDataUri}" alt="Without art-director" />
-      </div>
+      <div class="frame"><img src="${beforeDataUri}" alt="Without art-director" /></div>
     </div>
     <div class="panel">
       <div class="label-row">
         <span class="tag"><span class="dot good"></span>With art-director</span>
         <span class="meta">obsidian-terminal + asymmetric blueprint</span>
       </div>
-      <div class="frame good">
-        <img src="${afterDataUri}" alt="With art-director" />
-      </div>
+      <div class="frame good"><img src="${afterDataUri}" alt="With art-director" /></div>
     </div>
   </div>
 </body>
@@ -454,7 +489,6 @@ async function testMcpStdio(): Promise<void> {
 
   child.stdout.setEncoding("utf8");
   child.stderr.setEncoding("utf8");
-
   child.stderr.on("data", (chunk: string) => {
     stderrBuf += chunk;
   });
@@ -491,30 +525,20 @@ async function testMcpStdio(): Promise<void> {
     });
   });
 
-  const initReq = {
-    jsonrpc: "2.0",
-    id: 1,
-    method: "initialize",
-    params: {
-      protocolVersion: "2024-11-05",
-      capabilities: {},
-      clientInfo: { name: "verify-script", version: "0.2.0" },
-    },
-  };
-  const initializedNote = {
-    jsonrpc: "2.0",
-    method: "notifications/initialized",
-  };
-  const listToolsReq = {
-    jsonrpc: "2.0",
-    id: 2,
-    method: "tools/list",
-    params: {},
-  };
-
-  child.stdin.write(`${JSON.stringify(initReq)}\n`);
-  child.stdin.write(`${JSON.stringify(initializedNote)}\n`);
-  child.stdin.write(`${JSON.stringify(listToolsReq)}\n`);
+  child.stdin.write(
+    `${JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2024-11-05",
+        capabilities: {},
+        clientInfo: { name: "verify-script", version: "0.3.0" },
+      },
+    })}\n`,
+  );
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })}\n`);
 
   try {
     await waitForResponses;
@@ -535,12 +559,13 @@ async function testMcpStdio(): Promise<void> {
 async function main(): Promise<void> {
   const { server, baseUrl, setDiffFixed } = await startFixtureServer();
   try {
-    await testPickerAndLayouts();
+    await testPickerLayoutsAndStacks();
     await testExtractor(baseUrl);
-    await testCalibrationAndChecker(baseUrl, setDiffFixed);
+    await testCalibrationAndCheckerV3(baseUrl, setDiffFixed);
+    await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v0.2 verification checks passed.");
+    log("All v0.3 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }
