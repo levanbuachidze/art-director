@@ -157,6 +157,18 @@
       gap: 44px;
       align-items: center;
     }
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
     .trust-row {
       display: inline-flex;
       align-items: center;
@@ -165,11 +177,8 @@
       font-size: 13px;
       color: var(--muted);
     }
-    .trust-stars {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      color: #FBBC05;
+    .trust-sep {
+      color: var(--border);
     }
     .trust-score {
       color: var(--ink);
@@ -181,6 +190,7 @@
       font-weight: 700;
       line-height: 1.03;
       letter-spacing: -0.04em;
+      text-wrap: balance;
       color: var(--ink);
       max-width: 15ch;
     }
@@ -324,6 +334,7 @@
       font-weight: 700;
       line-height: 1.08;
       letter-spacing: -0.03em;
+      text-wrap: balance;
       color: var(--ink);
     }
     .spread-thesis p {
@@ -351,9 +362,16 @@
     }
     @media (max-width: 768px) {
       .wrap { padding: 0 20px; }
-      .hero, .spread-grid, .spread-columns { grid-template-columns: 1fr; gap: 28px; }
-      h1 { font-size: 40px; }
-      .hero-actions { flex-direction: column; align-items: stretch; }
+      .wordmark { min-height: 40px; }
+      nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .hero { padding: 24px 0 32px; grid-template-columns: 1fr; gap: 22px; }
+      .console-stage { order: -1; }
+      .console-bar { flex-wrap: wrap; gap: 10px; }
+      .mode-btn { min-height: 40px; padding: 0 12px; }
+      .spread-grid, .spread-columns { grid-template-columns: 1fr; gap: 24px; }
+      h1 { font-size: 36px; max-width: 18ch; }
+      .hero-actions { flex-direction: row; flex-wrap: wrap; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -384,6 +402,11 @@
           </svg>
         </a>
       </nav>
+      <button type="button" class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M3 5.5h12M3 9h12M3 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -391,20 +414,12 @@
     <section class="wrap hero">
       <div>
         <div class="trust-row">
-          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
-            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/>
-            <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c.9-2.9 3.6-5 6.8-5z"/>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#0A0B0D" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
           </svg>
-          <span class="trust-stars" role="img" aria-label="4.9 out of 5 stars">
-            <svg width="12" height="12" viewBox="0 0 20 20" fill="#FBBC05" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L10 14.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L10 1.5z"/></svg>
-            <svg width="12" height="12" viewBox="0 0 20 20" fill="#FBBC05" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L10 14.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L10 1.5z"/></svg>
-            <svg width="12" height="12" viewBox="0 0 20 20" fill="#FBBC05" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L10 14.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L10 1.5z"/></svg>
-            <svg width="12" height="12" viewBox="0 0 20 20" fill="#FBBC05" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L10 14.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L10 1.5z"/></svg>
-            <svg width="12" height="12" viewBox="0 0 20 20" fill="#FBBC05" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L10 14.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L10 1.5z"/></svg>
-          </span>
-          <span><strong class="trust-score">4.9</strong> on Google Reviews</span>
+          <span><strong class="trust-score">4.8k</strong> GitHub stars</span>
+          <span class="trust-sep" aria-hidden="true">/</span>
+          <span><strong class="trust-score">99.995%</strong> Stripe parity</span>
         </div>
 
         <h1>Meter API usage and enforce limits <span>in real time.</span></h1>

@@ -62,14 +62,14 @@
     "antiPatterns": [
       "No purple gradients, glowing neon orbs, or centered 3-column icon cards",
       "No flat unstyled colored rectangle buttons without hover physics or icon pairing",
-      "No 4-column stat strips, 01-04 indexed lists, or repeated ALL-CAPS eyebrow labels",
-      "No toy procedural Three.js trees/buildings/furniture or 3-cube 2D canvas placeholders",
-      "No scattering 2+ unlabeled '+' circles over photos, no boxed app-icon header logos, and no monochrome off-brand Google/Trustpilot review stars"
+      "No 4-column stat strips, 01-04 indexed lists, dot-chained mono eyebrows ('City · Model · Batch 04'), or repeated ALL-CAPS eyebrow labels",
+      "No toy procedural Three.js trees/buildings/furniture, 3-cube 2D canvas placeholders, or duplicate hero photography reused in lower sections",
+      "No cargo-cult Google Reviews star bars on off-domain brands, no floating '+' hotspots over empty backgrounds, and no boxed app-icon header logos"
     ],
     "signatureDetails": [
       "Warm #F7F5F0 paper canvas paired with a deep #121916 forest-espresso showcase contrast band and translucent adaptive sticky header",
-      "Sculptural oversized serif display type (68px-104px, e.g. Cormorant Garamond or Instrument Serif) with tight negative tracking",
-      "Tactile pill buttons featuring top specular highlight, 16px SVG icon pairing, 0.97 press scale, and clean standalone wordmark/botanical mark"
+      "Sculptural oversized serif display type (68px-104px, text-wrap: balance) with tight negative tracking",
+      "Tactile pill buttons with top specular highlight, 16px SVG icon pairing, 0.97 press scale, and clean standalone wordmark"
     ]
   },
   {
@@ -363,72 +363,145 @@
   {
     "id": "hardware-manual",
     "name": "Hardware Manual",
-    "tagline": "Concrete field-manual utility, stark unrounded diagrams, a dark engineering bench band, and international orange.",
-    "domains": ["hardware", "manufacturing", "logistics", "enterprise", "automotive", "aerospace", "industrial"],
-    "tones": ["industrial", "utilitarian", "bold", "structured", "raw"],
+    "tagline": "Warm archival stone, machined carbon ink, full-bleed anodized titanium showcase bands, and Braun/Teenage Engineering international orange precision.",
+    "domains": ["hardware", "manufacturing", "logistics", "enterprise", "automotive", "aerospace", "industrial", "electronics", "camera"],
+    "tones": ["industrial", "utilitarian", "bold", "structured", "raw", "precision", "light"],
     "mode": "light",
     "palette": {
-      "bg": "#EAECEF",
+      "bg": "#F3F1EC",
       "surface": "#FFFFFF",
-      "surfaceAlt": "#DFE3E8",
-      "text": "#0F1318",
-      "textMuted": "#4B5563",
-      "border": "#BCC4CF",
-      "accent": "#D9480F",
+      "surfaceAlt": "#E6E2D9",
+      "text": "#111214",
+      "textMuted": "#52555B",
+      "border": "#CFCAC0",
+      "accent": "#E84A27",
       "accentText": "#FFFFFF",
-      "danger": "#DC2626",
+      "danger": "#C81E1E",
       "success": "#15803D"
     },
     "contrastBand": {
-      "bg": "#11151B",
-      "surface": "#1A2029",
-      "ink": "#F1F3F5",
-      "muted": "#9AA3B0",
-      "border": "#2D3644",
-      "rule": "House the interactive 3D exploded schematic or telemetry bench inside this dark slate band."
+      "bg": "#0D0F12",
+      "surface": "#16191E",
+      "ink": "#F3F2EE",
+      "muted": "#9A9FA8",
+      "border": "#2A2F37",
+      "rule": "Lead with or pivot into a full-bleed anodized dark-titanium product stage so machined aluminum, glass, and lighting command the screen."
     },
     "tactileButton": {
-      "shape": "sharp",
-      "iconSpec": "16px crosshair or technical chevron icon with crisp hard border detent.",
-      "hoverCss": "transform: translateY(-1px); box-shadow: 0 4px 12px rgba(217, 72, 15, 0.24);",
+      "shape": "pill",
+      "iconSpec": "Milled tactile pill or chamfered trigger paired with a 16px precision chevron/dot indicator—never plain stacked black-and-white rectangular boxes.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 8px 22px rgba(232, 74, 39, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 2px; box-shadow: 0 1px 2px rgba(15, 19, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22); transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, background-color 120ms ease;"
+      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 6px rgba(17, 18, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;"
     },
     "typography": {
       "displayFont": "Archivo",
       "bodyFont": "IBM Plex Sans",
       "monoFont": "IBM Plex Mono",
       "displayWeight": "700",
-      "trackingDisplay": "-0.03em",
-      "scaleRatio": 1.333,
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.38,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     },
     "radii": {
-      "sm": "0px",
-      "md": "2px",
-      "lg": "4px",
+      "sm": "2px",
+      "md": "6px",
+      "lg": "12px",
       "pill": "9999px"
     },
     "spacing": {
       "baseUnit": "8px",
-      "sectionY": "92px",
+      "sectionY": "104px",
       "containerMax": "1320px"
     },
     "motion": {
       "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
-      "durationFast": "100ms",
-      "durationBase": "180ms",
-      "philosophy": "Mechanical snap transitions; zero decorative bounce."
+      "durationFast": "110ms",
+      "durationBase": "200ms",
+      "philosophy": "Calibrated mechanical detents and deliberate full-bleed material transitions; zero bouncy SaaS gimmicks."
     },
     "antiPatterns": [
-      "No soft pastel gradients, rounded 24px cards, or pill-heavy consumer UI",
-      "No repeated ALL-CAPS eyebrow clutter, 01-04 lists, or generic 4-stat strips",
-      "No fake static telemetry widgets substituting for interactive specs"
+      "No washed-out cold gray (#EAECEF) Tailwind wireframes or timid 50/50 split boxes",
+      "No Google Reviews star bars or consumer ratings on precision hardware",
+      "No floating '+' hotspots over empty background walls and no reusing the hero photograph in lower sections",
+      "No dual stacked black+white rectangular CTA boxes, dot-chained mono eyebrows ('City · Model · Batch 04'), LLM slogans ('Two X. One Y.'), or 4-column spec strips"
     ],
     "signatureDetails": [
-      "Zero-radius architectural bands alternating concrete, pure white, and dark engineering bench",
-      "Interactive 3D schematic or specification inspector with tabular units",
-      "Oversized left-anchored typography with crisp tactile triggers"
+      "Full-bleed photographic/3D product stage (>= 75% viewport) alternating warm archival stone (#F3F1EC) and anodized titanium (#0D0F12)",
+      "International signal orange (#E84A27) reserved strictly for the single primary action and precision calibration markers",
+      "Monumental balanced display type (text-wrap: balance) with quiet architectural spec rails"
+    ]
+  },
+  {
+    "id": "anodized-hardware",
+    "name": "Anodized Hardware",
+    "tagline": "Machined obsidian aluminum, directional studio light depth, warm archival stone contrast bands, and Braun/Teenage Engineering international orange.",
+    "domains": ["hardware", "audio", "acoustic", "monitors", "synth", "electronics", "automotive", "robotics", "camera", "industrial"],
+    "tones": ["dark", "industrial", "hardware", "precision", "studio", "minimal", "tactile"],
+    "mode": "dark",
+    "palette": {
+      "bg": "#0C0D0F",
+      "surface": "#15181C",
+      "surfaceAlt": "#20242B",
+      "text": "#F3F2EE",
+      "textMuted": "#979CA5",
+      "border": "#2A2F38",
+      "accent": "#E84A27",
+      "accentText": "#FFFFFF",
+      "danger": "#F87171",
+      "success": "#4ADE80"
+    },
+    "contrastBand": {
+      "bg": "#F1EEE8",
+      "surface": "#FFFFFF",
+      "ink": "#111214",
+      "muted": "#55585E",
+      "border": "#D2CDC3",
+      "rule": "Break dark anodized photography with one tactile warm archival stone specification or acoustic dossier band."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "Precision-milled tactile pill with subtle specular top edge and 16px directional icon—keep to one dominant CTA per viewport.",
+      "hoverCss": "transform: translateY(-1px); box-shadow: 0 10px 26px rgba(232, 74, 39, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;"
+    },
+    "typography": {
+      "displayFont": "Archivo",
+      "bodyFont": "IBM Plex Sans",
+      "monoFont": "IBM Plex Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.4,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    },
+    "radii": {
+      "sm": "2px",
+      "md": "6px",
+      "lg": "12px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "112px",
+      "containerMax": "1320px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "durationFast": "120ms",
+      "durationBase": "220ms",
+      "philosophy": "Weighted mechanical response, dramatic full-bleed photographic lighting, and crisp acoustic/telemetry state shifts."
+    },
+    "antiPatterns": [
+      "No Google Reviews star bars or retail rating widgets on flagship acoustic/hardware brands",
+      "No 50/50 split Tailwind boxes, stacked black+white dual button rectangles, or 4-column spec strips",
+      "No floating '+' hotspots over empty studio backdrop and no reusing the hero photograph in lower sections",
+      "No LLM brochure slogans ('Two instruments. One reference plane.'), dot-chained eyebrows, or flat 1px card grids"
+    ],
+    "signatureDetails": [
+      "Edge-to-edge dark studio photography (100svh) where the physical object commands >= 75% of desktop and mobile first-screen area",
+      "Single international orange (#E84A27) tactile trigger paired with quiet technical hairline specifications",
+      "Warm archival stone (#F1EEE8) contrast band for acoustic measurements, material tolerances, and cutaway details"
     ]
   },
   {
@@ -493,12 +566,12 @@
     },
     "antiPatterns": [
       "No cold blue-black SaaS dashboards or glowing purple blurs",
-      "No eyebrow spam, 01-04 feature lists, or 4-column metric banners",
-      "No cluttered bordered cards competing with imagery"
+      "No eyebrow spam, dot-chained mono tags, LLM brochure clichés ('shaped by', 'quiet light'), 01-04 feature lists, or 4-column metric banners",
+      "No cargo-cult Google Reviews star strips, duplicate hero photography, or cluttered bordered cards competing with imagery"
     ],
     "signatureDetails": [
-      "Monumental serif display headlines (72px-112px) with generous vertical breathing room",
-      "Peeking full-bleed editorial media carousel with pinned hotspot callouts",
+      "Monumental serif display headlines (72px-112px, text-wrap: balance) with generous vertical breathing room",
+      "Full-bleed editorial photography with unique assets per section and clean unobstructed framing",
       "Warm champagne pill triggers with tactile press feedback"
     ]
   },
@@ -639,8 +712,8 @@
       "No flat unstyled buttons or dead static feature mockups"
     ],
     "signatureDetails": [
-      "Commanding optical-size Fraunces display headlines (64px-92px) on warm sand",
-      "Full-bleed sand-to-espresso contrast band with interactive carousel/hotspots",
+      "Commanding optical-size Fraunces display headlines (64px-92px, text-wrap: balance) on warm sand",
+      "Full-bleed sand-to-espresso contrast band with bespoke photography (hotspots optional only when anchored directly on a physical subject)",
       "Generous tactile pill buttons (44px+) paired with inline SVG icons"
     ]
   }

@@ -33,6 +33,8 @@ const CATEGORY_SCORE_CAPS: Record<AuditCategory, number> = {
   hierarchy: 20,
   media: 20,
   "media-richness": 10,
+  "media-reuse": 15,
+  "copy-slop": 15,
   "motion-craft": 15,
   "visual-rhythm": 10,
   "overlay-clutter": 15,
@@ -132,17 +134,27 @@ function calculateCalibratedScore(issues: AuditIssue[]): number {
   return Math.max(0, Math.min(100, Math.round(100 - totalDeduction)));
 }
 
-function buildVisualCritiqueChecklist(metrics: CheckUiMetrics, isDark: boolean): string[] {
+function buildVisualCritiqueChecklist(
+  metrics: CheckUiMetrics,
+  isDark: boolean,
+  viewportWidth: number,
+  styleLabel: string,
+): string[] {
   const scaleNote =
     metrics.h1FontSizePx !== null
-      ? `H1 rendered at ${metrics.h1FontSizePx}px vs ${metrics.bodyFontSizePx}px body (${(metrics.h1FontSizePx / Math.max(1, metrics.bodyFontSizePx)).toFixed(1)}x)`
-      : `no visible H1 detected vs ${metrics.bodyFontSizePx}px body`;
+      ? `H1 ${metrics.h1FontSizePx}px vs ${metrics.bodyFontSizePx}px body (${(metrics.h1FontSizePx / Math.max(1, metrics.bodyFontSizePx)).toFixed(1)}x)`
+      : `no visible H1 vs ${metrics.bodyFontSizePx}px body`;
+  const mobileNote =
+    viewportWidth <= 480
+      ? `, mobile first visual y=${metrics.mobileFirstVisualY !== null ? `${metrics.mobileFirstVisualY}px` : "none"}, mobile nav=${metrics.mobileHasNavAccess ? "ok" : "missing"}`
+      : "";
 
   return [
-    `Scale dominance (${scaleNote}): Does the primary headline command immediate attention on a clean screenshot, or does it feel timid?`,
-    `Visual centerpiece (${metrics.hasVisualCenterpiece ? "detected" : "missing"}): Is the hero/showcase anchored by a real interactive 3D/canvas stage, photography, or hotspot visual rather than text and boxes?`,
-    `Tactile motion & polarity (${isDark ? "dark" : "light"} canvas, ${metrics.distinctSectionBackgrounds} tonal bands, hover physics=${metrics.hasHoverTransition ? "yes" : "no"}): Do buttons feel physical on hover/press and does a contrasting showcase band break visual monotony?`,
-    `Interactive verification: Click through every mode toggle, hotspot, tab, and configurator modal in the browser to verify crisp live state changes before shipping.`,
+    `[RED-TEAM 1 — Wireframe Test | archetype=${styleLabel}, ${isDark ? "dark" : "light"}, ${metrics.distinctSectionBackgrounds} tonal bands, ${metrics.borderedBoxCount} bordered boxes]: Open the clean screenshot and ask honestly—does this still look like a safe 50/50 Tailwind wireframe or generic template?`,
+    `[RED-TEAM 2 — Cargo-Cult Gate]: Did you add Google Reviews, floating '+' hotspots, peeking carousels, or 4-column spec strips just because a rule mentioned them, rather than because this exact brand category genuinely needs them?`,
+    `[RED-TEAM 3 — Hero Visual Authority | ${scaleNote}, hero media coverage=${metrics.heroMediaCoveragePct}%${mobileNote}]: Does the hero visual command immediate authority above the fold on BOTH 1440x900 and 390x844, without stacked text/buttons pushing media off-screen?`,
+    `[RED-TEAM 4 — Asset & Section Repetition | ${metrics.uniqueLargeImages} unique large images, ${metrics.duplicateImageCount} duplicated]: Are any photographs, card grids, or visual clichés repeated across bands?`,
+    `[RED-TEAM 5 — LLM Copy & Live Feel | hover physics=${metrics.hasHoverTransition ? "yes" : "no"}]: Read every heading, eyebrow, and intro paragraph out loud—delete any robotic brochure cadence ('Two X. One Y.', 'shaped by', 'quiet light', 'tailored to') and click every interactive control live before shipping.`,
   ];
 }
 
@@ -896,7 +908,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 5b. Generic AI cliche copy
+        // 5b. Generic AI cliche & Copy-Slop v3 Detector
         const clicheRegex =
           /\b(unleash|revolutionize|next-gen ai|elevate your workflow|supercharge your|game-changing)\b/i;
         const headings = Array.from(document.querySelectorAll("h1, h2")).filter(isVisible);
@@ -915,6 +927,118 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               rect: toRect(h.getBoundingClientRect()),
             });
             break;
+          }
+        }
+
+        // 5b2. Copy-Slop v3: Formulaic antithetical slogans, LLM brochure clichés, dot-chained mono eyebrows
+        const antitheticalRegex =
+          /^\s*(?:two|one|three|four)\s+[a-z0-9-]+(?:\s+[a-z0-9-]+)?\.\s+one\s+[a-z0-9-]+(?:\s+[a-z0-9-]+){0,2}\.?\s*$/i;
+        const brochureClicheRegex =
+          /\b(shaped by|quiet light|tailored to|elevate your|reimagine|seamlessly|crafted for those who)\b|\bwhere\s+[a-z]{3,16}\s+meets\s+[a-z]{3,16}\b/i;
+
+        const copyHeadingEls = Array.from(document.querySelectorAll("h1, h2, h3")).filter(isVisible);
+        let antitheticalReported = false;
+        let brochureReported = 0;
+
+        for (const h of copyHeadingEls) {
+          const text = (h.textContent ?? "").replace(/\s+/g, " ").trim();
+          if (!antitheticalReported && antitheticalRegex.test(text)) {
+            antitheticalReported = true;
+            issues.push({
+              id: nextId("copy"),
+              severity: "warning",
+              category: "copy-slop",
+              selector: buildSelector(h),
+              message: `LLM formulaic slogan detected ("${text.slice(0, 60)}")`,
+              details: `Antithetical "Two X. One Y." taglines read like synthetic LLM brochure copy.`,
+              suggestedFix: `Rewrite ${buildSelector(h)} as one plainspoken, factual statement about what the product physically does or measures.`,
+              rect: toRect(h.getBoundingClientRect()),
+            });
+            continue;
+          }
+          if (brochureReported < 2) {
+            const match = text.match(brochureClicheRegex);
+            if (match) {
+              brochureReported += 1;
+              issues.push({
+                id: nextId("copy"),
+                severity: "warning",
+                category: "copy-slop",
+                selector: buildSelector(h),
+                message: `LLM brochure phrase in heading ("${match[0]}")`,
+                details: `Poetic filler like "${match[0]}" undermines authentic founder/engineering voice.`,
+                suggestedFix: `Replace "${match[0]}" in ${buildSelector(h)} with concrete material, acoustic, or functional facts.`,
+                rect: toRect(h.getBoundingClientRect()),
+              });
+            }
+          }
+        }
+
+        const heroCopyPs = Array.from(document.querySelectorAll("p")).filter((p) => {
+          if (!isVisible(p) || p.closest("footer, nav, code, pre")) return false;
+          const r = p.getBoundingClientRect();
+          const txt = (p.textContent ?? "").replace(/\s+/g, " ").trim();
+          return r.top + window.scrollY <= 1600 && txt.length >= 12 && txt.length <= 320;
+        });
+        for (const p of heroCopyPs.slice(0, 8)) {
+          if (brochureReported >= 2) break;
+          const text = (p.textContent ?? "").replace(/\s+/g, " ").trim();
+          const match = text.match(brochureClicheRegex);
+          if (match) {
+            brochureReported += 1;
+            issues.push({
+              id: nextId("copy"),
+              severity: "warning",
+              category: "copy-slop",
+              selector: buildSelector(p),
+              message: `LLM brochure phrase in hero/intro copy ("${match[0]}")`,
+              details: `Generic brochure phrasing ("${match[0]}") weakens editorial credibility.`,
+              suggestedFix: `Rewrite ${buildSelector(p)} with plainspoken, specific facts instead of "${match[0]}".`,
+              rect: toRect(p.getBoundingClientRect()),
+            });
+          }
+        }
+
+        // Dot/pipe-chained mono eyebrow templates (e.g. "Copenhagen · M1 & D1 · Batch 04")
+        const chainedEyebrows: Element[] = [];
+        for (const el of allElements) {
+          if (el.closest("header, nav, footer, table, code, pre, svg")) continue;
+          const tag = el.tagName.toLowerCase();
+          if (["button", "a", "input", "select", "th", "td", "h1"].includes(tag)) continue;
+          if (!hasDirectText(el)) continue;
+          const text = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+          if (text.length < 10 || text.length > 68) continue;
+          if (text.startsWith("$") || /\b(p50|p95|p99|\d+ms|\d+%)\b/i.test(text)) continue;
+          const style = window.getComputedStyle(el);
+          const fontSize = parseFloat(style.fontSize || "16");
+          if (fontSize > 14.5) continue;
+
+          const segments = text
+            .split(/\s*[·•|]\s*/)
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0);
+          if (segments.length >= 3 && segments.every((s) => s.length >= 2 && s.length <= 24)) {
+            chainedEyebrows.push(el);
+          }
+        }
+
+        if (chainedEyebrows.length > 0) {
+          const heroOrRepeated =
+            chainedEyebrows.length >= 2 ||
+            chainedEyebrows.some((el) => el.getBoundingClientRect().top + window.scrollY < 900);
+          if (heroOrRepeated) {
+            const first = chainedEyebrows[0];
+            const sample = (first.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 52);
+            issues.push({
+              id: nextId("copy"),
+              severity: "warning",
+              category: "copy-slop",
+              selector: buildSelector(first),
+              message: `Dot/pipe-chained mono eyebrow template detected ("${sample}")`,
+              details: `3-segment separator eyebrows ("City · Model · Batch 04") have become a telltale AI wireframe cliche.`,
+              suggestedFix: `Remove the chained metadata eyebrow on ${buildSelector(first)} and integrate essential model/location details cleanly into body copy or a quiet colophon.`,
+              rect: toRect(first.getBoundingClientRect()),
+            });
           }
         }
 
@@ -1121,6 +1245,65 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               suggestedFix: `Add max-width: 65ch; (<= 720px) to ${buildSelector(p)}.`,
               rect: toRect(r),
             });
+          }
+        }
+
+        // 6b. Heading Orphan & Typography Balance on desktop (v0.7)
+        if (viewportW >= 1024) {
+          const balanceCandidates = Array.from(document.querySelectorAll("h1, h2")).filter((h) => {
+            if (!isVisible(h)) return false;
+            const s = window.getComputedStyle(h);
+            const fs = parseFloat(s.fontSize || "16");
+            if (h.tagName.toLowerCase() === "h2" && fs < 32) return false;
+            const tw = (s.getPropertyValue("text-wrap") || "").trim().toLowerCase();
+            if (tw === "balance") return false;
+            return (h.textContent ?? "").trim().split(/\s+/).length >= 4;
+          });
+
+          let orphanReported = 0;
+          for (const h of balanceCandidates) {
+            if (orphanReported >= 2) break;
+            const lineBuckets = new Map<number, string[]>();
+            const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+            let node: Node | null;
+            while ((node = walker.nextNode())) {
+              const txt = node.textContent ?? "";
+              const wordRegex = /\S+/g;
+              let m: RegExpExecArray | null;
+              while ((m = wordRegex.exec(txt)) !== null) {
+                const range = document.createRange();
+                range.setStart(node, m.index);
+                range.setEnd(node, m.index + m[0].length);
+                const rects = range.getClientRects();
+                if (rects.length === 0) continue;
+                const bucket = Math.round(rects[0].top / 6);
+                const existing = lineBuckets.get(bucket) ?? [];
+                existing.push(m[0]);
+                lineBuckets.set(bucket, existing);
+              }
+            }
+
+            const sortedLineKeys = Array.from(lineBuckets.keys()).sort((a, b) => a - b);
+            if (sortedLineKeys.length >= 2) {
+              const lastLine = lineBuckets.get(sortedLineKeys[sortedLineKeys.length - 1]) ?? [];
+              if (lastLine.length === 1) {
+                const rawLastWord = lastLine[0];
+                const cleanWord = rawLastWord.replace(/^[("'“‘]+|[.,!?;:)"'”’—–-]+$/g, "");
+                if (cleanWord.length > 0 && cleanWord.length <= 6) {
+                  orphanReported += 1;
+                  issues.push({
+                    id: nextId("type"),
+                    severity: "warning",
+                    category: "typography",
+                    selector: buildSelector(h),
+                    message: `Heading orphan: final line of ${buildSelector(h)} strands single short word "${rawLastWord}" without text-wrap: balance`,
+                    details: `Multi-line display heading ends with a lone short word across ${sortedLineKeys.length} lines.`,
+                    suggestedFix: `Add text-wrap: balance; or tighten max-width on ${buildSelector(h)} so "${rawLastWord}" does not sit alone on the last line.`,
+                    rect: toRect(h.getBoundingClientRect()),
+                  });
+                }
+              }
+            }
           }
         }
 
@@ -1713,20 +1896,105 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           });
         }
 
-        // 10b2. Hotspot & Photo Overlay Clutter (v0.6)
+        // 10b2. Duplicate Hero/Section Image Reuse (v0.7) + Hotspot & Photo Overlay Clutter (v0.6/v0.7)
+        const largeNonDecorImgs = Array.from(document.querySelectorAll("img")).filter((img) => {
+          if (!isVisible(img)) return false;
+          if (
+            img.getAttribute("aria-hidden") === "true" ||
+            img.getAttribute("role") === "presentation" ||
+            img.getAttribute("role") === "none"
+          ) {
+            return false;
+          }
+          if (!img.complete || img.naturalWidth === 0) return false;
+          const r = img.getBoundingClientRect();
+          return r.width >= 240 && r.height >= 160;
+        });
+
+        const imgBySrc = new Map<string, Array<{ el: HTMLImageElement; section: Element; rect: DOMRect }>>();
+        for (const img of largeNonDecorImgs) {
+          const rawSrc = (img.currentSrc || img.getAttribute("src") || "").trim();
+          if (!rawSrc) continue;
+          const normalizedSrc = rawSrc.startsWith("data:") ? rawSrc : rawSrc.split("#")[0];
+          const section =
+            img.closest('section, article, main > div, [role="region"], header, footer') ??
+            img.parentElement ??
+            document.body;
+          const list = imgBySrc.get(normalizedSrc) ?? [];
+          list.push({ el: img, section, rect: img.getBoundingClientRect() });
+          imgBySrc.set(normalizedSrc, list);
+        }
+
+        const uniqueLargeImages = imgBySrc.size;
+        let duplicateImageCount = 0;
+        let reuseReported = 0;
+
+        for (const [, occurrences] of imgBySrc.entries()) {
+          if (occurrences.length < 2) continue;
+          const distinctSections = new Set(occurrences.map((o) => o.section));
+          const verticalSpan =
+            Math.max(...occurrences.map((o) => o.rect.top + window.scrollY)) -
+            Math.min(...occurrences.map((o) => o.rect.top + window.scrollY));
+          if (distinctSections.size >= 2 || verticalSpan >= 180) {
+            duplicateImageCount += occurrences.length - 1;
+            if (reuseReported < 2) {
+              reuseReported += 1;
+              const second = occurrences[1];
+              issues.push({
+                id: nextId("reuse"),
+                severity: "error",
+                category: "media-reuse",
+                selector: buildSelector(second.el),
+                message: `Duplicate section photograph: identical image reused across ${distinctSections.size} sections (${occurrences.length} instances)`,
+                details: `Repeating the hero or showcase photo in lower sections exposes templated assembly.`,
+                suggestedFix: `Replace the repeated image on ${buildSelector(second.el)} with a distinct detail shot, cutaway, or dedicated visual asset.`,
+                rect: toRect(second.rect),
+              });
+            }
+          }
+        }
+
         const mediaEls = Array.from(document.querySelectorAll("img, video, canvas")).filter((el) => {
           if (!isVisible(el)) return false;
+          if (
+            el.getAttribute("aria-hidden") === "true" ||
+            el.getAttribute("role") === "presentation"
+          ) {
+            return false;
+          }
           const r = el.getBoundingClientRect();
           return r.width >= 200 && r.height >= 140;
         });
+
+        // Compute hero media coverage percentage of initial viewport for Red-Team Gate
+        let heroMediaCoveragePct = 0;
+        const heroVisualCandidates = [
+          ...mediaEls,
+          ...Array.from(document.querySelectorAll("svg")).filter((svg) => {
+            if (!isVisible(svg) || svg.closest("header, nav, footer")) return false;
+            const r = svg.getBoundingClientRect();
+            const primitives = svg.querySelectorAll("path, circle, rect, line, polygon, polyline").length;
+            return r.width >= 200 && r.height >= 140 && primitives >= 4;
+          }),
+        ];
+        for (const vis of heroVisualCandidates) {
+          const vr = vis.getBoundingClientRect();
+          const ix = Math.max(0, Math.min(vr.right, viewportW) - Math.max(vr.left, 0));
+          const iy = Math.max(0, Math.min(vr.bottom, viewportH) - Math.max(vr.top, 0));
+          const pct = Math.min(100, Math.round(((ix * iy) / Math.max(1, viewportW * viewportH)) * 100));
+          if (pct > heroMediaCoveragePct) heroMediaCoveragePct = pct;
+        }
 
         let overlayClutterReported = 0;
         const overlayBtns = Array.from(document.querySelectorAll('button, [role="button"]')).filter(
           (el) => isVisible(el) && el.closest("header, nav") === null,
         );
+        const overlayTextCandidates = Array.from(
+          document.querySelectorAll("span, p, div, h1, h2, h3, h4, figcaption, a, button"),
+        ).filter((el) => isVisible(el) && hasDirectText(el) && el.closest("header, nav") === null);
 
         for (const media of mediaEls) {
-          if (overlayClutterReported >= 2) break;
+          if (overlayClutterReported >= 3) break;
           const mr = media.getBoundingClientRect();
           const mediaArea = mr.width * mr.height;
           if (mediaArea <= 0) continue;
@@ -1753,7 +2021,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               selector: buildSelector(media),
               message: `Hotspot clutter: ${symbolOnlyPins.length} unlabeled symbol pins overlaid on ${buildSelector(media)} (max 1 labeled pill)`,
               details: `Scattering multiple unlabeled '+' pins obscures photography, especially on mobile.`,
-              suggestedFix: `Use at most 1 crisp labeled pill per photo (e.g. "Stonework +") and expand touch hit-areas invisibly via ::after { inset: -8px } instead of bloating circles.`,
+              suggestedFix: `Remove unnecessary hotspots or keep at most 1 crisp labeled pill directly over a focal subject (expand touch hit-area invisibly via ::after { inset: -8px }).`,
               rect: toRect(mr),
             });
           } else if (overlappingBtns.length > 0) {
@@ -1777,6 +2045,42 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             }
           }
 
+          // Photo Text-Overlay Overload (v0.7): >= 3 separate text/badge blocks stacked over a photo
+          const rawOverlaidTexts = overlayTextCandidates.filter((el) => {
+            if (el === media || el.contains(media) || media.contains(el)) return false;
+            const er = el.getBoundingClientRect();
+            const cx = er.left + er.width / 2;
+            const cy = er.top + er.height / 2;
+            return cx >= mr.left && cx <= mr.right && cy >= mr.top && cy <= mr.bottom;
+          });
+          const leafOverlaidTexts = rawOverlaidTexts.filter(
+            (el) => !rawOverlaidTexts.some((other) => other !== el && el.contains(other)),
+          );
+          const isFullBleedHeroMedia =
+            mr.width >= viewportW * 0.85 && mr.height >= viewportH * 0.55;
+          const smallOverlayChips = leafOverlaidTexts.filter((el) => {
+            const er = el.getBoundingClientRect();
+            const tag = el.tagName.toLowerCase();
+            return !["h1", "h2", "p"].includes(tag) && er.height <= 44 && er.width <= 280;
+          });
+
+          if (
+            (!isFullBleedHeroMedia && leafOverlaidTexts.length >= 3) ||
+            (isFullBleedHeroMedia && (smallOverlayChips.length >= 3 || leafOverlaidTexts.length >= 5))
+          ) {
+            overlayClutterReported += 1;
+            issues.push({
+              id: nextId("overlay"),
+              severity: "warning",
+              category: "overlay-clutter",
+              selector: buildSelector(media),
+              message: `Photo text-overlay overload: ${leafOverlaidTexts.length} overlaid text/badge blocks stacked on ${buildSelector(media)}`,
+              details: `Piling multiple captions, pills, or labels over a photograph suffocates the subject.`,
+              suggestedFix: `Move secondary captions and badges below or beside ${buildSelector(media)} and leave the photograph clean.`,
+              rect: toRect(mr),
+            });
+          }
+
           // Instructional meta-clutter overlaid on or inside media wrapper
           const mediaParent = media.parentElement;
           if (mediaParent) {
@@ -1794,7 +2098,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
                   selector: buildSelector(helper),
                   message: `Instructional meta-clutter overlaid on media ("${match[0]}")`,
                   details: `Helper pills explaining how to click markers clutter editorial photography.`,
-                  suggestedFix: `Remove "${txt.slice(0, 42)}" and make the single labeled hotspot self-evident.`,
+                  suggestedFix: `Remove "${txt.slice(0, 42)}" and remove unnecessary photo overlays.`,
                   rect: toRect(helper.getBoundingClientRect()),
                 });
                 break;
@@ -1900,7 +2204,10 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 10b4. Mobile Text Clipping & Sticky Header Polarity Seam (v0.6)
+        // 10b4. Mobile Text Clipping, Nav Access, First-Screen Visual Balance & Sticky Header Polarity Seam (v0.6/v0.7)
+        let mobileHasNavAccess: boolean | null = null;
+        let mobileFirstVisualY: number | null = null;
+
         if (viewportW <= 480) {
           let clippedReported = 0;
           const textBlocks = Array.from(
@@ -1926,6 +2233,92 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
                 suggestedFix: `Remove fixed height / overflow: hidden (use min-height or auto height) on ${buildSelector(el)}.`,
                 rect: toRect(el.getBoundingClientRect()),
               });
+            }
+          }
+
+          // Mobile header navigation access check (v0.7)
+          const pageHeader = Array.from(document.querySelectorAll('header, [role="banner"]')).find(
+            isVisible,
+          );
+          if (pageHeader) {
+            const visibleHeaderLinks = Array.from(pageHeader.querySelectorAll("a[href]")).filter(
+              isVisible,
+            );
+            const nonBrandLinks = visibleHeaderLinks.slice(1);
+            const hasMenuTrigger = Array.from(
+              pageHeader.querySelectorAll('button, [role="button"], summary'),
+            ).some((btn) => {
+              if (!isVisible(btn)) return false;
+              if (btn.hasAttribute("aria-expanded") || btn.hasAttribute("aria-controls")) {
+                return true;
+              }
+              const meta = [
+                btn.getAttribute("aria-label") ?? "",
+                btn.getAttribute("title") ?? "",
+                btn.id ?? "",
+                btn.className?.toString() ?? "",
+                btn.textContent ?? "",
+              ].join(" ");
+              if (/\b(menu|nav|navigation|drawer|sidebar|toggle)\b/i.test(meta)) return true;
+              const svgLines = btn.querySelectorAll("svg line, svg path, svg rect").length;
+              return svgLines >= 2;
+            });
+
+            if (nonBrandLinks.length <= 1 && !hasMenuTrigger) {
+              mobileHasNavAccess = false;
+              issues.push({
+                id: nextId("mobile"),
+                severity: "warning",
+                category: "mobile-craft",
+                selector: buildSelector(pageHeader),
+                message: `Missing mobile navigation: header exposes ${nonBrandLinks.length} nav link(s) on ${viewportW}px without an accessible menu/drawer button`,
+                details: `Desktop nav links appear collapsed or absent on mobile with no drawer trigger.`,
+                suggestedFix: `Keep navigation links accessible on mobile or add <button type="button" aria-label="Open menu" aria-expanded="false"> in ${buildSelector(pageHeader)}.`,
+                rect: toRect(pageHeader.getBoundingClientRect()),
+              });
+            } else {
+              mobileHasNavAccess = true;
+            }
+          }
+
+          // Buried mobile hero visual check (v0.7): first meaningful media pushed below y=560px on 390x844
+          if (!isCompactAppShell && primaryH1 && primaryH1.getBoundingClientRect().top < 600) {
+            const mobileVisuals = Array.from(
+              document.querySelectorAll("img, canvas, video, svg"),
+            ).filter((el) => {
+              if (!isVisible(el) || el.closest("header, nav, footer")) return false;
+              if (el.getAttribute("aria-hidden") === "true") return false;
+              const r = el.getBoundingClientRect();
+              if (r.width < 180 || r.height < 120) return false;
+              if (el.tagName.toLowerCase() === "img") {
+                const img = el as HTMLImageElement;
+                return img.complete && img.naturalWidth > 0;
+              }
+              if (el.tagName.toLowerCase() === "svg") {
+                return el.querySelectorAll("path, circle, rect, line, polygon, polyline").length >= 4;
+              }
+              return true;
+            });
+
+            if (mobileVisuals.length > 0) {
+              const tops = mobileVisuals.map((v) => ({
+                el: v,
+                y: Math.round(v.getBoundingClientRect().top + window.scrollY),
+              }));
+              tops.sort((a, b) => a.y - b.y);
+              mobileFirstVisualY = tops[0].y;
+              if (mobileFirstVisualY > 560) {
+                issues.push({
+                  id: nextId("mobile"),
+                  severity: "warning",
+                  category: "mobile-craft",
+                  selector: buildSelector(tops[0].el),
+                  message: `Buried mobile hero visual: first meaningful media starts at y=${mobileFirstVisualY}px (> 560px) on ${viewportW}x${viewportH}`,
+                  details: `Stacked heading, long copy, and buttons consume over two-thirds of the first mobile viewport before showing the product visual.`,
+                  suggestedFix: `Use a visual-first mobile hero (order hero media higher, tighten mobile H1/lead copy, and avoid dual stacked full-width CTA buttons pushing media past y=560px).`,
+                  rect: toRect(tops[0].el.getBoundingClientRect()),
+                });
+              }
             }
           }
         }
@@ -2095,6 +2488,11 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             hasHoverTransition: primaryCta?.hasCssTransition ?? false,
             hasReducedMotionRule,
             distinctSectionBackgrounds,
+            heroMediaCoveragePct,
+            uniqueLargeImages,
+            duplicateImageCount,
+            mobileHasNavAccess,
+            mobileFirstVisualY,
             totalElementsChecked: allElements.length,
           },
         };
@@ -2380,7 +2778,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             ].join(";");
 
             hud.innerHTML = [
-              `<div style="font-weight:700;letter-spacing:0.06em;margin-bottom:4px;color:#94A3B8;">ART-DIRECTOR AUDIT</div>`,
+              `<div style="font-weight:700;letter-spacing:0.06em;margin-bottom:4px;color:#94A3B8;">TECHNICAL HYGIENE</div>`,
               `<div style="display:flex;gap:14px;align-items:baseline;">`,
               `  <span style="font-size:18px;font-weight:700;color:${scoreColor};">${score}/100</span>`,
               `  <span style="color:#FB7185;font-weight:600;">${errors} ERRORS</span>`,
@@ -2410,11 +2808,17 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       }
     }
 
+    const hygieneLabel = passed
+      ? `Technical Hygiene: ${score}/100 (HYGIENE PASS — NOT art-direction approval)`
+      : `Technical Hygiene: ${score}/100 (HYGIENE FAIL)`;
+    const styleLabel = compliance?.styleName ?? options.styleId ?? "custom";
+
     return {
       url: targetUrl,
       viewport,
       passed,
       score,
+      hygieneLabel,
       summary: {
         errors,
         warnings,
@@ -2424,9 +2828,14 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       diff,
       screenshotPath: resolvedScreenshotPath,
       cleanScreenshotPath: resolvedCleanScreenshotPath,
-      visualCritiqueChecklist: buildVisualCritiqueChecklist(rawAudit.metrics, rawAudit.isDarkCanvas),
+      visualCritiqueChecklist: buildVisualCritiqueChecklist(
+        rawAudit.metrics,
+        rawAudit.isDarkCanvas,
+        viewport.width,
+        styleLabel,
+      ),
       critiqueReminder:
-        "A high lint score does not prove strong art direction. Inspect a clean screenshot before shipping, identify 3 elements that still feel generic, and perform one deliberate polish pass.",
+        "Technical Hygiene is NOT art-direction approval. Inspect clean desktop (1440x900) and mobile (390x844) screenshots and run all 5 Red-Team rejection checks before shipping.",
       metrics: rawAudit.metrics,
     };
   } finally {

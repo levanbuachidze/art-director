@@ -32,27 +32,38 @@ function log(msg: string): void {
   process.stderr.write(`[verify] ${msg}\n`);
 }
 
-const FONT_TOLERANCE_PAGE = `<!DOCTYPE html>
+const LOCAL_SERVICE_TRUST_PAGE = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Serif Tolerance Check</title>
+  <title>Local Service Authentic Google Proof</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #F7F5F0; color: #161917; font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 15px; }
     main { max-width: 1120px; margin: 0 auto; padding: 48px 32px; }
-    h1 { font-family: "Instrument Serif", serif; font-size: 64px; line-height: 1.0; }
+    h1 { font-family: "Instrument Serif", serif; font-size: 64px; line-height: 1.0; text-wrap: balance; }
     p { margin-top: 14px; max-width: 52ch; color: #595C56; }
-    .cta { display: inline-flex; margin-top: 20px; padding: 12px 22px; border-radius: 9999px; background: #1E3A2F; color: #F7F5F0; text-decoration: none; transition: transform 150ms ease; }
+    .trust { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: #595C56; }
+    .cta { display: inline-flex; margin-top: 20px; padding: 12px 22px; border-radius: 9999px; background: #1E3A2F; color: #F7F5F0; text-decoration: none; transition: transform 150ms ease; border: none; cursor: pointer; }
     .cta:hover { transform: translateY(-1px); }
     @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>Architectural Courtyard Craft</h1>
-    <p>Matching editorial serif family Instrument Serif should be accepted cleanly on organic-studio without false-positive style-drift.</p>
-    <button type="button" class="cta">Book consultation</button>
+    <h1>Architectural Courtyard Restoration</h1>
+    <p>Local landscaping studio with verified 4-color Google mark and gold stars plus Instrument Serif font-class tolerance.</p>
+    <div class="trust">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+        <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/>
+        <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c.9-2.9 3.6-5 6.8-5z"/>
+      </svg>
+      <span style="color:#FBBC05;">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+      <span>5.0 on Google Reviews</span>
+    </div>
+    <div><button type="button" class="cta">Book consultation</button></div>
     <canvas width="360" height="180" style="display:block;margin-top:24px;background:#121916;border-radius:12px;"></canvas>
   </main>
 </body>
@@ -184,7 +195,7 @@ async function startFixtureServer(): Promise<{
     }
     if (reqPath === "/font-tolerance") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(FONT_TOLERANCE_PAGE);
+      res.end(LOCAL_SERVICE_TRUST_PAGE);
       return;
     }
     if (reqPath === "/harsh-header") {
@@ -222,12 +233,46 @@ async function startFixtureServer(): Promise<{
 }
 
 async function testPickerLayoutsAndStacks(): Promise<void> {
-  log("Testing pickStyle tactile recipes, organic-studio, stack detection, and honest 3D layouts...");
+  log("Testing pickStyle materiality, domain doNotInclude gates, stack detection, and v0.7 archetypes...");
   const organic = getStyleById("organic-studio");
   assert.ok(organic, "organic-studio preset must exist");
   assert.equal(organic.palette.bg, "#F7F5F0");
   assert.equal(organic.contrastBand.bg, "#121916");
   assert.equal(organic.tactileButton.shape, "pill");
+
+  // Hardware materiality check: industrial-grid / hardware-manual must NOT be washed-out #EAECEF gray
+  const hwManual = getStyleById("industrial-grid");
+  assert.ok(hwManual, "industrial-grid alias must resolve to hardware-manual");
+  assert.notEqual(hwManual.palette.bg, "#EAECEF", "hardware-manual must no longer default to washed-out #EAECEF");
+  assert.equal(hwManual.palette.accent, "#E84A27");
+
+  const hwPick = pickStyle({
+    product: "Kova Audio CNC aluminum mastering monitors",
+    domain: "hardware",
+    tone: "industrial",
+    mode: "dark",
+  });
+  assert.equal(hwPick.style.id, "anodized-hardware");
+  assert.ok(
+    hwPick.doNotInclude.some((b) => b.toLowerCase().includes("google reviews")),
+    `Hardware pickStyle must explicitly ban Google Reviews in doNotInclude: ${JSON.stringify(hwPick.doNotInclude)}`,
+  );
+  assert.ok(
+    hwPick.doNotInclude.some((b) => b.toLowerCase().includes("duplicate hero image")),
+    "Hardware pickStyle must ban duplicate hero images",
+  );
+
+  // Local service brand should NOT have Google Reviews banned
+  const localPick = pickStyle({
+    product: "Sora Courtyard Landscaping",
+    domain: "landscaping",
+    tone: "organic",
+  });
+  assert.equal(
+    localPick.doNotInclude.some((b) => b.toLowerCase().includes("google reviews")),
+    false,
+    "Local landscaping service should not ban Google Reviews",
+  );
 
   const darkPick = pickStyle({
     product: "TraceDB",
@@ -294,10 +339,27 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     assert.ok(Array.isArray(bp.experiencePatterns) && bp.experiencePatterns.length >= 1);
   }
 
-  const landing = getLayout({ pageType: "landing", product: "Meterline" });
-  assert.equal(landing.layout.id, "landing-asymmetric-editorial");
-  assert.ok(landing.experiencePatterns.some((p) => p.id === "mobile-art-direction"));
-  log("Picker, stack detection, and honest 3D / mobile layout checks passed.");
+  // Test the 3 v0.7 landing compositional archetypes
+  const hwLayout = getLayout({
+    pageType: "landing",
+    product: "Kova Audio CNC aluminum mastering monitors",
+  });
+  assert.equal(hwLayout.layout.id, "hardware-cinema");
+  assert.ok(hwLayout.contextGates.length >= 2);
+  assert.ok(hwLayout.doNotInclude.some((b) => b.toLowerCase().includes("google reviews")));
+
+  const editorialLayout = getLayout({
+    pageType: "landing",
+    product: "Nordic Architecture Studio",
+  });
+  assert.equal(editorialLayout.layout.id, "editorial-poster");
+
+  const splitLayout = getLayout({
+    pageType: "landing",
+    product: "Meterline API telemetry",
+  });
+  assert.equal(splitLayout.layout.id, "studio-split-asymmetric");
+  log("Picker, domain doNotInclude gates, stack detection, and v0.7 compositional archetypes passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
@@ -319,14 +381,14 @@ async function testExtractor(baseUrl: string): Promise<void> {
   );
 }
 
-async function testCalibrationAndCheckerV6(
+async function testCalibrationAndCheckerV7(
   baseUrl: string,
   setDiffFixed: (fixed: boolean) => void,
 ): Promise<void> {
   clearAuditSession();
 
-  // 1. False-positive calibration: fixture-good.html (authentic Google SVG + gold stars, glass header, obsidian-craft)
-  log("Testing calibration fixture-good.html under v0.6 rules...");
+  // 1. False-positive calibration: fixture-good.html on desktop AND mobile 390x844
+  log("Testing calibration fixture-good.html on desktop and mobile under v0.7 rules...");
   const goodResult = await checkUi({
     url: `${baseUrl}/fixture-good.html`,
     viewportPreset: "desktop",
@@ -335,14 +397,41 @@ async function testCalibrationAndCheckerV6(
   assert.equal(
     goodResult.summary.errors,
     0,
-    `fixture-good.html must have 0 errors, got: ${JSON.stringify(goodResult.issues)}`,
+    `fixture-good.html desktop must have 0 errors, got: ${JSON.stringify(goodResult.issues)}`,
   );
   assert.ok(
     goodResult.score >= 95,
-    `fixture-good.html must score >= 95/100, got ${goodResult.score} (${JSON.stringify(goodResult.issues)})`,
+    `fixture-good.html desktop must score >= 95/100, got ${goodResult.score} (${JSON.stringify(goodResult.issues)})`,
+  );
+  assert.ok(
+    goodResult.hygieneLabel.includes("Technical Hygiene:") &&
+      goodResult.hygieneLabel.includes("NOT art-direction approval"),
+    `Expected honest hygieneLabel, got: ${goodResult.hygieneLabel}`,
+  );
+  assert.equal(goodResult.visualCritiqueChecklist.length, 5);
+  assert.ok(goodResult.visualCritiqueChecklist[0].includes("RED-TEAM 1"));
+
+  const goodMobile = await checkUi({
+    url: `${baseUrl}/fixture-good.html`,
+    viewportPreset: "mobile",
+    styleId: "obsidian-craft",
+  });
+  assert.equal(
+    goodMobile.summary.errors,
+    0,
+    `fixture-good.html mobile must have 0 errors, got: ${JSON.stringify(goodMobile.issues)}`,
+  );
+  assert.ok(
+    goodMobile.score >= 95,
+    `fixture-good.html mobile must score >= 95/100, got ${goodMobile.score} (${JSON.stringify(goodMobile.issues)})`,
+  );
+  assert.equal(goodMobile.metrics.mobileHasNavAccess, true);
+  assert.ok(
+    goodMobile.metrics.mobileFirstVisualY !== null && goodMobile.metrics.mobileFirstVisualY <= 560,
+    `fixture-good mobile first visual must be above y=560, got ${goodMobile.metrics.mobileFirstVisualY}`,
   );
 
-  // 2. Smart font-class tolerance: Instrument Serif accepted on organic-studio (Cormorant Garamond serif family)
+  // 2. Smart font-class tolerance + authentic local-service Google Reviews calibration
   const serifTolerance = await checkUi({
     url: `${baseUrl}/font-tolerance`,
     viewportPreset: "desktop",
@@ -370,8 +459,8 @@ async function testCalibrationAndCheckerV6(
     `Must catch system Arial fallback under organic-studio: ${JSON.stringify(harshHeader.issues)}`,
   );
 
-  // 4. Defect, overlay-clutter, brand-craft, anti-slop v2, and mobile clipping on fixture-bad.html
-  log("Testing fixture-bad.html (v0.6 overlay-clutter, brand-craft, mobile-craft + v0.5 checks)...");
+  // 4. Full v0.7 defect matrix on fixture-bad.html (desktop + mobile)
+  log("Testing fixture-bad.html (v0.7 media-reuse, copy-slop, photo text-overlay, heading orphan, mobile nav/framing)...");
   const tmpCleanDir = mkdtempSync(join(tmpdir(), "art-director-clean-"));
   const cleanPreviewPath = join(tmpCleanDir, "clean.png");
   try {
@@ -396,6 +485,8 @@ async function testCalibrationAndCheckerV6(
       "contrast",
       "tap-target",
       "ai-slop",
+      "copy-slop",
+      "media-reuse",
       "typography",
       "alignment",
       "accessibility",
@@ -406,22 +497,54 @@ async function testCalibrationAndCheckerV6(
     ] as const) {
       assert.ok(
         categories.has(cat),
-        `Expected v0.6 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
+        `Expected v0.7 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
       );
     }
 
-    // Mobile 390x844 check catches clipped text on fixture-bad.html
+    // Verify specific v0.7 sub-checks on desktop
+    assert.ok(
+      badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("formulaic slogan")),
+      `Expected formulaic slogan catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "copy-slop"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("brochure phrase")),
+      "Expected LLM brochure phrase catch",
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("dot/pipe-chained")),
+      "Expected dot/pipe-chained mono eyebrow catch",
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "overlay-clutter" && i.message.toLowerCase().includes("text-overlay overload")),
+      `Expected photo text-overlay overload catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "overlay-clutter"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("heading orphan")),
+      `Expected desktop heading orphan catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "typography"))}`,
+    );
+    assert.ok(badResult.metrics.duplicateImageCount >= 1);
+
+    // Mobile 390x844 checks: clipped text + missing mobile nav + buried mobile hero visual
     const badMobile = await checkUi({
       url: `${baseUrl}/fixture-bad.html`,
       viewportPreset: "mobile",
     });
+    const mobileIssues = badMobile.issues.filter((i) => i.category === "mobile-craft");
     assert.ok(
-      badMobile.issues.some((i) => i.category === "mobile-craft" && i.message.toLowerCase().includes("clipped")),
-      `Expected mobile clipped text issue on 390x844, got: ${JSON.stringify(badMobile.issues)}`,
+      mobileIssues.some((i) => i.message.toLowerCase().includes("clipped")),
+      `Expected mobile clipped text issue on 390x844, got: ${JSON.stringify(mobileIssues)}`,
+    );
+    assert.ok(
+      mobileIssues.some((i) => i.message.toLowerCase().includes("missing mobile navigation")),
+      `Expected missing mobile nav issue on 390x844, got: ${JSON.stringify(mobileIssues)}`,
+    );
+    assert.ok(
+      mobileIssues.some((i) => i.message.toLowerCase().includes("buried mobile hero visual")),
+      `Expected buried mobile hero visual issue on 390x844, got: ${JSON.stringify(mobileIssues)}`,
     );
 
     log(
-      `fixture-bad passed: desktop=${badResult.score}/100 (${categories.size} categories), mobile clipping caught.`,
+      `fixture-bad passed: desktop=${badResult.score}/100 (${categories.size} categories), mobile clipping + missing nav + buried visual caught.`,
     );
   } finally {
     rmSync(tmpCleanDir, { recursive: true, force: true });
@@ -446,20 +569,33 @@ async function testCalibrationAndCheckerV6(
   assert.equal(secondRun.diff.newRegressions.length, 0);
   assert.equal(secondRun.passed, true);
 
-  // 6. Verify redesigned demo-after.html (Architectural Mono + interactive SVG telemetry console + authentic Google proof) scores >= 95/100
+  // 6. Verify demo-after.html (Architectural Mono + domain-authentic GitHub/Stripe proof) scores >= 95/100 on desktop AND mobile
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
     styleId: "architectural-mono",
   });
-  assert.equal(afterAudit.summary.errors, 0, `demo-after errors: ${JSON.stringify(afterAudit.issues)}`);
+  assert.equal(afterAudit.summary.errors, 0, `demo-after desktop errors: ${JSON.stringify(afterAudit.issues)}`);
   assert.ok(
     afterAudit.score >= 95,
-    `demo-after must score >= 95/100 under architectural-mono, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+    `demo-after desktop must score >= 95/100 under architectural-mono, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
   assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
   assert.equal(afterAudit.metrics.hasHoverTransition, true);
-  log(`Checker v6 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after=${afterAudit.score}/100`);
+
+  const afterMobile = await checkUi({
+    url: `${baseUrl}/demo-after.html`,
+    viewportPreset: "mobile",
+    styleId: "architectural-mono",
+  });
+  assert.equal(afterMobile.summary.errors, 0, `demo-after mobile errors: ${JSON.stringify(afterMobile.issues)}`);
+  assert.ok(
+    afterMobile.score >= 95,
+    `demo-after mobile must score >= 95/100, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
+  );
+  log(
+    `Checker v7 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after desktop=${afterAudit.score}/100 mobile=${afterMobile.score}/100`,
+  );
 }
 
 async function testCliInitAndJson(baseUrl: string): Promise<void> {
@@ -500,11 +636,30 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
     const checkJson = JSON.parse(checkOut) as {
       passed: boolean;
       score: number;
+      hygieneLabel: string;
       visualCritiqueChecklist: string[];
     };
     assert.equal(checkJson.passed, true);
     assert.ok(checkJson.score >= 95);
-    assert.ok(checkJson.visualCritiqueChecklist.length >= 4);
+    assert.ok(checkJson.hygieneLabel.includes("NOT art-direction approval"));
+    assert.equal(checkJson.visualCritiqueChecklist.length, 5);
+
+    const { stdout: compactOut } = await execFileAsync(
+      process.execPath,
+      [
+        serverEntry,
+        "--check",
+        `${baseUrl}/fixture-good.html`,
+        "--style",
+        "obsidian-craft",
+        "--compact",
+      ],
+      { encoding: "utf8" },
+    );
+    assert.ok(
+      compactOut.includes("Technical Hygiene:") && compactOut.includes("NOT art-direction approval"),
+      `CLI --compact must print honest hygiene framing, got: ${compactOut}`,
+    );
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -656,7 +811,7 @@ async function testMcpStdio(): Promise<void> {
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "verify-script", version: "0.6.0" },
+        clientInfo: { name: "verify-script", version: "0.7.0" },
       },
     })}\n`,
   );
@@ -684,11 +839,11 @@ async function main(): Promise<void> {
   try {
     await testPickerLayoutsAndStacks();
     await testExtractor(baseUrl);
-    await testCalibrationAndCheckerV6(baseUrl, setDiffFixed);
+    await testCalibrationAndCheckerV7(baseUrl, setDiffFixed);
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v0.6 verification checks passed.");
+    log("All v0.7 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

@@ -157,6 +157,7 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
           url: result.url,
           passed: result.passed,
           score: result.score,
+          hygieneLabel: result.hygieneLabel,
           summary: result.summary,
           diff: result.diff,
           issues: result.issues.map((i) => ({
@@ -168,12 +169,13 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
             suggestedFix: i.suggestedFix,
           })),
           visualCritiqueChecklist: result.visualCritiqueChecklist,
+          critiqueReminder: result.critiqueReminder,
         }
       : result;
     process.stdout.write(`${serializeJson(payload, args.compact)}\n`);
   } else if (args.compact) {
-    const status = result.passed ? "PASS" : "FAIL";
-    const summaryLine = `${status} ${result.score}/100 (${result.summary.errors}E/${result.summary.warnings}W) ${result.url}`;
+    const status = result.passed ? "HYGIENE PASS (NOT art-direction approval)" : "HYGIENE FAIL";
+    const summaryLine = `Technical Hygiene: ${result.score}/100 (${status}) (${result.summary.errors}E/${result.summary.warnings}W) ${result.url}`;
     const issueLines = result.issues.map((i) => {
       const countSuffix = i.count && i.count > 1 ? ` (x${i.count})` : "";
       return `- [${i.severity[0].toUpperCase()}:${i.category}] ${i.selector}${countSuffix}: ${i.message} -> ${i.suggestedFix}`;
@@ -182,10 +184,10 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
   } else {
     const lines: string[] = [
       `art-director UI Audit`,
-      `Target:   ${result.url}`,
-      `Viewport: ${result.viewport.width}x${result.viewport.height}`,
-      `Score:    ${result.score}/100 (${result.passed ? "PASS" : "FAIL"})`,
-      `Issues:   ${result.summary.errors} errors, ${result.summary.warnings} warnings`,
+      `Target:            ${result.url}`,
+      `Viewport:          ${result.viewport.width}x${result.viewport.height}`,
+      `Technical Hygiene: ${result.score}/100 (${result.passed ? "HYGIENE PASS — NOT art-direction approval" : "HYGIENE FAIL"})`,
+      `Issues:            ${result.summary.errors} errors, ${result.summary.warnings} warnings`,
     ];
 
     if (result.diff) {
@@ -284,7 +286,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "0.6.0",
+    version: "0.7.0",
   });
 
   server.registerTool(
@@ -292,7 +294,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic, studio-grade design system with contrastBand polarity rules, tactileButton icon/hover/press recipes, and stack-aware token output (css, tailwind-v4, tailwind-v3, or auto-detected from projectDir).",
+        "Select a deterministic, studio-grade design system with contrastBand polarity rules, tactileButton recipes, domain-tailored doNotInclude bans, and stack-aware token output (css, tailwind-v4, tailwind-v3, or auto-detected from projectDir).",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -355,9 +357,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "get_layout",
     {
-      title: "Get Interactive Anti-Cliche Layout Blueprint",
+      title: "Get Compositional Archetype Blueprint",
       description:
-        "Return a concrete, anti-cliche layout blueprint with interactiveCenterpiece spec (3D/canvas stage, peeking hotspot carousel, configurator modal), experiencePatterns, wireframe, copy-ready Tailwind skeleton, and explicit patterns to avoid.",
+        "Return a bold, anti-wireframe compositional archetype (hardware-cinema, editorial-poster, studio-split-asymmetric, saas, docs, portfolio, ecommerce, dashboard) with strict contextGates, domain-tailored doNotInclude bans, interactiveCenterpiece spec, wireframe, and copy-ready Tailwind skeleton.",
       inputSchema: {
         pageType: z
           .string()
@@ -381,9 +383,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_ui",
     {
-      title: "Audit Rendered UI, Motion & Visual Richness with Playwright",
+      title: "Audit Rendered UI Hygiene, Anti-Slop v3 & Composition with Playwright",
       description:
-        "Audit a URL or local HTML file in headless Chromium for layout, contrast, a11y/focus, anti-slop v2, visual centerpiece richness, live :hover button physics, reduced-motion, polarity rhythm, photo overlay clutter, brand-craft, mobile clipping, and smart font-class styleId compliance.",
+        "Audit a URL or local HTML file in headless Chromium for technical hygiene, duplicate section photography (media-reuse), LLM copy clichés (copy-slop), photo text-overlay overload, heading orphans, mobile nav access & first-screen visual balance, live :hover physics, smart font-class styleId compliance, and a tailored Red-Team Art-Direction Gate.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z

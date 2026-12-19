@@ -116,9 +116,11 @@ export interface LayoutBlueprint {
   id: string;
   name: string;
   pageType: string;
+  keywords?: string[];
   summary: string;
   gridSystem: string;
   aboveTheFoldRule: string;
+  contextGates?: string[];
   interactiveCenterpiece: InteractiveCenterpiece;
   experiencePatterns: ExperiencePattern[];
   sections: LayoutSection[];
@@ -143,6 +145,7 @@ export interface PickStyleResult {
   tokenSnippet: string;
   cssVariables: string;
   tailwindTheme: string;
+  doNotInclude: string[];
   implementationRules: string[];
 }
 
@@ -160,6 +163,8 @@ export interface GetLayoutResult {
   tailwindSkeleton: string;
   interactiveCenterpiece: InteractiveCenterpiece;
   experiencePatterns: ExperiencePattern[];
+  contextGates: string[];
+  doNotInclude: string[];
 }
 
 export type AuditSeverity = "error" | "warning";
@@ -174,6 +179,8 @@ export type AuditCategory =
   | "accessibility"
   | "media"
   | "media-richness"
+  | "media-reuse"
+  | "copy-slop"
   | "motion-craft"
   | "visual-rhythm"
   | "overlay-clutter"
@@ -249,6 +256,11 @@ export interface CheckUiMetrics {
   hasHoverTransition: boolean;
   hasReducedMotionRule: boolean;
   distinctSectionBackgrounds: number;
+  heroMediaCoveragePct: number;
+  uniqueLargeImages: number;
+  duplicateImageCount: number;
+  mobileHasNavAccess: boolean | null;
+  mobileFirstVisualY: number | null;
   totalElementsChecked: number;
 }
 
@@ -257,6 +269,7 @@ export interface CheckUiResult {
   viewport: ViewportSize;
   passed: boolean;
   score: number;
+  hygieneLabel: string;
   summary: {
     errors: number;
     warnings: number;

@@ -22,10 +22,136 @@ export function loadStyles(): DesignStyle[] {
   return cachedStyles;
 }
 
+const LOCAL_TRUST_TOKENS = new Set([
+  "local",
+  "hospitality",
+  "restaurant",
+  "cafe",
+  "bakery",
+  "clinic",
+  "dental",
+  "salon",
+  "spa",
+  "hotel",
+  "courtyard",
+  "landscaping",
+  "garden",
+  "plumber",
+  "contractor",
+  "retail",
+  "barbershop",
+  "veterinary",
+  "fitness",
+  "gym",
+]);
+
+const HARDWARE_LUXURY_DEV_TOKENS = new Set([
+  "hardware",
+  "audio",
+  "acoustic",
+  "monitor",
+  "monitors",
+  "speaker",
+  "camera",
+  "watch",
+  "industrial",
+  "cnc",
+  "synth",
+  "automotive",
+  "aerospace",
+  "robotics",
+  "electronics",
+  "luxury",
+  "fashion",
+  "developer",
+  "developer-tools",
+  "devtools",
+  "api",
+  "infrastructure",
+  "database",
+  "cloud",
+  "security",
+  "saas",
+  "enterprise",
+  "telemetry",
+  "billing",
+  "ai",
+  "cli",
+  "sdk",
+]);
+
+function buildDoNotInclude(
+  tokens: string[],
+  styleId?: string,
+  layoutId?: string,
+): string[] {
+  const tokenSet = new Set(tokens.map((t) => t.toLowerCase()));
+  const isLocalService = Array.from(tokenSet).some((t) => LOCAL_TRUST_TOKENS.has(t));
+  const isHardwareOrLuxury =
+    Array.from(tokenSet).some((t) =>
+      [
+        "hardware",
+        "audio",
+        "acoustic",
+        "monitor",
+        "monitors",
+        "speaker",
+        "camera",
+        "watch",
+        "industrial",
+        "cnc",
+        "synth",
+        "luxury",
+        "automotive",
+        "robotics",
+        "electronics",
+      ].includes(t),
+    ) ||
+    styleId === "hardware-manual" ||
+    styleId === "anodized-hardware" ||
+    styleId === "nocturne-luxury" ||
+    layoutId === "hardware-cinema";
+
+  const isDevOrEnterprise =
+    Array.from(tokenSet).some((t) => HARDWARE_LUXURY_DEV_TOKENS.has(t)) ||
+    styleId === "architectural-mono" ||
+    styleId === "obsidian-terminal" ||
+    styleId === "clinical-precision" ||
+    layoutId === "studio-split-asymmetric" ||
+    layoutId === "saas-product-showcase" ||
+    layoutId === "developer-docs-hub" ||
+    layoutId === "dashboard-operational";
+
+  const bans: string[] = [];
+
+  if (!isLocalService && (isHardwareOrLuxury || isDevOrEnterprise || layoutId === "portfolio-monograph")) {
+    bans.push("Google Reviews star bars (strictly off-domain; reserve only for local services, clinics, or hospitality)");
+  }
+
+  if (isHardwareOrLuxury) {
+    bans.push("Floating '+' hotspots over empty studio background walls");
+    bans.push("Timid 50/50 split hero on washed-out gray (#EAECEF) with dual stacked black+white rectangular CTA boxes");
+    bans.push("4-column spec strips and forced peeking carousels reusing the hero photo");
+  } else if (isDevOrEnterprise) {
+    bans.push("Floating '+' photo hotspots or forced peeking image carousels");
+    bans.push("4-column single-metric KPI strips and 01-04 indexed capability lists");
+    bans.push("Dead static CSS mock charts or fake 3-cube 2D canvases");
+  } else {
+    bans.push("Floating '+' hotspots over empty sky/background wall or instructional 'Tap any +' helper pills");
+    bans.push("4-column single-metric stat strips and 01-04 indexed feature rows");
+  }
+
+  bans.push("Duplicate hero image reused in lower sections or carousel cards");
+  bans.push("LLM brochure slogans ('Two X. One Y.', 'shaped by', 'quiet light', 'tailored to') and dot-chained mono eyebrows ('City · Model · Batch 04')");
+
+  return bans;
+}
+
 const STYLE_ID_ALIASES: Record<string, string> = {
   "obsidian-craft": "obsidian-terminal",
   "obsidian-studio": "obsidian-terminal",
   "industrial-grid": "hardware-manual",
+  "machined-studio": "anodized-hardware",
 };
 
 export function getStyleById(styleId: string): DesignStyle | undefined {
@@ -230,6 +356,9 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     containerMax: chosen.style.spacing.containerMax,
   });
 
+  const allInputTokens = [...domainTokens, ...toneTokens, ...productTokens];
+  const doNotInclude = buildDoNotInclude(allInputTokens, chosen.style.id);
+
   return {
     style: chosen.style,
     score: Math.max(0, chosen.score),
@@ -238,13 +367,14 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     tokenSnippet,
     cssVariables,
     tailwindTheme,
+    doNotInclude,
     implementationRules: [
       `Load fonts via: ${chosen.style.typography.googleFontsUrl}`,
-      `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}).`,
+      `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}) and apply text-wrap: balance on display headings to prevent final-line orphans.`,
       `Polarity contrast: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}). Use translucent backdrop-filter blur or scroll-aware polarity on sticky headers over dark bands.`,
       `Tactile primary CTA (${chosen.style.tactileButton.shape}): ${chosen.style.tactileButton.iconSpec} Press scale: ${chosen.style.tactileButton.pressScale}.`,
-      `Honest centerpiece & craft: Use real .glb/Spline models, bespoke high-res photography, or abstract WebGL/telemetry visuals (never raw Three.js box/sphere trees or 3-cube 2D canvases). Use authentic brand SVGs (4-color Google G + #FBBC05 stars), clean standalone header marks, and at most 1 labeled hotspot pill per photo.`,
-      `Enforce ${chosen.style.spacing.containerMax} max container width with intentional 390px mobile art direction and zero horizontal overflow.`,
+      `Domain authenticity & Context Gates: Never force Google Reviews, '+' photo hotspots, or peeking carousels onto off-domain brands. Use unique imagery in every section (never repeat the hero photo) and keep a visible mobile nav/menu trigger on 390x844 with the hero visual above y=560px.`,
+      `Write plainspoken human copy: ban 'Two X. One Y.' slogans, 'shaped by' / 'quiet light' / 'tailored to' brochure phrasing, and dot-chained mono eyebrow templates.`,
       ...chosen.style.antiPatterns.map((rule) => `Avoid: ${rule}`),
     ],
   };
@@ -284,8 +414,14 @@ const PAGE_TYPE_ALIASES: Record<string, string[]> = {
   dashboard: ["dashboard", "admin", "analytics", "console", "workspace", "portal"],
 };
 
+const LAYOUT_ID_ALIASES: Record<string, string> = {
+  "landing-asymmetric-editorial": "studio-split-asymmetric",
+};
+
 export function getLayout(input: GetLayoutInput): GetLayoutResult {
   const layouts = loadLayouts();
+  const normalizedPageType = input.pageType.trim().toLowerCase();
+  const directAliasId = LAYOUT_ID_ALIASES[normalizedPageType] ?? normalizedPageType;
   const pageTokens = tokenize(input.pageType);
   const productTokens = tokenize(input.product);
   const density = input.density ?? "balanced";
@@ -297,6 +433,12 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     let score = 0;
     const reasons: string[] = [];
     const aliases = PAGE_TYPE_ALIASES[layout.pageType] ?? [layout.pageType];
+    const keywords = layout.keywords ?? [];
+
+    if (layout.id === directAliasId) {
+      score += 80;
+      reasons.push(`id:${layout.id}`);
+    }
 
     for (const token of pageTokens) {
       if (layout.pageType === token) {
@@ -305,6 +447,9 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
       } else if (aliases.includes(token)) {
         score += 26;
         reasons.push(`alias:${token}`);
+      } else if (keywords.includes(token)) {
+        score += 22;
+        reasons.push(`keyword:${token}`);
       } else if (layout.id.includes(token) || layout.name.toLowerCase().includes(token)) {
         score += 14;
         reasons.push(`name:${token}`);
@@ -312,8 +457,14 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     }
 
     for (const token of productTokens) {
-      if (aliases.includes(token) || layout.summary.toLowerCase().includes(token)) {
-        score += 8;
+      if (keywords.includes(token)) {
+        score += 24;
+        reasons.push(`product-keyword:${token}`);
+      } else if (keywords.some((kw) => kw.includes(token) || token.includes(kw))) {
+        score += 12;
+        reasons.push(`product-keyword~${token}`);
+      } else if (aliases.includes(token) || layout.summary.toLowerCase().includes(token)) {
+        score += 6;
         reasons.push(`product:${token}`);
       }
     }
@@ -335,6 +486,12 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
       ? Array.from(new Set(chosen.reasons))
       : [`default-fallback:${chosen.layout.id}`];
 
+  const doNotInclude = buildDoNotInclude(
+    [...pageTokens, ...productTokens],
+    undefined,
+    chosen.layout.id,
+  );
+
   return {
     layout: chosen.layout,
     score: Math.max(0, chosen.score),
@@ -343,5 +500,7 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     tailwindSkeleton: chosen.layout.tailwindSkeleton,
     interactiveCenterpiece: chosen.layout.interactiveCenterpiece,
     experiencePatterns: chosen.layout.experiencePatterns,
+    contextGates: chosen.layout.contextGates ?? [],
+    doNotInclude,
   };
 }

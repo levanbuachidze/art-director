@@ -1,142 +1,273 @@
 [
   {
-    "id": "landing-asymmetric-editorial",
-    "name": "Interactive Editorial Landing",
+    "id": "hardware-cinema",
+    "name": "Hardware Cinema (Full-Bleed Product Stage)",
     "pageType": "landing",
-    "summary": "Varied-rhythm studio landing page pairing monumental display typography, a contrasting dark/light interactive 3D or canvas centerpiece, peeking media hotspots, and a multi-step configurator modal.",
-    "gridSystem": "12-column CSS Grid, 32px gutter, max-width 1260px, alternating open light canvas and a full-bleed contrasting studio showcase band.",
-    "aboveTheFoldRule": "Commanding H1 (>= 64px, >= 3.5x body), tactile icon-paired primary pill CTA, and the opening of a real interactive visual centerpiece inside 1440x900.",
+    "keywords": ["hardware", "audio", "acoustic", "monitor", "speaker", "camera", "watch", "industrial", "automotive", "electronics", "synth", "robotics", "device", "instrument", "cnc", "flagship"],
+    "summary": "Flagship full-bleed product stage inspired by Dieter Rams, Bang & Olufsen, and Teenage Engineering: edge-to-edge hero photography or WebGL stage (>= 75% viewport), integrated monumental display lockup, single tactile CTA, and dark/archival-stone material pacing.",
+    "gridSystem": "Full-bleed 100svh hero stage + 12-column architectural grid (32px gutter, max-width 1320px) alternating deep anodized dark stages and warm archival stone spreads.",
+    "aboveTheFoldRule": "Edge-to-edge hero product photograph or real 3D/GLB stage fills >= 75% of desktop (1440x900) and remains prominently visible above y=560px on mobile (390x844), paired with balanced display type (text-wrap: balance) and ONE primary tactile CTA.",
+    "contextGates": [
+      "Google Reviews / star ratings: BANNED on boutique hardware, acoustic instruments, luxury design, and industrial products.",
+      "Photo '+' hotspots: OPTIONAL and BANNED unless pinned directly onto a specific physical component with clear contrast—never floating in empty studio background wall.",
+      "Unique media per section: NEVER reuse the hero photograph in a lower carousel, detail grid, or comparison band."
+    ],
     "interactiveCenterpiece": {
-      "id": "spatial-3d-stage",
-      "name": "Honest Interactive Centerpiece (GLB/Spline 3D, Bespoke Photography, or WebGL Shader/Telemetry)",
-      "libraryHint": "Tier 1: real .glb/.gltf/Spline models for realistic 3D spaces; Tier 2: bespoke high-res photography or interactive before/after showcase for physical/architectural brands; Tier 3: Three.js/WebGL shaders ONLY for abstract optics, fluid lighting, or crisp vector/telemetry graphs. NEVER build trees/buildings/furniture from raw boxes/spheres or draw 3 fake cubes on a 2D canvas.",
-      "polarity": "dark-band",
-      "interactionModel": "2-3 tactile mode toggle pills visibly switch real visual scenes, lighting/atmosphere, or live telemetry views with smooth damped state transitions.",
-      "fallbackRule": "Honor prefers-reduced-motion by pausing ambient motion while keeping mode toggles and interactive controls responsive."
+      "id": "full-bleed-product-stage",
+      "name": "Full-Bleed Studio Photograph or Real GLB/Spline Hardware Stage",
+      "libraryHint": "Tier 1: real .glb/.gltf/Spline industrial model; Tier 2: dramatic high-res studio photography with lighting/finish switcher (e.g. Raw Aluminum vs Anodized Black) swapping distinct photographs. NEVER build speakers/devices from raw Three.js boxes/spheres.",
+      "polarity": "full-bleed",
+      "interactionModel": "Clean finish/acoustic-mode selector switches distinct photographs, frequency-response curves, or real GLB camera angles with damped transitions.",
+      "fallbackRule": "Honor prefers-reduced-motion while keeping finish toggles and acoustic inspection controls responsive."
     },
     "experiencePatterns": [
       {
-        "id": "intro-reveal-choreography",
-        "name": "Choreographed Intro Reveal + Scroll Rhythm",
-        "summary": "Brief curtain/clip-path intro reveal on first paint with a subtle Replay intro button and staggered section entrance.",
-        "implementationHint": "Use CSS clip-path/transform transitions or GSAP Timeline; bypass immediately under @media (prefers-reduced-motion: reduce)."
+        "id": "full-bleed-material-reveal",
+        "name": "Full-Bleed Material Stage + Finish Switcher",
+        "summary": "Let the physical object command the entire first viewport (desktop and mobile) with a subtle bottom tonal vignette holding balanced display typography and one dominant CTA.",
+        "implementationHint": "Use object-cover inside min-h-[86svh] with a subtle bottom linear-gradient scrim for >= 7:1 text contrast; never crop the object inside a timid 50/50 side box."
       },
       {
-        "id": "peeking-hotspot-carousel",
-        "name": "Peeking Media Carousel + Single Restrained Labeled Hotspot",
-        "summary": "Rounded showcase cards that preserve peeking neighbor edges on BOTH desktop (~74%) and 390px mobile (~80%-84% active width), with at most 1 crisp labeled pill hotspot per visible photo (e.g. 'Garden design +') anchored with a subtle dot and stem.",
-        "implementationHint": "Never scatter 2+ giant unlabeled '+' circles or instructional 'Tap any + marker...' pills over photos. For compact pins on touch screens, expand the transparent hit-area via ::after (inset: -10px) instead of bloating the visible circle to 40px."
+        "id": "mobile-visual-first-header",
+        "name": "Visual-First 390px Mobile Framing + Accessible Drawer Trigger",
+        "summary": "Preserve header navigation via a visible menu button on 390x844 and keep the product photograph visible immediately in the top 560px instead of burying it under stacked text and dual rectangular buttons.",
+        "implementationHint": "Always include an accessible <button aria-label='Open menu' aria-expanded='false'> when desktop links collapse on mobile; keep mobile hero copy to <= 2 concise lines."
+      }
+    ],
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Translucent Precision Header",
+        "grid": "64px height, standalone wordmark left, max 3-4 concise links + single tactile action on desktop, visible accessible menu trigger on 390px mobile",
+        "purpose": "Quiet architectural navigation without harsh white bars or boxed app-icon logos",
+        "antiClicheRule": "Never hide mobile navigation without a menu trigger; never wrap the brand mark inside a rounded-square icon box.",
+        "elements": ["Standalone wordmark", "3 concise links", "Single tactile CTA", "Mobile menu button (aria-expanded)"]
       },
       {
-        "id": "interactive-configurator-modal",
-        "name": "Multi-Step Configurator / Qualification Modal",
-        "summary": "Replace dead bottom CTA banners with an interactive visual option-card modal that updates a live summary and syncs with the showcase state.",
-        "implementationHint": "Use native <dialog> or focus-trapped modal with visual selectable cards, step indicator, Escape close, and return-focus handling."
+        "id": "hero-stage",
+        "name": "Full-Bleed 100svh Product Stage",
+        "grid": "Edge-to-edge full-bleed product photograph/canvas (>= 75% viewport) with bottom architectural rail holding balanced H1 (text-wrap: balance) and single crisp primary CTA",
+        "purpose": "Command immediate physical authority on both 1440x900 and 390x844",
+        "antiClicheRule": "No 50/50 split Tailwind boxes, no stacked black+white dual rectangular buttons, no dot-chained mono eyebrows ('City · Model · Batch 04'), no Google Reviews, and no 'Two X. One Y.' LLM slogans.",
+        "elements": ["Full-bleed product hero asset", "Balanced monumental H1", "1-line plainspoken factual summary", "Single primary tactile CTA"]
+      },
+      {
+        "id": "acoustic-dossier",
+        "name": "Contrasting Archival Stone Material & Measurement Band",
+        "grid": "Full-bleed warm stone surface (var(--contrast-bg)) with unique detail photography + interactive acoustic/tolerance switcher",
+        "purpose": "Deliver authentic engineering proof through real material close-ups and interactive measurements",
+        "antiClicheRule": "Never reuse the hero photo here; ban 4-column spec strips and 01-04 indexed rows.",
+        "elements": ["Unique macro/cutaway photograph", "Interactive mode or curve selector", "Tight architectural tolerance ledger"]
+      },
+      {
+        "id": "closing-commission",
+        "name": "Direct Allocation / Spec Sheet Closing Band",
+        "grid": "Clean full-bleed architectural band with direct action and quiet 3-column colophon",
+        "purpose": "Grounded conversion matching flagship hardware restraint",
+        "antiClicheRule": "No consumer pop-ups, fake urgency counters, or off-domain star review bars.",
+        "elements": ["Plainspoken closing headline", "Single tactile CTA", "Compact footer"]
+      }
+    ],
+    "avoid": [
+      "Timid 50/50 boxy split heroes on washed-out gray (#EAECEF) with dual stacked black+white buttons",
+      "Cargo-cult Google Reviews star bars on boutique hardware or luxury design brands",
+      "Floating '+' hotspots over empty background walls or reusing the exact same hero photo in lower sections",
+      "Dot-chained mono eyebrow templates ('Copenhagen · M1 & D1 · Batch 04'), LLM slogans ('Two instruments. One reference plane.'), and 4-column spec strips",
+      "Hiding desktop navigation on 390px mobile without an accessible menu button or pushing the hero visual below y=560px"
+    ],
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[var(--bg)]/75 backdrop-blur-md\">\n    <div class=\"mx-auto flex h-16 max-w-[1320px] items-center justify-between px-6 lg:px-12\">\n      <a href=\"/\" class=\"font-[var(--font-display)] text-sm font-bold tracking-[0.14em] uppercase\">Brand</a>\n      <nav class=\"hidden items-center gap-8 text-sm text-[var(--muted)] md:flex\">\n        <a href=\"#acoustics\" class=\"transition-colors hover:text-[var(--ink)]\">Acoustics</a>\n        <a href=\"#materials\" class=\"transition-colors hover:text-[var(--ink)]\">Materials</a>\n        <a href=\"#specs\" class=\"transition-colors hover:text-[var(--ink)]\">Specifications</a>\n      </nav>\n      <div class=\"flex items-center gap-3\">\n        <a href=\"#reserve\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Reserve</a>\n        <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n      </div>\n    </div>\n  </header>\n  <main>\n    <section class=\"relative flex min-h-[88svh] items-end overflow-hidden bg-[var(--bg)] pt-20\">\n      <img src=\"/images/hero-monitor.jpg\" alt=\"Machined aluminum reference monitor in studio light\" class=\"absolute inset-0 h-full w-full object-cover\" />\n      <div class=\"pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/45 to-transparent\"></div>\n      <div class=\"relative z-10 mx-auto grid w-full max-w-[1320px] grid-cols-1 items-end gap-8 px-6 pb-12 lg:grid-cols-12 lg:px-12 lg:pb-16\">\n        <div class=\"lg:col-span-8\">\n          <h1 class=\"font-[var(--font-display)] text-5xl leading-[0.96] tracking-[-0.035em] [text-wrap:balance] lg:text-8xl\">Machined from solid billet for flat room response.</h1>\n        </div>\n        <div class=\"space-y-5 lg:col-span-4\">\n          <p class=\"max-w-[38ch] text-sm leading-relaxed text-[var(--muted)]\">Active nearfield mastering monitor with milled 6061 enclosure and 38 Hz–28 kHz (+/-1.2 dB) output.</p>\n          <button type=\"button\" data-finish-toggle class=\"inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\"><span>Inspect finish</span><svg class=\"h-4 w-4\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button>\n        </div>\n      </div>\n    </section>\n    <section id=\"acoustics\" class=\"bg-[var(--contrast-bg)] py-20 text-[var(--contrast-ink)]\">\n      <div class=\"mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:px-12\">\n        <div class=\"lg:col-span-5\"><h2 class=\"font-[var(--font-display)] text-4xl leading-tight tracking-tight [text-wrap:balance]\">Measured anechoic response, verified per pair.</h2><p class=\"mt-4 max-w-[44ch] text-sm leading-relaxed text-[var(--contrast-muted)]\">Every enclosure is CNC-milled, bead-blasted, and individually calibrated before shipping.</p></div>\n        <div class=\"lg:col-span-7\"><img src=\"/images/waveguide-detail.jpg\" alt=\"Close-up of machined acoustic waveguide\" class=\"aspect-[16/10] w-full rounded-xl object-cover\" /></div>\n      </div>\n    </section>\n  </main>\n</div>"
+  },
+  {
+    "id": "editorial-poster",
+    "name": "Editorial Poster (Monumental Type + Asymmetric Visual)",
+    "pageType": "landing",
+    "keywords": ["editorial", "architecture", "studio", "luxury", "hospitality", "fashion", "agency", "craft", "design", "courtyard", "wellness", "brand", "gallery", "atelier", "hotel"],
+    "summary": "Monumental typographic poster architecture pairing oversized balanced display type (clamp(4.2rem, 8.5vw, 8.5rem)) with generous negative space and edge-bleeding bespoke photography—zero timid 50/50 boxed splits.",
+    "gridSystem": "12-column editorial grid, 32px gutter, max-width 1260px, alternating open gallery paper and a contrasting full-bleed dark editorial band.",
+    "aboveTheFoldRule": "Oversized display headline (clamp(4.2rem, 8.5vw, 8.5rem), text-wrap: balance) paired directly with edge-bleeding bespoke photography so zero dead right-side void appears on desktop and hero imagery starts above y=560px on 390x844 mobile.",
+    "contextGates": [
+      "Google Reviews / star ratings: ONLY include for local service, hospitality, or consumer retail brands where Google Maps proof genuinely drives trust—render with authentic 4-color Google G SVG + #FBBC05 gold stars without boxing. BANNED on luxury/editorial/agency brands where it breaks prestige.",
+      "Photo '+' hotspots: STRICTLY OPTIONAL. If genuinely helpful on a rich architectural photograph, use at most 1 labeled pill anchored directly on a focal physical element—never on empty sky/wall and never with 'Tap any +' helper text.",
+      "Unique imagery: NEVER repeat the hero photograph in any lower section or gallery card."
+    ],
+    "interactiveCenterpiece": {
+      "id": "editorial-photo-study",
+      "name": "Bespoke High-Res Photography Study + Interactive Material / Case Switcher",
+      "libraryHint": "Bespoke edge-bleeding photography with clean tabbed case/material views or subtle curtain reveal. Never use procedural Three.js trees/buildings or duplicate the hero image.",
+      "polarity": "dark-band",
+      "interactionModel": "Tactile study/material tabs switch distinct high-resolution photographs and concise editorial notes without cluttering the photo with overlays.",
+      "fallbackRule": "Honor prefers-reduced-motion by disabling reveal animations while keeping tab switches crisp."
+    },
+    "experiencePatterns": [
+      {
+        "id": "monumental-poster-lockup",
+        "name": "Monumental Display Lockup + Bleed Media",
+        "summary": "Anchor an oversized balanced headline spanning 9-11 columns above or beside an edge-bleeding photograph, eliminating empty side voids.",
+        "implementationHint": "Apply text-wrap: balance to prevent single-word final-line orphans; keep hero copy plainspoken and concrete."
       },
       {
         "id": "mobile-art-direction",
-        "name": "Dedicated 390px Mobile Art Direction & Adaptive Header",
-        "summary": "Intentional 390px composition: peeking carousel preserves neighbor edges (~80%-84% width), balanced centered or full-width hero CTAs (zero uneven left-stacked buttons), zero clipped captions, and translucent glass or polarity-adapting sticky header over dark contrast bands.",
-        "implementationHint": "Use backdrop-filter: blur(14px) with translucent tint or IntersectionObserver polarity classes on sticky headers; test 390x844 explicitly."
+        "name": "Dedicated 390px Mobile Framing & Translucent Sticky Header",
+        "summary": "Keep an accessible mobile menu trigger in the translucent sticky header, show hero media above y=560px on 390x844, and prevent vertical caption clipping.",
+        "implementationHint": "Use backdrop-filter: blur(14px) with translucent tint on sticky headers; avoid stacking 2 full-width buttons above the mobile hero photograph."
       }
     ],
     "sections": [
       {
         "id": "nav",
         "name": "Quiet Adaptive Header",
-        "grid": "Single row, max 4 links, 64px height, standalone wordmark or clean custom SVG mark, tactile icon-paired CTA pill, translucent blur or scroll-aware polarity over dark bands",
-        "purpose": "Immediate orientation without harsh white seams over dark sections",
-        "antiClicheRule": "Never trap the brand mark inside a generic bordered square icon box; never cram announcement bars or 8+ links into a marketing nav.",
-        "elements": ["Standalone wordmark/mark", "3 concise links", "Tactile pill CTA with 16px SVG icon"]
+        "grid": "64px translucent sticky row, standalone wordmark left, 3 concise links, tactile pill CTA, accessible mobile menu button",
+        "purpose": "Seamless navigation across light paper and dark showcase bands",
+        "antiClicheRule": "Never trap the brand logo in a rounded-square icon box; always retain mobile nav access.",
+        "elements": ["Standalone wordmark", "3 concise links", "Tactile pill CTA", "Mobile menu button"]
       },
       {
-        "id": "hero",
-        "name": "Monumental Typographic Split + Interactive Stage",
-        "grid": "6 columns open display typography / 6 columns contrasting dark studio stage housing an honest interactive centerpiece with mode toggles (clean full-width/balanced CTA composition on 390px mobile)",
-        "purpose": "Establish unmistakable visual hierarchy and tactile proof above the fold",
-        "antiClicheRule": "No timid 40px headline, no boxed monochrome fake Google review pills (use authentic 4-color Google G SVG + #FBBC05 gold stars without a stiff box), no 3-cube 2D canvas.",
-        "elements": ["Authentic platform proof (optional)", "Monumental H1 (64px-96px)", "Tight 48ch lead copy", "Tactile icon-paired pill CTA + configurator trigger", "Honest interactive centerpiece + 3 live mode pills"]
+        "id": "poster-hero",
+        "name": "Monumental Type + Bleed Photograph",
+        "grid": "12-column poster spread: oversized balanced H1 paired with tight editorial note, single primary CTA, and full-bleed or asymmetric edge-bleeding hero image",
+        "purpose": "Immediate gallery-grade authority without SaaS wireframe framing",
+        "antiClicheRule": "Ban empty right-side dead space, LLM brochure copy ('shaped by', 'quiet light', 'tailored to'), and stacked 3+ text badges over the photograph.",
+        "elements": ["Monumental H1 (text-wrap: balance)", "Grounded 1-sentence brief", "Single tactile CTA", "Edge-bleeding hero photograph"]
       },
       {
-        "id": "hotspot-showcase",
-        "name": "Contrasting Polarity Band + Peeking Carousel",
-        "grid": "Full-bleed contrasting surface (var(--contrast-bg)) with peeking rounded visual cards (preserving neighbor peek on 390px mobile) and at most 1 labeled hotspot pill per photo",
-        "purpose": "Create visual climax via polarity shift and restrained visual exploration",
-        "antiClicheRule": "Ban 2+ unlabeled '+' circles over photos, instructional 'Tap any +' pills, and 4-column single-metric stat strips.",
-        "elements": ["Single labeled hotspot pill (e.g. 'Stonework +') with delicate dot/stem", "Synced detail switcher", "Peeking prev/next visual cards on desktop & mobile"]
+        "id": "contrast-study",
+        "name": "Contrasting Polarity Study Band",
+        "grid": "Full-bleed contrasting dark band (var(--contrast-bg)) featuring distinct secondary photography and interactive project/material tabs",
+        "purpose": "Create tonal climax and interactive depth with unique visuals",
+        "antiClicheRule": "Never reuse the hero photo; never stack 3+ overlaid text blocks onto a single image.",
+        "elements": ["Distinct secondary photographs", "Interactive tab/study pills", "Concise grounded caption outside the photo"]
       },
       {
-        "id": "narrative-spread",
-        "name": "Borderless Editorial Spread",
-        "grid": "Asymmetric 4-column sticky headline left / 7-column open prose right (zero card borders)",
-        "purpose": "Explain architecture and craft with generous negative space",
-        "antiClicheRule": "Ban 01-04 indexed capability lists, 3-column icon cards, and wrapping every block in 1px boxes.",
-        "elements": ["Left-anchored section title", "2-3 concise open narrative blocks (<= 62ch)"]
-      },
-      {
-        "id": "closing-configurator",
-        "name": "Interactive Configurator Trigger + Colophon",
-        "grid": "Top hairline, direct closing statement launching the multi-step configurator modal, compact 3-column footer",
-        "purpose": "Turn final conversion into an engaging interactive moment",
-        "antiClicheRule": "No neon gradient CTA banner or bloated 6-column link farm.",
-        "elements": ["Direct closing headline", "Tactile configurator modal trigger", "Compact footer links + Replay intro"]
+        "id": "editorial-spread",
+        "name": "Borderless Practice & Colophon Spread",
+        "grid": "Asymmetric 4-col sticky heading / 7-col open narrative columns (zero 1px card boxes) followed by compact footer",
+        "purpose": "Communicate process and provenance with generous negative space",
+        "antiClicheRule": "No 01-04 indexed lists, 4-stat strips, or repeated ALL-CAPS eyebrow tags.",
+        "elements": ["Left-anchored heading", "Open prose (<= 62ch)", "Quiet footer"]
       }
     ],
     "avoid": [
-      "Dead static HTML pages with zero motion, zero hover physics, and no visual centerpiece",
-      "Toy procedural Three.js trees/buildings/furniture or 3 fake cubes drawn on a 2D canvas",
-      "Scattering 2+ unlabeled '+' circles or instructional 'Tap any +' pills over photography",
-      "Trapping header logos inside generic rounded-square boxes or rendering Google Reviews without the real 4-color G SVG and #FBBC05 gold stars",
-      "Collapsing peeking carousels to plain full-width boxes on 390px mobile or running a harsh opaque white sticky header over dark bands",
-      "Centered purple gradient hero, 4-column stat strips, 01-04 numbered rows, or repeated ALL-CAPS eyebrows"
+      "Safe 50/50 boxy split heroes with empty dead space next to a narrow text column",
+      "Poetic LLM brochure clichés ('shaped by', 'quiet light', 'tailored to', 'Two X. One Y.')",
+      "Forcing Google Reviews or floating '+' hotspots onto pages where they add noise",
+      "Reusing the hero photo in lower sections or stacking 3+ text/badge overlays on a photograph",
+      "Collapsing desktop navigation without a mobile menu button or burying mobile hero photography below y=560px"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1260px] items-center justify-between px-6 lg:px-12\">\n      <a href=\"/\" class=\"font-mono text-sm font-semibold tracking-tight\">Brand</a>\n      <nav class=\"flex items-center gap-7 text-sm text-[var(--muted)]\">\n        <a href=\"#stage\" class=\"transition-colors hover:text-[var(--ink)]\">Showcase</a>\n        <a href=\"#craft\" class=\"transition-colors hover:text-[var(--ink)]\">Architecture</a>\n        <button data-open-configurator class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-sm transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97]\"><span>Configure</span><svg class=\"h-4 w-4\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button>\n      </nav>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto grid max-w-[1260px] grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:px-12\">\n      <div class=\"lg:col-span-6\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[0.96] tracking-[-0.03em] lg:text-7xl\">Commanding display headline with unmistakable craft.</h1>\n        <p class=\"mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--muted)]\">Concrete value statement backed by a real interactive visual stage rather than static claims.</p>\n        <div class=\"mt-8 flex flex-wrap items-center gap-4\">\n          <button data-open-configurator class=\"inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97]\"><span>Launch interactive setup</span><svg class=\"h-4 w-4\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button>\n          <a href=\"#craft\" class=\"inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-5 py-3 text-sm font-medium transition-colors hover:border-[var(--ink)]\">Explore architecture</a>\n        </div>\n      </div>\n      <div id=\"stage\" class=\"overflow-hidden rounded-2xl bg-[var(--contrast-bg)] text-[var(--contrast-ink)] lg:col-span-6\">\n        <canvas id=\"scene-3d\" class=\"block h-[360px] w-full cursor-grab active:cursor-grabbing\" width=\"600\" height=\"360\"></canvas>\n        <div class=\"flex items-center justify-between border-t border-[var(--contrast-border)] px-5 py-3.5\">\n          <div class=\"flex gap-2\" role=\"tablist\"><button data-mode=\"a\" class=\"rounded-full bg-[var(--contrast-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--contrast-bg)] transition-transform active:scale-95\">Mode A</button><button data-mode=\"b\" class=\"rounded-full border border-[var(--contrast-border)] px-3.5 py-1.5 text-xs transition-colors hover:border-[var(--contrast-ink)]\">Mode B</button></div>\n          <span class=\"font-mono text-xs text-[var(--contrast-muted)]\">Drag to orbit</span>\n        </div>\n      </div>\n    </section>\n    <section id=\"craft\" class=\"bg-[var(--surface-alt)] py-20\">\n      <div class=\"mx-auto grid max-w-[1260px] grid-cols-1 gap-12 px-6 lg:grid-cols-12 lg:px-12\">\n        <div class=\"lg:col-span-5\"><h2 class=\"font-[var(--font-display)] text-4xl leading-tight tracking-tight\">Built for real physical feedback, not flat boxes.</h2></div>\n        <div class=\"space-y-8 lg:col-span-6 lg:col-start-7\">\n          <div class=\"max-w-[58ch]\"><h3 class=\"text-lg font-semibold\">Interactive depth</h3><p class=\"mt-2 text-sm leading-relaxed text-[var(--muted)]\">Replace dead illustrations with live WebGL/canvas scenes or hotspot-annotated photography that responds to every click.</p></div>\n        </div>\n      </div>\n    </section>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md\">\n    <div class=\"mx-auto flex h-16 max-w-[1260px] items-center justify-between px-6 lg:px-12\">\n      <a href=\"/\" class=\"font-[var(--font-display)] text-lg font-semibold tracking-tight\">Atelier</a>\n      <nav class=\"hidden items-center gap-7 text-sm text-[var(--muted)] md:flex\">\n        <a href=\"#studies\" class=\"transition-colors hover:text-[var(--ink)]\">Selected Work</a>\n        <a href=\"#practice\" class=\"transition-colors hover:text-[var(--ink)]\">Practice</a>\n        <a href=\"#inquire\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Inquire</a>\n      </nav>\n      <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto max-w-[1260px] px-6 pt-12 pb-14 lg:px-12 lg:pt-16\">\n      <h1 class=\"max-w-[15ch] font-[var(--font-display)] text-[clamp(3.2rem,8vw,6.8rem)] leading-[0.95] tracking-[-0.03em] [text-wrap:balance]\">Timber and limestone residences built to weather cleanly.</h1>\n      <div class=\"mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12\">\n        <div class=\"order-2 space-y-5 lg:order-1 lg:col-span-4\">\n          <p class=\"max-w-[38ch] text-sm leading-relaxed text-[var(--muted)]\">Residential architecture and landscape commissions across northern Europe, detailed from structural timber through interior joinery.</p>\n          <button type=\"button\" class=\"inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\"><span>Commission inquiry</span><svg class=\"h-4 w-4\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button>\n        </div>\n        <div class=\"order-1 lg:order-2 lg:col-span-8\">\n          <img src=\"/images/courtyard-hero.jpg\" alt=\"Limestone courtyard pavilion in natural daylight\" class=\"aspect-[16/10] w-full rounded-xl object-cover\" />\n        </div>\n      </div>\n    </section>\n    <section id=\"studies\" class=\"bg-[var(--contrast-bg)] py-20 text-[var(--contrast-ink)]\">\n      <div class=\"mx-auto max-w-[1260px] px-6 lg:px-12\">\n        <div class=\"flex flex-wrap items-end justify-between gap-6\">\n          <h2 class=\"font-[var(--font-display)] text-4xl leading-tight [text-wrap:balance]\">Recent structural studies</h2>\n          <div class=\"flex gap-2\" role=\"tablist\"><button type=\"button\" class=\"rounded-full bg-[var(--contrast-ink)] px-4 py-1.5 text-xs font-semibold text-[var(--contrast-bg)]\">Aarhus House</button><button type=\"button\" class=\"rounded-full border border-[var(--contrast-border)] px-4 py-1.5 text-xs\">Oslo Pavilion</button></div>\n        </div>\n        <img src=\"/images/aarhus-interior.jpg\" alt=\"Interior joinery study\" class=\"mt-8 aspect-[16/9] w-full rounded-xl object-cover\" />\n      </div>\n    </section>\n  </main>\n</div>"
   },
   {
-    "id": "saas-product-showcase",
-    "name": "Product-First Interactive SaaS Showcase",
-    "pageType": "saas",
-    "summary": "Leads with monumental product positioning, a contrasting interactive simulation stage with live mode toggles, hotspot walkthroughs, and transparent pricing.",
-    "gridSystem": "12-column CSS Grid, 28px gutter, max-width 1280px, alternating open canvas and full-bleed contrasting workspace stage.",
-    "aboveTheFoldRule": "Commanding H1 (>= 60px), tactile primary pill CTA, and the top of a real interactive canvas/product stage above 900px.",
+    "id": "studio-split-asymmetric",
+    "name": "True Asymmetric Editorial Split (Interactive Software Stage)",
+    "pageType": "landing",
+    "keywords": ["software", "developer", "api", "telemetry", "billing", "cloud", "database", "devtools", "ai", "infrastructure", "platform", "analytics", "security", "meterline"],
+    "summary": "Asymmetric editorial split built specifically for software and developer infrastructure: monumental balanced headline beside a live interactive dark telemetry/WebGL stage, zero dead whitespace, and a full-bleed tonal architectural spread below.",
+    "gridSystem": "12-column asymmetric split (5.5fr copy / 6.5fr interactive dark stage), max-width 1260px, followed by a full-bleed tonal narrative band.",
+    "aboveTheFoldRule": "Balanced H1 (>= 56px, text-wrap: balance), single dominant tactile primary CTA + quiet secondary action, and a live interactive console/canvas immediately above the fold on desktop and above y=560px on mobile.",
+    "contextGates": [
+      "Google Reviews / star ratings: BANNED on developer tools, APIs, cloud infrastructure, and enterprise software—use concrete engineering proof (GitHub stars, uptime/latency telemetry, or SOC 2/parity proof) instead.",
+      "Photo '+' hotspots & peeking carousels: OMIT on technical software pages unless genuinely demonstrating multi-frame product workflows.",
+      "Unique visuals: Never duplicate the same screenshot or diagram across multiple sections."
+    ],
     "interactiveCenterpiece": {
-      "id": "peeking-hotspot-carousel",
-      "name": "Interactive Workspace + Restrained Labeled Hotspot",
-      "libraryHint": "Interactive product telemetry canvas or high-res UI frame with synced state tabs and at most 1 crisp labeled annotation pill per view (never 3 fake 2D cubes)",
+      "id": "interactive-telemetry-stage",
+      "name": "Live Interactive Telemetry Console or Abstract WebGL Topology",
+      "libraryHint": "Real state-changing SVG telemetry curve, interactive API ledger, or abstract WebGL data shader with 2-3 working mode pills. Never draw 3 fake 2D cubes or dead static CSS bars.",
       "polarity": "dark-band",
-      "interactionModel": "Clicking mode toggles or a labeled feature callout morphs live telemetry curves, highlights workflows, and updates technical specs inline.",
-      "fallbackRule": "Ensure every control is keyboard-focusable (<button>) and works without motion under prefers-reduced-motion."
+      "interactionModel": "Clicking mode toggle pills live-updates curves, status rows, and concrete metrics with crisp transitions.",
+      "fallbackRule": "Honor prefers-reduced-motion while keeping all interactive tabs and state readouts immediate."
     },
     "experiencePatterns": [
       {
-        "id": "spatial-3d-stage",
-        "name": "Interactive 3D System Topology",
-        "summary": "Optional rotatable Three.js / Canvas architecture diorama showing live packet or data flow across modes.",
-        "implementationHint": "Mount inside a contrasting dark/light showcase band with 2-3 state toggle pills."
+        "id": "interactive-state-stage",
+        "name": "Live Mode-Switched Product Console",
+        "summary": "Replace static marketing claims with a real interactive console that switches live operational states on click.",
+        "implementationHint": "Wire 2-3 pill buttons to real state updates (SVG paths, data rows, or WebGL shader uniforms) without decorative clutter."
       },
       {
-        "id": "interactive-configurator-modal",
-        "name": "Interactive Plan & Deployment Configurator",
-        "summary": "Modal allowing teams to toggle workload volume, compliance tier, and region with live estimated pricing.",
-        "implementationHint": "Wire option cards directly to live calculation state inside a native <dialog>."
+        "id": "mobile-art-direction",
+        "name": "Dedicated 390px Mobile Framing & Accessible Header",
+        "summary": "Preserve mobile navigation via an accessible menu button, keep hero visual above y=560px, and prevent ragged stacked buttons or clipped text.",
+        "implementationHint": "Use translucent blur on sticky headers and keep mobile lead copy concise (<= 2 lines)."
       }
     ],
     "sections": [
       {
         "id": "nav",
-        "name": "Minimal Sticky Header",
-        "grid": "60px height, wordmark left, 3 links center, tactile icon-paired CTA right",
+        "name": "Quiet Adaptive Header",
+        "grid": "64px translucent sticky row, standalone geometric wordmark left, 3 concise links, tactile CTA, accessible mobile menu button",
+        "purpose": "Fast technical orientation without visual noise",
+        "antiClicheRule": "Never box the header mark in a rounded square; always preserve mobile navigation.",
+        "elements": ["Standalone geometric wordmark", "3 concise links", "Tactile primary pill CTA", "Mobile menu button"]
+      },
+      {
+        "id": "hero",
+        "name": "Asymmetric Editorial Split + Live Stage",
+        "grid": "5.5fr balanced display typography / 6.5fr contrasting obsidian interactive stage (zero dead right-side void)",
+        "purpose": "Prove engineering capability interactively in the first viewport",
+        "antiClicheRule": "No Google Reviews on developer infrastructure, no 4-column stat strip, no dot-chained mono eyebrows, and no LLM brochure slogans.",
+        "elements": ["Balanced H1 (text-wrap: balance)", "Concrete 1-sentence technical lead", "Primary tactile CTA + quiet secondary", "Interactive dark stage with working mode pills"]
+      },
+      {
+        "id": "narrative-spread",
+        "name": "Full-Bleed Tonal Editorial Spread",
+        "grid": "Full-bleed subtle stone/alt band (var(--surface)) with 4-col thesis left and 8-col open borderless technical columns right",
+        "purpose": "Explain architecture cleanly without 1px card borders or 01-04 lists",
+        "antiClicheRule": "Ban 01-04 indexed lists, 3-column icon cards, and nested bordered boxes.",
+        "elements": ["Left thesis heading", "3 open borderless capability columns (<= 62ch)"]
+      }
+    ],
+    "avoid": [
+      "Forcing Google Reviews star bars onto APIs, developer tools, or cloud platforms",
+      "Dead static CSS mock charts or 3-cube 2D canvas placeholders",
+      "4-column KPI strips, 01-04 indexed rows, repeated ALL-CAPS eyebrows, or dot-chained mono tags",
+      "Hiding navigation on 390px mobile without a menu trigger or burying the interactive stage below y=560px"
+    ],
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md\">\n    <div class=\"mx-auto flex h-16 max-w-[1260px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-[var(--font-display)] text-base font-bold tracking-tight\">Product</a>\n      <nav class=\"hidden items-center gap-7 text-sm text-[var(--muted)] md:flex\">\n        <a href=\"#stage\" class=\"transition-colors hover:text-[var(--ink)]\">Telemetry</a>\n        <a href=\"#architecture\" class=\"transition-colors hover:text-[var(--ink)]\">Architecture</a>\n        <a href=\"#docs\" class=\"transition-colors hover:text-[var(--ink)]\">Docs</a>\n        <a href=\"#start\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Start metering</a>\n      </nav>\n      <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto grid max-w-[1260px] grid-cols-1 items-center gap-10 px-6 py-12 lg:grid-cols-12 lg:px-10 lg:py-16\">\n      <div class=\"lg:col-span-5\">\n        <h1 class=\"font-[var(--font-display)] text-5xl leading-[1.02] tracking-[-0.035em] [text-wrap:balance] lg:text-6xl\">Meter API usage and enforce spend caps inline.</h1>\n        <p class=\"mt-5 max-w-[44ch] text-sm leading-relaxed text-[var(--muted)]\">Ingest high-volume API events at 0.4ms p99 and reconcile usage invoices directly to Stripe.</p>\n        <div class=\"mt-7 flex flex-wrap items-center gap-3\">\n          <button type=\"button\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Deploy ledger</button>\n          <a href=\"#docs\" class=\"inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-5 py-3 text-sm font-medium transition-colors hover:border-[var(--ink)]\">Read docs</a>\n        </div>\n      </div>\n      <div id=\"stage\" class=\"overflow-hidden rounded-xl border border-[var(--contrast-border)] bg-[var(--contrast-bg)] text-[var(--contrast-ink)] lg:col-span-7\">\n        <div class=\"flex items-center justify-between border-b border-[var(--contrast-border)] px-4 py-3 text-xs\"><span class=\"font-mono text-[var(--contrast-muted)]\">prod-us-east</span><div class=\"flex gap-1.5\" role=\"tablist\"><button type=\"button\" class=\"rounded-full bg-[var(--contrast-ink)] px-3 py-1 font-medium text-[var(--contrast-bg)]\">Live Stream</button><button type=\"button\" class=\"rounded-full border border-[var(--contrast-border)] px-3 py-1\">Cap Enforced</button></div></div>\n        <canvas class=\"block h-[260px] w-full\" width=\"640\" height=\"260\"></canvas>\n      </div>\n    </section>\n    <section id=\"architecture\" class=\"border-t border-[var(--border)] bg-[var(--surface)] py-16\">\n      <div class=\"mx-auto grid max-w-[1260px] grid-cols-1 gap-10 px-6 lg:grid-cols-12 lg:px-10\">\n        <div class=\"lg:col-span-4\"><h2 class=\"font-[var(--font-display)] text-3xl font-bold tracking-tight [text-wrap:balance]\">Exact ledger parity without approximate dashboards.</h2></div>\n        <div class=\"grid grid-cols-1 gap-8 md:grid-cols-3 lg:col-span-8\">\n          <div><h3 class=\"text-sm font-semibold\">Sub-millisecond ingestion</h3><p class=\"mt-2 text-xs leading-relaxed text-[var(--muted)]\">Idempotent ingestion deduplicates retried events automatically.</p></div>\n          <div><h3 class=\"text-sm font-semibold\">Inline spend caps</h3><p class=\"mt-2 text-xs leading-relaxed text-[var(--muted)]\">Evaluate per-tenant budgets before overages accumulate.</p></div>\n          <div><h3 class=\"text-sm font-semibold\">Deterministic Stripe sync</h3><p class=\"mt-2 text-xs leading-relaxed text-[var(--muted)]\">Reconcile aggregated billing windows with auditable proofs.</p></div>\n        </div>\n      </div>\n    </section>\n  </main>\n</div>"
+  },
+  {
+    "id": "saas-product-showcase",
+    "name": "Product-First Interactive SaaS Showcase",
+    "pageType": "saas",
+    "keywords": ["saas", "b2b", "workspace", "pricing", "workflow", "app", "crm", "team"],
+    "summary": "Leads with monumental balanced product positioning, a full-width contrasting interactive workspace stage with live mode toggles, and transparent hairline pricing.",
+    "gridSystem": "12-column CSS Grid, 28px gutter, max-width 1280px, alternating open canvas and full-bleed contrasting workspace stage.",
+    "aboveTheFoldRule": "Balanced H1 (>= 60px, text-wrap: balance), tactile primary CTA, and the top of a real interactive product stage above 900px on desktop (and above y=560px on mobile).",
+    "contextGates": [
+      "Google Reviews / star bars: BANNED on B2B SaaS and developer software; show concrete customer logos, case metrics in prose, or live interactive product proof instead.",
+      "Unique visuals: Never repeat the same UI screenshot across hero and feature sections."
+    ],
+    "interactiveCenterpiece": {
+      "id": "interactive-workspace-stage",
+      "name": "Interactive Workspace Stage with Mode Switcher",
+      "libraryHint": "Interactive product telemetry canvas or high-res UI frame with synced state tabs (never 3 fake 2D cubes or dead static boxes).",
+      "polarity": "dark-band",
+      "interactionModel": "Clicking mode toggles updates live traces, rules, and concrete operational state inline.",
+      "fallbackRule": "Ensure every control is keyboard-focusable (<button>) and works without motion under prefers-reduced-motion."
+    },
+    "experiencePatterns": [
+      {
+        "id": "interactive-workspace-modes",
+        "name": "Live Mode-Switched Product Stage",
+        "summary": "Allow prospects to toggle real product states directly inside the hero stage instead of reading marketing claims.",
+        "implementationHint": "Mount inside a contrasting dark/light showcase band with 2-3 state toggle pills."
+      }
+    ],
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Minimal Adaptive Header",
+        "grid": "60px translucent sticky header, wordmark left, 3 links center, tactile CTA right, mobile menu button on <768px",
         "purpose": "Fast navigation to interactive demo, pricing, and docs",
-        "antiClicheRule": "Keep solid background contrast over scrolled content; omit promotional announcement strips.",
-        "elements": ["Logo", "Demo / Pricing / Docs", "Tactile primary button"]
+        "antiClicheRule": "Preserve mobile nav button; omit promotional announcement strips.",
+        "elements": ["Standalone wordmark", "Demo / Pricing / Docs", "Tactile primary button", "Mobile menu button"]
       },
       {
         "id": "hero",
         "name": "Open Headline + Contrasting Interactive Stage",
-        "grid": "Full 12-col: 9-col commanding display headline + tactile actions, followed by a contrasting interactive stage with mode pills",
+        "grid": "Full 12-col: 9-col commanding display headline + tactile action, followed immediately by contrasting interactive stage",
         "purpose": "Let visitors manipulate real software states immediately",
-        "antiClicheRule": "Never fake product screenshots with dead static CSS boxes or wavy illustrations.",
-        "elements": ["Monumental H1 (60px-84px)", "1-sentence capability summary", "Tactile CTA + CLI copy button", "Interactive canvas/hotspot stage"]
+        "antiClicheRule": "Never fake product screenshots with dead static CSS boxes or off-domain Google Reviews.",
+        "elements": ["Monumental H1 (60px-84px, text-wrap: balance)", "1-sentence capability summary", "Tactile CTA + CLI copy", "Interactive workspace stage"]
       },
       {
         "id": "comparison-table",
@@ -144,23 +275,28 @@
         "grid": "Clean hairline comparison table (no boxed cards, no blinking MOST POPULAR pills)",
         "purpose": "Make pricing and limits immediately scannable",
         "antiClicheRule": "No dark-pattern hidden enterprise limits or 3-card pricing boxes with drop shadows.",
-        "elements": ["Flat pricing rows", "Exact usage limits", "Configurator modal trigger"]
+        "elements": ["Flat pricing rows", "Exact usage limits", "Direct signup trigger"]
       }
     ],
     "avoid": [
-      "Vague buzzword headlines ('Revolutionize Your Workflow')",
+      "Vague buzzword headlines ('Revolutionize Your Workflow', 'Seamlessly elevate')",
+      "Off-domain Google Reviews star bars on B2B software",
       "4-column KPI strips, 01-04 indexed rows, or repeated ALL-CAPS eyebrows",
       "Dead static mock charts with zero click/hover response"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-semibold tracking-tight\">Product</a>\n      <nav class=\"hidden gap-7 text-sm text-[var(--muted)] md:flex\"><a href=\"#stage\">Workspace</a><a href=\"#pricing\">Pricing</a><a href=\"#docs\">Docs</a></nav>\n      <a href=\"#start\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Open app</a>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto max-w-[1280px] px-6 py-16 lg:px-10\">\n      <div class=\"max-w-4xl\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[1.0] tracking-tight lg:text-7xl\">Direct product headline with unmistakable scale.</h1>\n        <p class=\"mt-5 max-w-[54ch] text-base text-[var(--muted)]\">One sentence defining the exact operational workflow solved and primary integration.</p>\n        <div class=\"mt-8 flex items-center gap-5\">\n          <a href=\"#start\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Start building</a>\n          <code class=\"font-mono text-xs text-[var(--muted)]\">npx product init</code>\n        </div>\n      </div>\n      <div id=\"stage\" class=\"mt-12 overflow-hidden rounded-xl bg-[var(--contrast-bg)] text-[var(--contrast-ink)]\">\n        <div class=\"flex h-12 items-center justify-between border-b border-[var(--contrast-border)] px-5 text-xs\"><span class=\"font-mono\">Interactive stage</span><div class=\"flex gap-2\"><button class=\"rounded-full bg-[var(--contrast-ink)] px-3 py-1 font-medium text-[var(--contrast-bg)]\">Live trace</button><button class=\"rounded-full border border-[var(--contrast-border)] px-3 py-1\">Rules</button></div></div>\n        <canvas class=\"block h-[340px] w-full\" width=\"1180\" height=\"340\"></canvas>\n      </div>\n    </section>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-semibold tracking-tight\">Product</a>\n      <nav class=\"hidden gap-7 text-sm text-[var(--muted)] md:flex\"><a href=\"#stage\">Workspace</a><a href=\"#pricing\">Pricing</a><a href=\"#docs\">Docs</a></nav>\n      <div class=\"flex items-center gap-3\">\n        <a href=\"#start\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Open app</a>\n        <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n      </div>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto max-w-[1280px] px-6 py-12 lg:px-10 lg:py-16\">\n      <div class=\"max-w-4xl\">\n        <h1 class=\"font-[var(--font-display)] text-5xl leading-[1.0] tracking-tight [text-wrap:balance] lg:text-7xl\">Direct product headline with unmistakable scale.</h1>\n        <p class=\"mt-5 max-w-[54ch] text-base text-[var(--muted)]\">One sentence defining the exact operational workflow solved and primary integration.</p>\n        <div class=\"mt-7 flex flex-wrap items-center gap-5\">\n          <a href=\"#start\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Start building</a>\n          <code class=\"font-mono text-xs text-[var(--muted)]\">npx product init</code>\n        </div>\n      </div>\n      <div id=\"stage\" class=\"mt-10 overflow-hidden rounded-xl bg-[var(--contrast-bg)] text-[var(--contrast-ink)]\">\n        <div class=\"flex h-12 items-center justify-between border-b border-[var(--contrast-border)] px-5 text-xs\"><span class=\"font-mono\">Interactive stage</span><div class=\"flex gap-2\"><button type=\"button\" class=\"rounded-full bg-[var(--contrast-ink)] px-3 py-1 font-medium text-[var(--contrast-bg)]\">Live trace</button><button type=\"button\" class=\"rounded-full border border-[var(--contrast-border)] px-3 py-1\">Rules</button></div></div>\n        <canvas class=\"block h-[320px] w-full\" width=\"1180\" height=\"320\"></canvas>\n      </div>\n    </section>\n  </main>\n</div>"
   },
   {
     "id": "developer-docs-hub",
     "name": "Developer Documentation Hub",
     "pageType": "docs",
+    "keywords": ["docs", "documentation", "reference", "api", "guide", "manual", "sdk"],
     "summary": "Three-pane reading architecture built for instant scanning, interactive runnable snippets, and zero visual noise.",
     "gridSystem": "3-column layout: 240px sticky sidebar / minmax(0, 720px) content / 200px sticky TOC.",
     "aboveTheFoldRule": "Page title, one-line purpose, and the first runnable command or interactive code tab visible without scrolling.",
+    "contextGates": [
+      "Never put marketing hero banners, review strips, or photo hotspots inside documentation."
+    ],
     "interactiveCenterpiece": {
       "id": "interactive-api-playground",
       "name": "Interactive Code & Parameter Switcher",
@@ -171,20 +307,20 @@
     },
     "experiencePatterns": [
       {
-        "id": "intro-reveal-choreography",
+        "id": "instant-docs-load",
         "name": "Instant Zero-Bloat Load",
         "summary": "Keep documentation navigation crisp and immediate; reserve motion for subtle active-state and copy feedback.",
-        "implementationHint": "Avoid heavy intro curtains on docs pages."
+        "implementationHint": "Avoid intro curtains on docs pages."
       }
     ],
     "sections": [
       {
         "id": "topbar",
         "name": "Docs Utility Bar",
-        "grid": "56px sticky bar with breadcrumb, keyboard search trigger (Cmd+K), and GitHub link",
+        "grid": "56px sticky bar with breadcrumb, mobile sidebar toggle, keyboard search trigger (Cmd+K), and GitHub link",
         "purpose": "Instant navigation and search",
         "antiClicheRule": "Keep marketing banners out of documentation headers.",
-        "elements": ["Project mark", "Version selector", "Search trigger", "Repository link"]
+        "elements": ["Project mark", "Mobile sidebar button", "Search trigger", "Repository link"]
       },
       {
         "id": "sidebar",
@@ -208,29 +344,34 @@
       "Line lengths exceeding 75 characters in prose",
       "Low-contrast syntax highlighting in code blocks"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-6\">\n    <div class=\"flex items-center gap-3 font-mono text-sm\"><strong>docs</strong><span class=\"text-[var(--muted)]\">v0.5</span></div>\n    <button class=\"rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--muted)] transition-colors hover:border-[var(--ink)]\">Search (Cmd+K)</button>\n  </header>\n  <div class=\"mx-auto grid max-w-[1360px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_200px]\">\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-[var(--border)] p-5 text-sm lg:block\">\n      <div class=\"text-xs font-semibold text-[var(--muted)]\">Getting Started</div>\n      <ul class=\"mt-3 space-y-1.5\">\n        <li><a href=\"#quickstart\" class=\"block rounded bg-[var(--surface)] px-2.5 py-1.5 font-medium\">Quickstart</a></li>\n        <li><a href=\"#api\" class=\"block px-2.5 py-1.5 text-[var(--muted)] hover:text-[var(--ink)]\">API Reference</a></li>\n      </ul>\n    </aside>\n    <main class=\"px-6 py-10 lg:px-12\">\n      <article class=\"max-w-[65ch]\">\n        <h1 class=\"text-5xl font-semibold tracking-tight\">Quickstart</h1>\n        <p class=\"mt-4 text-base leading-relaxed text-[var(--muted)]\">Install the SDK and emit your first verified event in under 60 seconds.</p>\n        <pre class=\"mt-6 overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs\"><code>npm install @org/sdk</code></pre>\n      </article>\n    </main>\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] border-l border-[var(--border)] p-5 text-xs text-[var(--muted)] lg:block\">\n      <div class=\"font-semibold text-[var(--ink)]\">On this page</div>\n      <ul class=\"mt-3 space-y-2\"><li><a href=\"#install\">Install</a></li><li><a href=\"#options\">Options</a></li></ul>\n    </aside>\n  </div>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-6\">\n    <div class=\"flex items-center gap-3 font-mono text-sm\"><button type=\"button\" aria-label=\"Open navigation\" aria-expanded=\"false\" class=\"rounded border border-[var(--border)] px-2 py-1 text-xs lg:hidden\">Menu</button><strong>docs</strong><span class=\"text-[var(--muted)]\">v0.7</span></div>\n    <button type=\"button\" class=\"rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--muted)] transition-colors hover:border-[var(--ink)]\">Search (Cmd+K)</button>\n  </header>\n  <div class=\"mx-auto grid max-w-[1360px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_200px]\">\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-[var(--border)] p-5 text-sm lg:block\">\n      <div class=\"text-xs font-semibold text-[var(--muted)]\">Getting Started</div>\n      <ul class=\"mt-3 space-y-1.5\">\n        <li><a href=\"#quickstart\" class=\"block rounded bg-[var(--surface)] px-2.5 py-1.5 font-medium\">Quickstart</a></li>\n        <li><a href=\"#api\" class=\"block px-2.5 py-1.5 text-[var(--muted)] hover:text-[var(--ink)]\">API Reference</a></li>\n      </ul>\n    </aside>\n    <main class=\"px-6 py-10 lg:px-12\">\n      <article class=\"max-w-[65ch]\">\n        <h1 class=\"text-5xl font-semibold tracking-tight [text-wrap:balance]\">Quickstart</h1>\n        <p class=\"mt-4 text-base leading-relaxed text-[var(--muted)]\">Install the SDK and emit your first verified event in under 60 seconds.</p>\n        <pre class=\"mt-6 overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs\"><code>npm install @org/sdk</code></pre>\n      </article>\n    </main>\n    <aside class=\"sticky top-14 hidden h-[calc(100vh-3.5rem)] border-l border-[var(--border)] p-5 text-xs text-[var(--muted)] lg:block\">\n      <div class=\"font-semibold text-[var(--ink)]\">On this page</div>\n      <ul class=\"mt-3 space-y-2\"><li><a href=\"#install\">Install</a></li><li><a href=\"#options\">Options</a></li></ul>\n    </aside>\n  </div>\n</div>"
   },
   {
     "id": "portfolio-monograph",
     "name": "Interactive Monograph Portfolio",
     "pageType": "portfolio",
-    "summary": "Oversized typographic masthead, choreographed intro reveal, and peeking hotspot project gallery that lets shipped craft speak.",
-    "gridSystem": "12-column grid, 32px gutter, max-width 1240px, generous open vertical rhythm with contrasting gallery band.",
-    "aboveTheFoldRule": "Commanding name/role masthead (>= 64px), direct contact, and the opening visual centerpiece visible immediately.",
+    "keywords": ["portfolio", "personal", "monograph", "resume", "designer", "engineer", "architect"],
+    "summary": "Oversized balanced typographic masthead, grounded case-study index, and unique project imagery that lets shipped work speak without gimmicks.",
+    "gridSystem": "12-column grid, 32px gutter, max-width 1240px, generous open vertical rhythm with contrasting project band.",
+    "aboveTheFoldRule": "Commanding name/role masthead (>= 64px, text-wrap: balance), direct contact, and the opening project visual visible immediately.",
+    "contextGates": [
+      "Google Reviews / star bars: BANNED on personal portfolios and design studios.",
+      "Unique visuals: Never repeat the same project cover across multiple case-study rows."
+    ],
     "interactiveCenterpiece": {
-      "id": "peeking-hotspot-carousel",
-      "name": "Peeking Case-Study Carousel + Hotspots",
-      "libraryHint": "Full-bleed rounded project imagery with peeking next slide and clickable '+' craft annotations",
+      "id": "project-index-preview",
+      "name": "Interactive Selected-Work Preview Stage",
+      "libraryHint": "Full-bleed project gallery with crisp tab or row-hover preview switching distinct shipped work artifacts.",
       "polarity": "dark-band",
-      "interactionModel": "Click peeking cards or '+' hotspots to inspect design decisions and engineering outcomes inline.",
-      "fallbackRule": "Keyboard arrows and buttons navigate slides cleanly with reduced-motion support."
+      "interactionModel": "Selecting a work row swaps the high-resolution project artifact and concise engineering/design outcome inline.",
+      "fallbackRule": "Keyboard arrows and buttons navigate projects cleanly with reduced-motion support."
     },
     "experiencePatterns": [
       {
-        "id": "intro-reveal-choreography",
-        "name": "Editorial Curtain Reveal",
-        "summary": "Clean typographic mask reveal on load with a subtle Replay intro control in the colophon.",
-        "implementationHint": "Keep intro under 700ms and skip when prefers-reduced-motion is enabled."
+        "id": "monograph-index",
+        "name": "Editorial Index + Live Preview",
+        "summary": "Pair clean tabular project rows (Year / Title / Outcome) with an immediate preview frame.",
+        "implementationHint": "Keep transitions under 240ms and honor prefers-reduced-motion."
       }
     ],
     "sections": [
@@ -239,13 +380,13 @@
         "name": "Monumental Masthead",
         "grid": "8-col display statement + 4-col quiet metadata block (location, contact)",
         "purpose": "Immediate identity without self-indulgent filler",
-        "antiClicheRule": "No 'Hi, I am a passionate full-stack ninja' hero or eyebrow tag.",
-        "elements": ["Monumental H1", "2-line positioning statement", "Direct tactile contact trigger"]
+        "antiClicheRule": "No 'Hi, I am a passionate full-stack ninja' hero or dot-chained eyebrow tag.",
+        "elements": ["Monumental H1 (text-wrap: balance)", "2-line plainspoken bio", "Direct tactile contact trigger"]
       },
       {
         "id": "work-monograph",
         "name": "Contrasting Gallery + Selected Work Ledger",
-        "grid": "Full-bleed peeking visual carousel followed by borderless indexed project rows",
+        "grid": "Contrasting project showcase followed by borderless indexed project rows",
         "purpose": "Present real shipped work with tactile inspection",
         "antiClicheRule": "No skill-percentage progress bars or boxed 3-column thumbnail grids.",
         "elements": ["Interactive project gallery", "Year / Title / Outcome rows"]
@@ -254,41 +395,46 @@
     "avoid": [
       "Skill percentage bars or radial gauges",
       "Custom lagging mouse cursors",
-      "Repeated small ALL-CAPS eyebrows above every section"
+      "Repeated small ALL-CAPS eyebrows or LLM brochure clichés"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <div class=\"mx-auto max-w-[1240px] px-6 py-16 lg:px-12\">\n    <header class=\"grid grid-cols-1 gap-10 border-b border-[var(--border)] pb-14 lg:grid-cols-12\">\n      <div class=\"lg:col-span-8\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[0.98] tracking-tight lg:text-7xl\">Name — Systems &amp; Product Engineer</h1>\n        <p class=\"mt-6 max-w-[52ch] text-base leading-relaxed text-[var(--muted)]\">Designing and shipping developer infrastructure, compilers, and tactile interactive interfaces.</p>\n      </div>\n      <div class=\"self-end space-y-2 text-sm lg:col-span-4 lg:text-right\">\n        <div class=\"text-[var(--muted)]\">Remote / UTC+4</div>\n        <div><a href=\"mailto:hello@example.com\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-medium text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">hello@example.com</a></div>\n      </div>\n    </header>\n    <section class=\"py-14\">\n      <h2 class=\"text-sm font-medium text-[var(--muted)]\">Selected Work (2024—2026)</h2>\n      <div class=\"mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]\">\n        <a href=\"#project-1\" class=\"grid grid-cols-12 items-baseline gap-4 py-6 transition-opacity hover:opacity-75\">\n          <span class=\"col-span-2 font-mono text-xs text-[var(--muted)] tabular-nums\">2026</span>\n          <span class=\"col-span-4 text-xl font-medium\">Project Title</span>\n          <span class=\"col-span-6 text-sm text-[var(--muted)]\">Concrete problem solved and measurable production outcome.</span>\n        </a>\n      </div>\n    </section>\n  </div>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <div class=\"mx-auto max-w-[1240px] px-6 py-14 lg:px-12\">\n    <header class=\"grid grid-cols-1 gap-10 border-b border-[var(--border)] pb-12 lg:grid-cols-12\">\n      <div class=\"lg:col-span-8\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[0.98] tracking-tight [text-wrap:balance] lg:text-7xl\">Name — Systems &amp; Product Engineer</h1>\n        <p class=\"mt-6 max-w-[52ch] text-base leading-relaxed text-[var(--muted)]\">Designing and shipping developer infrastructure, compilers, and tactile interactive interfaces.</p>\n      </div>\n      <div class=\"self-end space-y-2 text-sm lg:col-span-4 lg:text-right\">\n        <div class=\"text-[var(--muted)]\">Remote / UTC+4</div>\n        <div><a href=\"mailto:hello@example.com\" class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-medium text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">hello@example.com</a></div>\n      </div>\n    </header>\n    <section class=\"py-14\">\n      <h2 class=\"text-sm font-medium text-[var(--muted)]\">Selected Work (2024—2026)</h2>\n      <div class=\"mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]\">\n        <a href=\"#project-1\" class=\"grid grid-cols-12 items-baseline gap-4 py-6 transition-opacity hover:opacity-75\">\n          <span class=\"col-span-2 font-mono text-xs text-[var(--muted)] tabular-nums\">2026</span>\n          <span class=\"col-span-4 text-xl font-medium\">Project Title</span>\n          <span class=\"col-span-6 text-sm text-[var(--muted)]\">Concrete problem solved and measurable production outcome.</span>\n        </a>\n      </div>\n    </section>\n  </div>\n</div>"
   },
   {
     "id": "ecommerce-atelier",
     "name": "Atelier Interactive Product Page",
     "pageType": "ecommerce",
-    "summary": "High-trust editorial commerce layout with interactive 3D/hotspot product inspection, tactile variant swatches, and zero dark patterns.",
-    "gridSystem": "12-column grid: 7-column interactive gallery or 3D stage / 5-column sticky purchase column.",
-    "aboveTheFoldRule": "Primary visual/3D centerpiece, title, price, interactive variant selector, and tactile Add to Bag pill CTA visible at 1440x900.",
+    "keywords": ["ecommerce", "shop", "store", "pdp", "catalog", "checkout", "object", "retail"],
+    "summary": "High-trust editorial commerce layout with distinct multi-angle photography or real GLB inspection, tactile variant swatches, and zero dark patterns.",
+    "gridSystem": "12-column grid: 7-column interactive gallery or GLB stage / 5-column sticky purchase column.",
+    "aboveTheFoldRule": "Primary product visual above y=560px on mobile and prominent on desktop, paired with balanced title, price, interactive variant selector, and tactile Add to Bag pill CTA.",
+    "contextGates": [
+      "Use distinct photographs for every gallery angle—never duplicate the same product photo across thumbnails and lower feature sections.",
+      "Photo '+' hotspots are OPTIONAL and only allowed directly over a physical material detail."
+    ],
     "interactiveCenterpiece": {
-      "id": "spatial-3d-stage",
-      "name": "Rotatable Product Stage + Material Hotspots",
-      "libraryHint": "Three.js/GLB rotatable product viewer or high-res photography with pinned material hotspots",
+      "id": "product-variant-stage",
+      "name": "Interactive Finish & Angle Stage",
+      "libraryHint": "Real GLB/Spline rotatable viewer or distinct high-res studio photographs per finish/angle.",
       "polarity": "dark-band",
-      "interactionModel": "Selecting finish/variant swatches updates the live product render and material callouts immediately.",
+      "interactionModel": "Selecting finish/variant swatches updates the live product render and specification notes immediately.",
       "fallbackRule": "Provide crisp static photography fallback if WebGL is unavailable."
     },
     "experiencePatterns": [
       {
-        "id": "peeking-hotspot-carousel",
-        "name": "Detail Shot Carousel + Material Hotspots",
-        "summary": "Interactive '+' markers over close-up hardware/fabric shots explaining tolerances and finish.",
-        "implementationHint": "Sync hotspot selection with a concise caption bar below the gallery."
+        "id": "finish-swatch-switcher",
+        "name": "Live Finish Swatch Switcher",
+        "summary": "44px+ tactile material swatches that immediately swap distinct product photography and finish specifications.",
+        "implementationHint": "Ensure every swatch has aria-pressed state and clear visible active border."
       }
     ],
     "sections": [
       {
         "id": "header",
         "name": "Clean Storefront Bar",
-        "grid": "64px height: brand left, 3 category links center, bag pill right",
+        "grid": "64px height: brand left, 3 category links center, bag pill + mobile menu trigger right",
         "purpose": "Unobstructed shopping navigation",
         "antiClicheRule": "No stacked promotional announcement bars eating vertical space.",
-        "elements": ["Brand mark", "Primary categories", "Tactile bag button with count"]
+        "elements": ["Standalone wordmark", "Primary categories", "Tactile bag button with count", "Mobile menu button"]
       },
       {
         "id": "pdp-split",
@@ -296,23 +442,27 @@
         "grid": "7-col interactive visual/3D gallery + 5-col borderless sticky buy column",
         "purpose": "Frictionless inspection and purchase decision",
         "antiClicheRule": "No fake countdown timers or urgency banners.",
-        "elements": ["Interactive product stage", "Title + price", "44px+ variant swatches", "Tactile Add to Bag pill"]
+        "elements": ["Interactive product stage", "Balanced title + price", "44px+ variant swatches", "Tactile Add to Bag pill"]
       }
     ],
     "avoid": [
       "Fake urgency timers and exit-intent popups",
       "Tiny unclickable color swatches under 40px",
-      "Dead non-interactive gallery placeholders"
+      "Reusing identical product photos across lower sections"
     ],
-    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-medium tracking-tight\">Atelier</a>\n      <nav class=\"flex gap-7 text-sm text-[var(--muted)]\"><a href=\"#objects\">Objects</a><a href=\"#materials\">Materials</a></nav>\n      <button class=\"min-h-[40px] rounded-full border border-[var(--border)] px-4 text-sm transition-colors hover:border-[var(--ink)]\">Bag (0)</button>\n    </div>\n  </header>\n  <main class=\"mx-auto grid max-w-[1280px] grid-cols-1 gap-14 px-6 py-12 lg:grid-cols-12 lg:px-10\">\n    <div class=\"space-y-6 lg:col-span-7\">\n      <canvas class=\"block aspect-[4/3] w-full rounded-xl bg-[var(--contrast-bg)]\" width=\"720\" height=\"540\"></canvas>\n    </div>\n    <aside class=\"lg:col-span-5\">\n      <div class=\"sticky top-12 space-y-6\">\n        <div class=\"flex items-baseline justify-between gap-4\"><h1 class=\"font-[var(--font-display)] text-5xl leading-tight\">Machined Desk Lamp</h1><span class=\"font-mono text-xl tabular-nums\">$280</span></div>\n        <p class=\"max-w-[46ch] text-sm leading-relaxed text-[var(--muted)]\">Bead-blasted 6061 aluminum housing with warm 2700K high-CRI optics and solid brass dimmer.</p>\n        <div class=\"flex gap-3\"><button class=\"h-11 min-w-[44px] rounded-full border-2 border-[var(--ink)] px-4 text-xs font-medium\">Anodized</button><button class=\"h-11 min-w-[44px] rounded-full border border-[var(--border)] px-4 text-xs\">Raw</button></div>\n        <button class=\"h-12 w-full rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Add to bag</button>\n      </div>\n    </aside>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10\">\n      <a href=\"/\" class=\"font-medium tracking-tight\">Atelier</a>\n      <nav class=\"hidden gap-7 text-sm text-[var(--muted)] md:flex\"><a href=\"#objects\">Objects</a><a href=\"#materials\">Materials</a></nav>\n      <div class=\"flex items-center gap-2\">\n        <button type=\"button\" class=\"min-h-[40px] rounded-full border border-[var(--border)] px-4 text-sm transition-colors hover:border-[var(--ink)]\">Bag (0)</button>\n        <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n      </div>\n    </div>\n  </header>\n  <main class=\"mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-6 py-10 lg:grid-cols-12 lg:px-10\">\n    <div class=\"space-y-6 lg:col-span-7\">\n      <canvas class=\"block aspect-[4/3] w-full rounded-xl bg-[var(--contrast-bg)]\" width=\"720\" height=\"540\"></canvas>\n    </div>\n    <aside class=\"lg:col-span-5\">\n      <div class=\"sticky top-12 space-y-6\">\n        <div class=\"flex items-baseline justify-between gap-4\"><h1 class=\"font-[var(--font-display)] text-5xl leading-tight [text-wrap:balance]\">Machined Desk Lamp</h1><span class=\"font-mono text-xl tabular-nums\">$280</span></div>\n        <p class=\"max-w-[46ch] text-sm leading-relaxed text-[var(--muted)]\">Bead-blasted 6061 aluminum housing with warm 2700K high-CRI optics and solid brass dimmer.</p>\n        <div class=\"flex gap-3\"><button type=\"button\" class=\"h-11 min-w-[44px] rounded-full border-2 border-[var(--ink)] px-4 text-xs font-medium\">Anodized</button><button type=\"button\" class=\"h-11 min-w-[44px] rounded-full border border-[var(--border)] px-4 text-xs\">Raw</button></div>\n        <button type=\"button\" class=\"h-12 w-full rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Add to bag</button>\n      </div>\n    </aside>\n  </main>\n</div>"
   },
   {
     "id": "dashboard-operational",
     "name": "Operational Dashboard",
     "pageType": "dashboard",
+    "keywords": ["dashboard", "admin", "console", "metrics", "monitoring", "telemetry", "ops"],
     "summary": "High-signal analytical workspace with slim navigation rail, live interactive chart canvas, and scannable data tables without nested box clutter.",
     "gridSystem": "220px collapsible left rail + fluid workspace (12-column inner grid, 20px gutter).",
     "aboveTheFoldRule": "Page title, interactive filter controls, live canvas visualization, and primary table visible without scrolling.",
+    "contextGates": [
+      "Zero marketing sections, review badges, or decorative photo overlays inside operational consoles."
+    ],
     "interactiveCenterpiece": {
       "id": "interactive-telemetry-canvas",
       "name": "Live Interactive Time-Series Canvas",
@@ -323,7 +473,7 @@
     },
     "experiencePatterns": [
       {
-        "id": "interactive-configurator-modal",
+        "id": "threshold-rule-modal",
         "name": "Alert & Quota Rule Modal",
         "summary": "Slide-over or modal dialog to configure threshold rules with instant visual preview on the chart.",
         "implementationHint": "Keep transitions snappy (150ms) and honor Escape + focus return."
@@ -333,7 +483,7 @@
       {
         "id": "rail",
         "name": "Slim Navigation Rail",
-        "grid": "220px fixed rail, 1px right border, grouped operational views",
+        "grid": "220px fixed rail, 1px right border, grouped operational views, collapsible drawer on mobile",
         "purpose": "Predictable switching between core workflows",
         "antiClicheRule": "Do not bloat the sidebar with marketing upsell cards.",
         "elements": ["Workspace switcher", "5-7 primary nav items", "Settings anchor"]
@@ -352,6 +502,6 @@
       "Excessive card nesting (cards inside cards inside cards)",
       "Unaligned numeric columns without font-variant-numeric: tabular-nums"
     ],
-    "tailwindSkeleton": "<div class=\"grid min-h-screen grid-cols-1 bg-[var(--bg)] text-[var(--ink)] lg:grid-cols-[220px_minmax(0,1fr)]\">\n  <aside class=\"border-r border-[var(--border)] bg-[var(--surface)] p-4\">\n    <div class=\"px-2.5 py-2 font-mono text-xs font-semibold\">Workspace</div>\n    <nav class=\"mt-4 space-y-1 text-sm\">\n      <a href=\"#overview\" class=\"block rounded bg-[var(--bg)] px-2.5 py-2 font-medium\">Overview</a>\n      <a href=\"#usage\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Usage &amp; Quotas</a>\n    </nav>\n  </aside>\n  <main class=\"p-6 lg:p-10\">\n    <header class=\"flex items-center justify-between border-b border-[var(--border)] pb-5\">\n      <h1 class=\"text-4xl font-semibold tracking-tight\">Operational Telemetry</h1>\n      <div class=\"flex gap-2\"><button class=\"min-h-[36px] rounded-full border border-[var(--border)] px-3.5 text-xs transition-colors hover:border-[var(--ink)]\">Last 24h</button><button class=\"min-h-[36px] rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Export CSV</button></div>\n    </header>\n    <section class=\"mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12\">\n      <div class=\"overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-8\"><canvas class=\"block h-[260px] w-full\" width=\"720\" height=\"260\"></canvas></div>\n      <div class=\"space-y-4 lg:col-span-4\">\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">Events / min</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">842,190</div></div>\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">p99 Latency</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">0.41ms</div></div>\n        <div><div class=\"text-xs text-[var(--muted)]\">Billable MRR</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">$128,400</div></div>\n      </div>\n    </section>\n  </main>\n</div>"
+    "tailwindSkeleton": "<div class=\"grid min-h-screen grid-cols-1 bg-[var(--bg)] text-[var(--ink)] lg:grid-cols-[220px_minmax(0,1fr)]\">\n  <aside class=\"border-r border-[var(--border)] bg-[var(--surface)] p-4\">\n    <div class=\"px-2.5 py-2 font-mono text-xs font-semibold\">Workspace</div>\n    <nav class=\"mt-4 space-y-1 text-sm\">\n      <a href=\"#overview\" class=\"block rounded bg-[var(--bg)] px-2.5 py-2 font-medium\">Overview</a>\n      <a href=\"#usage\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Usage &amp; Quotas</a>\n    </nav>\n  </aside>\n  <main class=\"p-6 lg:p-10\">\n    <header class=\"flex items-center justify-between border-b border-[var(--border)] pb-5\">\n      <h1 class=\"text-4xl font-semibold tracking-tight\">Operational Telemetry</h1>\n      <div class=\"flex gap-2\"><button type=\"button\" class=\"min-h-[36px] rounded-full border border-[var(--border)] px-3.5 text-xs transition-colors hover:border-[var(--ink)]\">Last 24h</button><button type=\"button\" class=\"min-h-[36px] rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Export CSV</button></div>\n    </header>\n    <section class=\"mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12\">\n      <div class=\"overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-8\"><canvas class=\"block h-[260px] w-full\" width=\"720\" height=\"260\"></canvas></div>\n      <div class=\"space-y-4 lg:col-span-4\">\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">Events / min</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">842,190</div></div>\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">p99 Latency</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">0.41ms</div></div>\n        <div><div class=\"text-xs text-[var(--muted)]\">Billable MRR</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">$128,400</div></div>\n      </div>\n    </section>\n  </main>\n</div>"
   }
 ]

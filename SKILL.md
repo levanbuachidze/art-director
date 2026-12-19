@@ -1,49 +1,57 @@
 ---
 name: art-director
-description: Interactive experience & craft director for web interfaces—deterministic design systems, honest 3D/visual centerpiece rules, authentic brand marks, dedicated 390px mobile art direction, and Playwright visual/motion/a11y auditing.
+description: Ruthless art direction, domain-authentic compositional archetypes, honest hygiene auditing, and mandatory red-team critique for coding agents building web interfaces.
 ---
 
-# art-director Studio Workflow ("No Dead Static Pages, No Toy 3D")
+# art-director Creative Direction Protocol
 
-Follow this 4-step studio loop whenever building or redesigning a web interface. Every page must feel intentionally art-directed on both desktop (`1440x900`) and mobile (`390x844`).
+A `100/100` hygiene score is **NEVER** art-direction approval—safe, lifeless Tailwind wireframes pass CSS linting effortlessly. Follow these four rules ruthlessly on every desktop (`1440x900`) and mobile (`390x844`) screen you ship.
 
-## Step 1: Lock Direction, Polarity Contrast & Honest Centerpiece
-- Call `pick_style` (greenfield) or `extract_style` (reference URL) with `projectDir` / `format`.
-  - Pair the primary canvas (`--bg`, `--ink`, `--accent`) with the style's `contrastBand` (`--contrast-bg`, `--contrast-ink`) so the page creates a true light/dark polarity climax.
-  - Use `tactileButton` recipes: layered ring or top specular highlight, crisp 16px–18px SVG icon pairing, smooth `cubic-bezier` hover lift, and `active:scale-[0.97]` press detent.
-- Call `get_layout` for `pageType` (`landing`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) and adopt `interactiveCenterpiece`, `experiencePatterns`, and `mobileRules`.
+## Rule 1 — Domain Authenticity Over Feature Checklists (Kill Cargo-Culting)
+- Call `pick_style` (greenfield) or `extract_style` (reference URL) and `get_layout` first. Respect every item in `doNotInclude` and `contextGates`.
+- **Match the world's best reference for the exact category**:
+  - Precision hardware / audio / industrial: Dieter Rams / Braun, Teenage Engineering, Bang & Olufsen, Apple.
+  - Architecture / hospitality / craft / studio: Aesop, Kinfolk, Swiss architectural monographs.
+  - Developer infrastructure / APIs / B2B software: Linear, Stripe, Vercel engineering clarity.
+- **Strict Context Gates — NEVER paste widgets just because they exist**:
+  - **Google Reviews / star bars**: ONLY for local services, clinics, hospitality, or local retail where Google Maps reviews genuinely drive trust (if used, render the real 4-color Google `G` SVG + `#FBBC05` gold stars without a stiff border). **BANNED** on boutique hardware, luxury design, agencies, developer infrastructure, and enterprise software.
+  - **Photo `+` hotspots**: STRICTLY OPTIONAL and **BANNED** unless pinned directly on a specific physical detail with clear contrast—never floating over empty studio wall/sky, never `>= 2` unlabeled `+` circles, never `"Tap any + marker..."` helper pills.
+  - **Peeking carousels & configurator modals**: Use ONLY when the product genuinely needs multi-item visual exploration or multi-parameter configuration.
+  - **Unique imagery**: NEVER reuse the exact same hero photograph in a lower carousel, feature grid, or comparison band.
+  - **Honest 3D**: Use real `.glb`/`.gltf`/Spline assets for realistic physical objects, bespoke high-res photography for physical/architectural brands, and procedural Three.js/WebGL shaders strictly for abstract lighting/optics/data. NEVER assemble trees, speakers, or buildings from raw boxes/spheres or draw fake 3-cube 2D canvases.
 
-## Step 2: Craft Discipline (Brand Marks, Hotspots, Honest 3D & Mobile)
-- **Authentic Brand Marks & Clean Logomarks**:
-  - Render known third-party platforms with authentic inline SVG marks and true brand colors (`Google Reviews` -> real 4-color Google `G` SVG + gold `#FBBC05` stars without boxing it in a stiff border; `Stripe`, `Apple`, `GitHub`, `Trustpilot` -> real SVG marks).
-  - Never trap the site's own header brand logo inside a rounded-square Lucide icon box; use a standalone typographic wordmark or minimal unboxed custom geometric/botanical SVG mark.
-- **Hotspot & Photo Overlay Restraint**:
-  - Never scatter `>= 2` unlabeled `+` circles over photography and never place instructional helper pills (`Tap any + marker...`, `Click to explore...`) over images.
-  - Use at most **1 crisp labeled pill per visible photo** (e.g. `Garden design +` with delicate dot/stem, never covering the subject). On mobile, preserve `>= 40x40px` touch ergonomics via invisible hit-area expansion (`position: relative` + `::after { content: ""; position: absolute; inset: -8px; }`) rather than bloating the visible pin.
-- **Honest 3D & Visual Centerpiece Policy**:
-  - NEVER build realistic organic/architectural/product objects (trees, gardens, buildings, furniture, people) from raw procedural Three.js boxes/spheres, and NEVER draw fake 3-cube 2D `<canvas>` illustrations.
-  - Choose one of 3 honest centerpiece tiers:
-    1. **Real `.glb` / `.gltf` / Spline models** for realistic interactive 3D spaces/objects.
-    2. **Bespoke High-Res Photography / Interactive Before-After / Motion Showcase** for physical, architectural, hospitality, or service brands.
-    3. **Procedural Three.js / WebGL Shaders / Bespoke Data SVG** ONLY for abstract atmospheric lighting, glass/metal optics, fluid gradients, particle fields, or crisp vector/data topologies.
-- **Dedicated `390px` Mobile Art Direction & Adaptive Sticky Headers**:
-  - Peeking carousels MUST preserve visible peeking neighbor edges on mobile (`80%–84%` active card width), never collapsing to a plain full-width card.
-  - Compose mobile hero CTAs cleanly (balanced full-width or centered stack, never uneven ragged left-stacked buttons) and prevent vertical caption clipping (`overflow: hidden` cutting off lines).
-  - Sticky headers crossing dark and light bands MUST use subtle glass translucency (`backdrop-filter`) or scroll-aware polarity adaptation—never a stark solid white bar slicing across a dark band.
-- **Purge 2023 & 2025/2026 AI Slop**:
-  - Ban purple gradients, glowing orbs, 3 centered icon cards, 4-column hero stat strips, `01`–`04` indexed rows, repeated ALL-CAPS eyebrows, flat unstyled rectangle buttons, and nested bordered boxes.
+## Rule 2 — Kill the Safe 50/50 Tailwind Wireframe
+- Reject washed-out gray (`#EAECEF`) split boxes, dual stacked black+white rectangular CTA buttons, boxed rounded-square header app-icon logos, 4-column single-metric spec/stat strips, `01`–`04` numbered rows, and repeated ALL-CAPS eyebrows.
+- Lead with a bold compositional archetype:
+  - **`hardware-cinema`**: Edge-to-edge full-bleed product stage (`>= 75%` viewport / `100svh`), subtle tonal scrim, balanced display lockup, single crisp primary CTA, alternating dark anodized and warm archival stone bands.
+  - **`editorial-poster`**: Monumental balanced display type (`clamp(4.2rem, 8.5vw, 8.5rem)`, `text-wrap: balance`), intentional negative space, edge-bleeding photography with zero dead side voids.
+  - **`studio-split-asymmetric`**: Reserved for live interactive software consoles/canvases beside tight editorial copy with zero empty right-side void and a full-bleed tonal spread below.
+- **Visual-First `390x844` Mobile Craft**:
+  - Keep the first meaningful hero visual prominently visible above `y = 560px` on `390x844`—never eat the top 65% of mobile with eyebrow + huge heading + long paragraph + two giant stacked buttons.
+  - Always preserve mobile navigation access (visible links or an accessible `<button aria-label="Open menu" aria-expanded="false">`).
+  - Use translucent glass blur (`backdrop-filter`) or scroll-aware polarity on sticky headers crossing dark/light bands, and prevent vertical text clipping (`overflow: hidden` truncating copy).
+  - Apply `text-wrap: balance` on multi-line display headings to eliminate single-word final-line orphans.
 
-## Step 3: Run `check_ui` on Desktop AND Mobile
-- Run `check_ui` with `styleId` on both `desktop` (`1440x900`) and `mobile` (`390x844`), saving a clean preview via `cleanScreenshotPath` (zero HUD badge).
-- Fix `overlay-clutter`, `brand-craft`, `mobile-craft`, `media-richness`, `motion-craft`, `visual-rhythm`, `contrast`, `accessibility`, and `ai-slop` issues until `score >= 95`, `summary.errors === 0`, and `diff.newRegressions.length === 0`.
+## Rule 3 — Write Human, Grounded Copy
+- Write like an actual founder, acoustic engineer, or architect—concrete, specific, plainspoken.
+- **BANNED LLM Copy Slop**:
+  - Antithetical formula slogans (`"Two instruments. One reference plane."`, `"One ledger. One truth."`).
+  - Brochure filler (`"shaped by"`, `"quiet light"`, `"tailored to"`, `"elevate your"`, `"reimagine"`, `"seamlessly"`, `"crafted for those who"`, `"where X meets Y"`).
+  - Dot/pipe-chained mono eyebrow templates (`"Copenhagen · M1 & D1 · Batch 04"`).
 
-## Step 4: Live Interactive Walkthrough & Visual Critique Pass (Mandatory)
-1. **Inspect both clean desktop and mobile screenshots** against `visualCritiqueChecklist`.
-2. **Click every interactive control in the browser** (mode toggles, hotspot pills, carousels, configurator modals) to verify smooth state changes and zero clipped copy.
-3. **Identify 3 remaining craft weaknesses**, perform one deliberate art-direction polish pass, and re-run `check_ui` to confirm zero regressions.
+## Rule 4 — Hygiene Audit + Mandatory Red-Team Rejection Pass
+1. Run `check_ui` with `styleId` on BOTH `desktop` (`1440x900`) and `mobile` (`390x844`), saving clean previews via `cleanScreenshotPath` (zero HUD).
+2. Resolve all `errors` and warnings (`media-reuse`, `copy-slop`, `overlay-clutter`, `mobile-craft`, `typography`, `contrast`, `accessibility`, `motion-craft`, `ai-slop`) until `Technical Hygiene >= 95/100` (`0` errors, `0` regressions).
+3. **STOP AND RED-TEAM YOUR OWN WORK**: Open both clean desktop and mobile screenshots and actively try to **reject** your own design on 5 brutal tests:
+   1. *Does this look like a generic Tailwind wireframe or safe 50/50 template?*
+   2. *Did I paste any widget (Google Reviews, `+` hotspot, carousel, stat strip) just because I read about it, rather than because this exact brand needs it?*
+   3. *Does the hero visual command immediate authority in the first viewport on BOTH `1440x900` and `390x844`?*
+   4. *Are any photographs, section grids, or visual clichés repeated across bands?*
+   5. *Does any headline, eyebrow, or intro paragraph sound written by an LLM?*
+4. Click every interactive control (mode toggles, finish switchers, mobile drawer, modals) to verify real state transitions, fix every red-team failure in one deliberate polish pass, and re-run `check_ui` to confirm zero regressions.
 
 ## CLI Equivalent
 ```bash
-npx -y @levanbuachidze/art-director --check <url> --viewport desktop --style organic-studio --clean-out ./desktop.png --compact
-npx -y @levanbuachidze/art-director --check <url> --viewport mobile --clean-out ./mobile.png --compact
+npx -y @levanbuachidze/art-director --check <url> --viewport desktop --style anodized-hardware --clean-out ./desktop.png --compact
+npx -y @levanbuachidze/art-director --check <url> --viewport mobile --style anodized-hardware --clean-out ./mobile.png --compact
 ```
