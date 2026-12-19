@@ -63,12 +63,13 @@
       "No purple gradients, glowing neon orbs, or centered 3-column icon cards",
       "No flat unstyled colored rectangle buttons without hover physics or icon pairing",
       "No 4-column stat strips, 01-04 indexed lists, or repeated ALL-CAPS eyebrow labels",
-      "No dead static CSS charts substituting for interactive 3D, photography, or canvas stages"
+      "No toy procedural Three.js trees/buildings/furniture or 3-cube 2D canvas placeholders",
+      "No scattering 2+ unlabeled '+' circles over photos, no boxed app-icon header logos, and no monochrome off-brand Google/Trustpilot review stars"
     ],
     "signatureDetails": [
-      "Warm #F7F5F0 paper canvas paired with a deep #121916 forest-espresso 3D/showcase contrast band",
-      "Sculptural oversized serif display type (68px-104px) with tight negative tracking",
-      "Tactile pill buttons featuring top specular highlight, 16px SVG icon pairing, and 0.97 press scale"
+      "Warm #F7F5F0 paper canvas paired with a deep #121916 forest-espresso showcase contrast band and translucent adaptive sticky header",
+      "Sculptural oversized serif display type (68px-104px, e.g. Cormorant Garamond or Instrument Serif) with tight negative tracking",
+      "Tactile pill buttons featuring top specular highlight, 16px SVG icon pairing, 0.97 press scale, and clean standalone wordmark/botanical mark"
     ]
   },
   {
@@ -135,8 +136,8 @@
       "No purple gradients, glowing orbs, or centered 3-column icon cards",
       "No small ALL-CAPS eyebrow labels repeated above every section heading",
       "No 01-04 indexed capability lists or 4-column single-metric stat strips below the hero",
-      "No wrapping every text block in uniform 1px bordered boxes or nested cards",
-      "No dead static CSS bar charts or flat unstyled rectangle buttons"
+      "No wrapping every text block in uniform 1px bordered boxes or boxed app-icon header logos",
+      "No toy procedural 3D boxes/spheres, fake 3-cube 2D canvas drawings, or unlabeled photo hotspot clutter"
     ],
     "signatureDetails": [
       "Oversized display H1 (68px-104px, >= 4x body size) anchored directly on open warm paper",

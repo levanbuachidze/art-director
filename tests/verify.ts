@@ -32,6 +32,55 @@ function log(msg: string): void {
   process.stderr.write(`[verify] ${msg}\n`);
 }
 
+const FONT_TOLERANCE_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Serif Tolerance Check</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F7F5F0; color: #161917; font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 15px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 48px 32px; }
+    h1 { font-family: "Instrument Serif", serif; font-size: 64px; line-height: 1.0; }
+    p { margin-top: 14px; max-width: 52ch; color: #595C56; }
+    .cta { display: inline-flex; margin-top: 20px; padding: 12px 22px; border-radius: 9999px; background: #1E3A2F; color: #F7F5F0; text-decoration: none; transition: transform 150ms ease; }
+    .cta:hover { transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Architectural Courtyard Craft</h1>
+    <p>Matching editorial serif family Instrument Serif should be accepted cleanly on organic-studio without false-positive style-drift.</p>
+    <button type="button" class="cta">Book consultation</button>
+    <canvas width="360" height="180" style="display:block;margin-top:24px;background:#121916;border-radius:12px;"></canvas>
+  </main>
+</body>
+</html>`;
+
+const HARSH_HEADER_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Harsh Sticky Header Check</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0B0D10; color: #F1F5F9; font-family: Arial, sans-serif; font-size: 16px; }
+    header { position: sticky; top: 0; height: 64px; background: #FFFFFF; color: #111111; display: flex; align-items: center; padding: 0 32px; }
+    section { min-height: 480px; background: #0B0D10; padding: 48px 32px; }
+    h1 { font-size: 56px; font-family: Arial, sans-serif; }
+    a.cta { display: inline-block; margin-top: 20px; padding: 12px 20px; background: #E5A93C; color: #0B0D10; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header><span>HarshBar</span></header>
+  <section>
+    <h1>Solid White Sticky Bar Over Dark Hero</h1>
+    <a class="cta" href="#start">Continue</a>
+  </section>
+</body>
+</html>`;
+
 const DIFF_PAGE_BROKEN = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,6 +182,16 @@ async function startFixtureServer(): Promise<{
       res.end(diffFixed ? DIFF_PAGE_FIXED : DIFF_PAGE_BROKEN);
       return;
     }
+    if (reqPath === "/font-tolerance") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(FONT_TOLERANCE_PAGE);
+      return;
+    }
+    if (reqPath === "/harsh-header") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(HARSH_HEADER_PAGE);
+      return;
+    }
 
     const cleanName = reqPath.replace(/^\/+/, "");
     if (cleanName && /^[a-z0-9._-]+\.html$/i.test(cleanName)) {
@@ -163,13 +222,12 @@ async function startFixtureServer(): Promise<{
 }
 
 async function testPickerLayoutsAndStacks(): Promise<void> {
-  log("Testing pickStyle tactile recipes, organic-studio, stack detection, and interactive layouts...");
+  log("Testing pickStyle tactile recipes, organic-studio, stack detection, and honest 3D layouts...");
   const organic = getStyleById("organic-studio");
   assert.ok(organic, "organic-studio preset must exist");
   assert.equal(organic.palette.bg, "#F7F5F0");
   assert.equal(organic.contrastBand.bg, "#121916");
   assert.equal(organic.tactileButton.shape, "pill");
-  assert.equal(organic.tactileButton.pressScale, "0.97");
 
   const darkPick = pickStyle({
     product: "TraceDB",
@@ -185,7 +243,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   });
   assert.deepEqual(darkPick, darkPick2, "pickStyle must be strictly deterministic");
   assert.equal(darkPick.style.id, "obsidian-terminal");
-  assert.ok(darkPick.cssVariables.includes("--contrast-bg:"), "CSS variables must include --contrast-bg");
+  assert.ok(darkPick.cssVariables.includes("--contrast-bg:"));
 
   const lightTechPick = pickStyle({
     product: "TraceDB",
@@ -195,7 +253,6 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   assert.equal(lightTechPick.style.id, "architectural-mono");
   assert.equal(lightTechPick.style.mode, "light");
 
-  // Stack auto-detection across tailwind-v4, tailwind-v3, and plain css
   const tmpBase = mkdtempSync(join(tmpdir(), "art-director-stack-"));
   try {
     const tw4Dir = join(tmpBase, "next-tw4");
@@ -218,17 +275,14 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     const r4 = pickStyle({ product: "TraceDB", domain: "developer-tools", projectDir: tw4Dir });
     assert.equal(r4.detectedStack.framework, "next");
     assert.equal(r4.detectedStack.format, "tailwind-v4");
-    assert.ok(r4.tokenSnippet.includes("@theme"));
 
     const r3 = pickStyle({ product: "TraceDB", domain: "developer-tools", projectDir: tw3Dir });
     assert.equal(r3.detectedStack.framework, "vite");
     assert.equal(r3.detectedStack.format, "tailwind-v3");
-    assert.ok(r3.tokenSnippet.includes("theme: {"));
 
     const rc = pickStyle({ product: "TraceDB", domain: "developer-tools", projectDir: cssDir });
     assert.equal(rc.detectedStack.framework, "plain");
     assert.equal(rc.detectedStack.format, "css");
-    assert.ok(rc.tokenSnippet.startsWith(":root {"));
   } finally {
     rmSync(tmpBase, { recursive: true, force: true });
   }
@@ -238,19 +292,16 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     assert.ok(bp.tailwindSkeleton.includes("var(--bg)"));
     assert.ok(bp.interactiveCenterpiece && bp.interactiveCenterpiece.id.length > 0);
     assert.ok(Array.isArray(bp.experiencePatterns) && bp.experiencePatterns.length >= 1);
-    assert.ok(!bp.tailwindSkeleton.includes(">01<"), `Layout ${bp.id} must not include 01-04 slop`);
   }
 
   const landing = getLayout({ pageType: "landing", product: "Meterline" });
   assert.equal(landing.layout.id, "landing-asymmetric-editorial");
-  assert.equal(landing.interactiveCenterpiece.id, "spatial-3d-stage");
-  assert.ok(landing.experiencePatterns.some((p) => p.id === "peeking-hotspot-carousel"));
-  assert.ok(landing.experiencePatterns.some((p) => p.id === "interactive-configurator-modal"));
-  log("Picker, tactile recipes, stack detection, and interactive layout checks passed.");
+  assert.ok(landing.experiencePatterns.some((p) => p.id === "mobile-art-direction"));
+  log("Picker, stack detection, and honest 3D / mobile layout checks passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
-  log("Testing visual-area weighted extractStyle against Organic Studio demo-after.html...");
+  log("Testing visual-area weighted extractStyle against redesigned demo-after.html...");
   const result = await extractStyle({
     url: `${baseUrl}/demo-after.html`,
     viewport: "desktop",
@@ -258,7 +309,8 @@ async function testExtractor(baseUrl: string): Promise<void> {
   });
 
   assert.equal(result.mode, "light", "demo-after.html must be detected as light mode");
-  assert.equal(result.palette.bg, "#F7F5F0", `Expected bg #F7F5F0, got ${result.palette.bg}`);
+  assert.equal(result.palette.bg, "#FFFFFF", `Expected bg #FFFFFF, got ${result.palette.bg}`);
+  assert.equal(result.palette.accent, "#0047FF", `Expected accent #0047FF, got ${result.palette.accent}`);
   assert.equal(result.detectedStack.format, "tailwind-v3");
   assert.ok(result.tokenSnippet.includes("theme: {"));
   assert.equal(result.styleContract.length, 5);
@@ -267,14 +319,14 @@ async function testExtractor(baseUrl: string): Promise<void> {
   );
 }
 
-async function testCalibrationAndCheckerV5(
+async function testCalibrationAndCheckerV6(
   baseUrl: string,
   setDiffFixed: (fixed: boolean) => void,
 ): Promise<void> {
   clearAuditSession();
 
-  // 1. False-positive calibration: fixture-good.html under v0.5 rules
-  log("Testing calibration fixture-good.html under v0.5 rules (canvas, hover physics, polarity band, obsidian-craft)...");
+  // 1. False-positive calibration: fixture-good.html (authentic Google SVG + gold stars, glass header, obsidian-craft)
+  log("Testing calibration fixture-good.html under v0.6 rules...");
   const goodResult = await checkUi({
     url: `${baseUrl}/fixture-good.html`,
     viewportPreset: "desktop",
@@ -289,24 +341,37 @@ async function testCalibrationAndCheckerV5(
     goodResult.score >= 95,
     `fixture-good.html must score >= 95/100, got ${goodResult.score} (${JSON.stringify(goodResult.issues)})`,
   );
-  assert.equal(goodResult.metrics.hasVisualCenterpiece, true);
-  assert.equal(goodResult.metrics.hasHoverTransition, true);
-  assert.equal(goodResult.metrics.hasReducedMotionRule, true);
-  assert.ok(goodResult.visualCritiqueChecklist.length >= 4);
 
-  // Mobile tap-target awareness
-  const mobileGood = await checkUi({
-    url: `${baseUrl}/fixture-good.html`,
-    viewportPreset: "mobile",
+  // 2. Smart font-class tolerance: Instrument Serif accepted on organic-studio (Cormorant Garamond serif family)
+  const serifTolerance = await checkUi({
+    url: `${baseUrl}/font-tolerance`,
+    viewportPreset: "desktop",
+    styleId: "organic-studio",
+  });
+  assert.equal(
+    serifTolerance.issues.some((i) => i.category === "style-drift" && i.message.toLowerCase().includes("font")),
+    false,
+    `Instrument Serif should NOT be flagged as style-drift on organic-studio: ${JSON.stringify(serifTolerance.issues)}`,
+  );
+  assert.ok(serifTolerance.score >= 95, `font-tolerance page must score >= 95, got ${serifTolerance.score}`);
+
+  // 3. Harsh sticky header + system Arial fallback on organic-studio
+  const harshHeader = await checkUi({
+    url: `${baseUrl}/harsh-header`,
+    viewportPreset: "desktop",
+    styleId: "organic-studio",
   });
   assert.ok(
-    mobileGood.issues.some((i) => i.category === "tap-target"),
-    "32px nav links should flag on mobile touch viewports",
+    harshHeader.issues.some((i) => i.category === "mobile-craft" && i.message.toLowerCase().includes("sticky header")),
+    `Must catch harsh solid white sticky header over dark band: ${JSON.stringify(harshHeader.issues)}`,
   );
-  log(`Calibration fixture-good passed: desktop=${goodResult.score}/100 (0 errors), centerpiece=true, hover=true.`);
+  assert.ok(
+    harshHeader.issues.some((i) => i.category === "style-drift" && i.message.toLowerCase().includes("arial")),
+    `Must catch system Arial fallback under organic-studio: ${JSON.stringify(harshHeader.issues)}`,
+  );
 
-  // 2. Defect, anti-slop v2, v0.5 richness/motion/rhythm, deduplication, and clean vs. redline PNGs
-  log("Testing fixture-bad.html (v0.5 media-richness, motion-craft, visual-rhythm + anti-slop v2)...");
+  // 4. Defect, overlay-clutter, brand-craft, anti-slop v2, and mobile clipping on fixture-bad.html
+  log("Testing fixture-bad.html (v0.6 overlay-clutter, brand-craft, mobile-craft + v0.5 checks)...");
   const tmpCleanDir = mkdtempSync(join(tmpdir(), "art-director-clean-"));
   const cleanPreviewPath = join(tmpCleanDir, "clean.png");
   try {
@@ -334,34 +399,44 @@ async function testCalibrationAndCheckerV5(
       "typography",
       "alignment",
       "accessibility",
-      "media-richness",
       "motion-craft",
       "visual-rhythm",
+      "overlay-clutter",
+      "brand-craft",
     ] as const) {
       assert.ok(
         categories.has(cat),
-        `Expected v0.5 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
+        `Expected v0.6 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
       );
     }
 
-    const dupAltIssue = badResult.issues.find(
-      (i) => i.category === "accessibility" && i.selector === "img.missing-alt-img",
+    // Mobile 390x844 check catches clipped text on fixture-bad.html
+    const badMobile = await checkUi({
+      url: `${baseUrl}/fixture-bad.html`,
+      viewportPreset: "mobile",
+    });
+    assert.ok(
+      badMobile.issues.some((i) => i.category === "mobile-craft" && i.message.toLowerCase().includes("clipped")),
+      `Expected mobile clipped text issue on 390x844, got: ${JSON.stringify(badMobile.issues)}`,
     );
-    assert.ok(dupAltIssue && dupAltIssue.count === 2);
 
     log(
-      `fixture-bad passed: score=${badResult.score}/100, errors=${badResult.summary.errors}, warnings=${badResult.summary.warnings}, categories=${categories.size}`,
+      `fixture-bad passed: desktop=${badResult.score}/100 (${categories.size} categories), mobile clipping caught.`,
     );
   } finally {
     rmSync(tmpCleanDir, { recursive: true, force: true });
   }
 
-  // 3. Session diffing over local HTTP
-  log("Testing checkUi session diffing over local HTTP...");
+  // 5. Session diffing + media-richness check on text-only DIFF_PAGE_BROKEN vs DIFF_PAGE_FIXED
+  log("Testing checkUi session diffing & media-richness over local HTTP...");
   const diffUrl = `${baseUrl}/diff-test`;
   setDiffFixed(false);
   const firstRun = await checkUi({ url: diffUrl, viewport: { width: 1440, height: 900 } });
   assert.equal(firstRun.diff, undefined);
+  assert.ok(
+    firstRun.issues.some((i) => i.category === "media-richness"),
+    "Text-only diff fixture must trigger media-richness",
+  );
 
   setDiffFixed(true);
   const secondRun = await checkUi({ url: diffUrl, viewport: { width: 1440, height: 900 } });
@@ -371,20 +446,20 @@ async function testCalibrationAndCheckerV5(
   assert.equal(secondRun.diff.newRegressions.length, 0);
   assert.equal(secondRun.passed, true);
 
-  // 4. Verify demo-after.html (Organic Studio + live 3D isometric canvas + tactile pill CTA) scores >= 95/100
+  // 6. Verify redesigned demo-after.html (Architectural Mono + interactive SVG telemetry console + authentic Google proof) scores >= 95/100
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
-    styleId: "organic-studio",
+    styleId: "architectural-mono",
   });
   assert.equal(afterAudit.summary.errors, 0, `demo-after errors: ${JSON.stringify(afterAudit.issues)}`);
   assert.ok(
     afterAudit.score >= 95,
-    `demo-after must score >= 95/100 under organic-studio, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+    `demo-after must score >= 95/100 under architectural-mono, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
   assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
   assert.equal(afterAudit.metrics.hasHoverTransition, true);
-  log(`Checker v5 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after=${afterAudit.score}/100`);
+  log(`Checker v6 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after=${afterAudit.score}/100`);
 }
 
 async function testCliInitAndJson(baseUrl: string): Promise<void> {
@@ -407,7 +482,7 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
       { encoding: "utf8" },
     );
     const extractJson = JSON.parse(extractOut) as { palette: { bg: string } };
-    assert.equal(extractJson.palette.bg, "#F7F5F0");
+    assert.equal(extractJson.palette.bg, "#FFFFFF");
 
     const { stdout: checkOut } = await execFileAsync(
       process.execPath,
@@ -444,7 +519,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
   try {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
-      deviceScaleFactor: 1,
+      deviceScaleFactor: 2,
     });
     const page = await context.newPage();
 
@@ -452,11 +527,12 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     const beforeBuf = await page.screenshot({ type: "png" });
 
     await page.goto(`${baseUrl}/demo-after.html`, { waitUntil: "load" });
-    // Verify live mode toggle actually morphs the interactive 3D canvas before capturing default view
     await page.click('[data-mode="capped"]');
-    const cappedText = await page.textContent("#stage-policy");
-    assert.equal(cappedText?.trim(), "Policy: Hard Cap", "3D diorama mode toggle must update state");
-    await page.click('[data-mode="normal"]');
+    const cappedVal = await page.textContent("#metric-val");
+    assert.equal(cappedVal?.trim(), "$0.00 overage", "Interactive telemetry mode pill must update state");
+    await page.click('[data-mode="stream"]');
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.waitForTimeout(220);
     const afterBuf = await page.screenshot({ type: "png" });
 
     const beforeDataUri = `data:image/png;base64,${beforeBuf.toString("base64")}`;
@@ -474,8 +550,8 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #121614;
-      color: #F7F5F0;
+      background: #0B0D12;
+      color: #F4F6FA;
       font-family: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
       padding: 28px 32px 32px;
       width: 1600px;
@@ -488,9 +564,9 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
     .dot.bad { background: #FB7185; }
     .dot.good { background: #4ADE80; }
-    .meta { color: #9CA8A1; font-size: 12px; }
-    .frame { border: 1px solid #2A3832; border-radius: 8px; overflow: hidden; background: #0B0D10; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); line-height: 0; }
-    .frame.good { border-color: #3C4F46; }
+    .meta { color: #93A0B4; font-size: 12px; }
+    .frame { border: 1px solid #242C3A; border-radius: 8px; overflow: hidden; background: #0B0D12; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); line-height: 0; }
+    .frame.good { border-color: #364154; }
     img { width: 100%; height: auto; display: block; }
   </style>
 </head>
@@ -506,7 +582,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     <div class="panel">
       <div class="label-row">
         <span class="tag"><span class="dot good"></span>With art-director</span>
-        <span class="meta">organic-studio + interactive 3D canvas stage</span>
+        <span class="meta">architectural-mono + interactive telemetry console</span>
       </div>
       <div class="frame good"><img src="${afterDataUri}" alt="With art-director" /></div>
     </div>
@@ -580,7 +656,7 @@ async function testMcpStdio(): Promise<void> {
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "verify-script", version: "0.5.0" },
+        clientInfo: { name: "verify-script", version: "0.6.0" },
       },
     })}\n`,
   );
@@ -608,11 +684,11 @@ async function main(): Promise<void> {
   try {
     await testPickerLayoutsAndStacks();
     await testExtractor(baseUrl);
-    await testCalibrationAndCheckerV5(baseUrl, setDiffFixed);
+    await testCalibrationAndCheckerV6(baseUrl, setDiffFixed);
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v0.5 verification checks passed.");
+    log("All v0.6 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

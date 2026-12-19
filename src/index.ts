@@ -284,7 +284,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "0.5.0",
+    version: "0.6.0",
   });
 
   server.registerTool(
@@ -383,7 +383,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Audit Rendered UI, Motion & Visual Richness with Playwright",
       description:
-        "Audit a URL or local HTML file in headless Chromium for layout, contrast, a11y/focus, anti-slop v2, visual centerpiece richness, live :hover button physics, reduced-motion support, section polarity rhythm, and optional styleId compliance. Returns session diff, visualCritiqueChecklist, and clean or redline PNG.",
+        "Audit a URL or local HTML file in headless Chromium for layout, contrast, a11y/focus, anti-slop v2, visual centerpiece richness, live :hover button physics, reduced-motion, polarity rhythm, photo overlay clutter, brand-craft, mobile clipping, and smart font-class styleId compliance.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z

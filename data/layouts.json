@@ -8,11 +8,11 @@
     "aboveTheFoldRule": "Commanding H1 (>= 64px, >= 3.5x body), tactile icon-paired primary pill CTA, and the opening of a real interactive visual centerpiece inside 1440x900.",
     "interactiveCenterpiece": {
       "id": "spatial-3d-stage",
-      "name": "Interactive 3D Diorama / Spatial Stage",
-      "libraryHint": "Three.js procedural geometry or GLB (or hardware-accelerated 2D/isometric <canvas> with drag-to-rotate)",
+      "name": "Honest Interactive Centerpiece (GLB/Spline 3D, Bespoke Photography, or WebGL Shader/Telemetry)",
+      "libraryHint": "Tier 1: real .glb/.gltf/Spline models for realistic 3D spaces; Tier 2: bespoke high-res photography or interactive before/after showcase for physical/architectural brands; Tier 3: Three.js/WebGL shaders ONLY for abstract optics, fluid lighting, or crisp vector/telemetry graphs. NEVER build trees/buildings/furniture from raw boxes/spheres or draw 3 fake cubes on a 2D canvas.",
       "polarity": "dark-band",
-      "interactionModel": "Pointer drag rotates the 3D scene with smooth damping; 2-3 tactile mode toggle pills visibly morph scene objects, lighting, and live state metrics.",
-      "fallbackRule": "Honor prefers-reduced-motion by pausing idle rotation while keeping mode toggles and pointer drag responsive."
+      "interactionModel": "2-3 tactile mode toggle pills visibly switch real visual scenes, lighting/atmosphere, or live telemetry views with smooth damped state transitions.",
+      "fallbackRule": "Honor prefers-reduced-motion by pausing ambient motion while keeping mode toggles and interactive controls responsive."
     },
     "experiencePatterns": [
       {
@@ -23,41 +23,47 @@
       },
       {
         "id": "peeking-hotspot-carousel",
-        "name": "Peeking Media Carousel + Pinned Hotspots",
-        "summary": "Rounded showcase cards with peeking neighbor cards, interactive '+' hotspot markers pinned over visual focal points, and a synced caption switcher.",
-        "implementationHint": "Position accessible <button aria-label='Inspect ...'> hotspots with percentage coordinates over photography or 3D renders; update caption panel on click."
+        "name": "Peeking Media Carousel + Single Restrained Labeled Hotspot",
+        "summary": "Rounded showcase cards that preserve peeking neighbor edges on BOTH desktop (~74%) and 390px mobile (~80%-84% active width), with at most 1 crisp labeled pill hotspot per visible photo (e.g. 'Garden design +') anchored with a subtle dot and stem.",
+        "implementationHint": "Never scatter 2+ giant unlabeled '+' circles or instructional 'Tap any + marker...' pills over photos. For compact pins on touch screens, expand the transparent hit-area via ::after (inset: -10px) instead of bloating the visible circle to 40px."
       },
       {
         "id": "interactive-configurator-modal",
         "name": "Multi-Step Configurator / Qualification Modal",
         "summary": "Replace dead bottom CTA banners with an interactive visual option-card modal that updates a live summary and syncs with the showcase state.",
         "implementationHint": "Use native <dialog> or focus-trapped modal with visual selectable cards, step indicator, Escape close, and return-focus handling."
+      },
+      {
+        "id": "mobile-art-direction",
+        "name": "Dedicated 390px Mobile Art Direction & Adaptive Header",
+        "summary": "Intentional 390px composition: peeking carousel preserves neighbor edges (~80%-84% width), balanced centered or full-width hero CTAs (zero uneven left-stacked buttons), zero clipped captions, and translucent glass or polarity-adapting sticky header over dark contrast bands.",
+        "implementationHint": "Use backdrop-filter: blur(14px) with translucent tint or IntersectionObserver polarity classes on sticky headers; test 390x844 explicitly."
       }
     ],
     "sections": [
       {
         "id": "nav",
-        "name": "Quiet Utility Header",
-        "grid": "Single row, max 4 links, 64px height, tactile icon-paired CTA pill",
-        "purpose": "Immediate orientation with optional Replay intro trigger",
-        "antiClicheRule": "Never cram announcement bars, search boxes, or 8+ links into a marketing nav.",
-        "elements": ["Wordmark", "3 concise links", "Tactile pill CTA with 16px SVG icon"]
+        "name": "Quiet Adaptive Header",
+        "grid": "Single row, max 4 links, 64px height, standalone wordmark or clean custom SVG mark, tactile icon-paired CTA pill, translucent blur or scroll-aware polarity over dark bands",
+        "purpose": "Immediate orientation without harsh white seams over dark sections",
+        "antiClicheRule": "Never trap the brand mark inside a generic bordered square icon box; never cram announcement bars or 8+ links into a marketing nav.",
+        "elements": ["Standalone wordmark/mark", "3 concise links", "Tactile pill CTA with 16px SVG icon"]
       },
       {
         "id": "hero",
         "name": "Monumental Typographic Split + Interactive Stage",
-        "grid": "6 columns open display typography / 6 columns contrasting dark studio stage housing an interactive 3D/canvas centerpiece with mode toggles",
+        "grid": "6 columns open display typography / 6 columns contrasting dark studio stage housing an honest interactive centerpiece with mode toggles (clean full-width/balanced CTA composition on 390px mobile)",
         "purpose": "Establish unmistakable visual hierarchy and tactile proof above the fold",
-        "antiClicheRule": "No timid 40px headline, no floating pill badge above H1, no dead static CSS bar chart.",
-        "elements": ["Monumental H1 (64px-96px)", "Tight 48ch lead copy", "Tactile icon-paired pill CTA + configurator trigger", "Drag-to-rotate 3D/canvas stage + 3 live mode pills"]
+        "antiClicheRule": "No timid 40px headline, no boxed monochrome fake Google review pills (use authentic 4-color Google G SVG + #FBBC05 gold stars without a stiff box), no 3-cube 2D canvas.",
+        "elements": ["Authentic platform proof (optional)", "Monumental H1 (64px-96px)", "Tight 48ch lead copy", "Tactile icon-paired pill CTA + configurator trigger", "Honest interactive centerpiece + 3 live mode pills"]
       },
       {
         "id": "hotspot-showcase",
-        "name": "Contrasting Polarity Band + Peeking Hotspot Carousel",
-        "grid": "Full-bleed contrasting surface (var(--contrast-bg)) with peeking rounded visual cards and interactive '+' hotspot markers",
-        "purpose": "Create visual climax via polarity shift and tactile visual exploration",
-        "antiClicheRule": "Ban the 4-column single-metric stat strip directly under the hero.",
-        "elements": ["Interactive hotspot markers pinned to visuals", "Synced detail/review switcher", "Peeking prev/next visual cards"]
+        "name": "Contrasting Polarity Band + Peeking Carousel",
+        "grid": "Full-bleed contrasting surface (var(--contrast-bg)) with peeking rounded visual cards (preserving neighbor peek on 390px mobile) and at most 1 labeled hotspot pill per photo",
+        "purpose": "Create visual climax via polarity shift and restrained visual exploration",
+        "antiClicheRule": "Ban 2+ unlabeled '+' circles over photos, instructional 'Tap any +' pills, and 4-column single-metric stat strips.",
+        "elements": ["Single labeled hotspot pill (e.g. 'Stonework +') with delicate dot/stem", "Synced detail switcher", "Peeking prev/next visual cards on desktop & mobile"]
       },
       {
         "id": "narrative-spread",
@@ -78,10 +84,11 @@
     ],
     "avoid": [
       "Dead static HTML pages with zero motion, zero hover physics, and no visual centerpiece",
-      "Centered purple gradient hero or floating 3D blobs",
-      "4-column single-metric stat strip directly below the hero",
-      "01-04 numbered capability rows or repeated ALL-CAPS eyebrow labels",
-      "Wrapping every section and paragraph in uniform 1px bordered boxes"
+      "Toy procedural Three.js trees/buildings/furniture or 3 fake cubes drawn on a 2D canvas",
+      "Scattering 2+ unlabeled '+' circles or instructional 'Tap any +' pills over photography",
+      "Trapping header logos inside generic rounded-square boxes or rendering Google Reviews without the real 4-color G SVG and #FBBC05 gold stars",
+      "Collapsing peeking carousels to plain full-width boxes on 390px mobile or running a harsh opaque white sticky header over dark bands",
+      "Centered purple gradient hero, 4-column stat strips, 01-04 numbered rows, or repeated ALL-CAPS eyebrows"
     ],
     "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"border-b border-[var(--border)]\">\n    <div class=\"mx-auto flex h-16 max-w-[1260px] items-center justify-between px-6 lg:px-12\">\n      <a href=\"/\" class=\"font-mono text-sm font-semibold tracking-tight\">Brand</a>\n      <nav class=\"flex items-center gap-7 text-sm text-[var(--muted)]\">\n        <a href=\"#stage\" class=\"transition-colors hover:text-[var(--ink)]\">Showcase</a>\n        <a href=\"#craft\" class=\"transition-colors hover:text-[var(--ink)]\">Architecture</a>\n        <button data-open-configurator class=\"inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-sm transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97]\"><span>Configure</span><svg class=\"h-4 w-4\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button>\n      </nav>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto grid max-w-[1260px] grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:px-12\">\n      <div class=\"lg:col-span-6\">\n        <h1 class=\"font-[var(--font-display)] text-6xl leading-[0.96] tracking-[-0.03em] lg:text-7xl\">Commanding display headline with unmistakable craft.</h1>\n        <p class=\"mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--muted)]\">Concrete value statement backed by a real interactive visual stage rather than static claims.</p>\n        <div class=\"mt-8 flex flex-wrap items-center gap-4\">\n          <button data-open-configurator class=\"inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-fg)] transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97]\"><span>Launch interactive setup</span><svg class=\"h-4 w-4\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button>\n          <a href=\"#craft\" class=\"inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-5 py-3 text-sm font-medium transition-colors hover:border-[var(--ink)]\">Explore architecture</a>\n        </div>\n      </div>\n      <div id=\"stage\" class=\"overflow-hidden rounded-2xl bg-[var(--contrast-bg)] text-[var(--contrast-ink)] lg:col-span-6\">\n        <canvas id=\"scene-3d\" class=\"block h-[360px] w-full cursor-grab active:cursor-grabbing\" width=\"600\" height=\"360\"></canvas>\n        <div class=\"flex items-center justify-between border-t border-[var(--contrast-border)] px-5 py-3.5\">\n          <div class=\"flex gap-2\" role=\"tablist\"><button data-mode=\"a\" class=\"rounded-full bg-[var(--contrast-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--contrast-bg)] transition-transform active:scale-95\">Mode A</button><button data-mode=\"b\" class=\"rounded-full border border-[var(--contrast-border)] px-3.5 py-1.5 text-xs transition-colors hover:border-[var(--contrast-ink)]\">Mode B</button></div>\n          <span class=\"font-mono text-xs text-[var(--contrast-muted)]\">Drag to orbit</span>\n        </div>\n      </div>\n    </section>\n    <section id=\"craft\" class=\"bg-[var(--surface-alt)] py-20\">\n      <div class=\"mx-auto grid max-w-[1260px] grid-cols-1 gap-12 px-6 lg:grid-cols-12 lg:px-12\">\n        <div class=\"lg:col-span-5\"><h2 class=\"font-[var(--font-display)] text-4xl leading-tight tracking-tight\">Built for real physical feedback, not flat boxes.</h2></div>\n        <div class=\"space-y-8 lg:col-span-6 lg:col-start-7\">\n          <div class=\"max-w-[58ch]\"><h3 class=\"text-lg font-semibold\">Interactive depth</h3><p class=\"mt-2 text-sm leading-relaxed text-[var(--muted)]\">Replace dead illustrations with live WebGL/canvas scenes or hotspot-annotated photography that responds to every click.</p></div>\n        </div>\n      </div>\n    </section>\n  </main>\n</div>"
   },
@@ -94,11 +101,11 @@
     "aboveTheFoldRule": "Commanding H1 (>= 60px), tactile primary pill CTA, and the top of a real interactive canvas/product stage above 900px.",
     "interactiveCenterpiece": {
       "id": "peeking-hotspot-carousel",
-      "name": "Interactive Workspace + Pinned Hotspots",
-      "libraryHint": "Interactive product canvas or high-res UI frame with clickable '+' hotspots and synced state tabs",
+      "name": "Interactive Workspace + Restrained Labeled Hotspot",
+      "libraryHint": "Interactive product telemetry canvas or high-res UI frame with synced state tabs and at most 1 crisp labeled annotation pill per view (never 3 fake 2D cubes)",
       "polarity": "dark-band",
-      "interactionModel": "Clicking mode toggles or pinned '+' hotspots morphs live state, highlights workflows, and updates technical specs inline.",
-      "fallbackRule": "Ensure every hotspot is keyboard-focusable (<button>) and works without motion under prefers-reduced-motion."
+      "interactionModel": "Clicking mode toggles or a labeled feature callout morphs live telemetry curves, highlights workflows, and updates technical specs inline.",
+      "fallbackRule": "Ensure every control is keyboard-focusable (<button>) and works without motion under prefers-reduced-motion."
     },
     "experiencePatterns": [
       {

@@ -241,9 +241,10 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     implementationRules: [
       `Load fonts via: ${chosen.style.typography.googleFontsUrl}`,
       `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}).`,
-      `Polarity contrast: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}).`,
+      `Polarity contrast: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}). Use translucent backdrop-filter blur or scroll-aware polarity on sticky headers over dark bands.`,
       `Tactile primary CTA (${chosen.style.tactileButton.shape}): ${chosen.style.tactileButton.iconSpec} Press scale: ${chosen.style.tactileButton.pressScale}.`,
-      `Enforce ${chosen.style.spacing.containerMax} max container width with zero horizontal overflow.`,
+      `Honest centerpiece & craft: Use real .glb/Spline models, bespoke high-res photography, or abstract WebGL/telemetry visuals (never raw Three.js box/sphere trees or 3-cube 2D canvases). Use authentic brand SVGs (4-color Google G + #FBBC05 stars), clean standalone header marks, and at most 1 labeled hotspot pill per photo.`,
+      `Enforce ${chosen.style.spacing.containerMax} max container width with intentional 390px mobile art direction and zero horizontal overflow.`,
       ...chosen.style.antiPatterns.map((rule) => `Avoid: ${rule}`),
     ],
   };

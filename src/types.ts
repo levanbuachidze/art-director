@@ -176,6 +176,9 @@ export type AuditCategory =
   | "media-richness"
   | "motion-craft"
   | "visual-rhythm"
+  | "overlay-clutter"
+  | "brand-craft"
+  | "mobile-craft"
   | "alignment"
   | "hierarchy"
   | "style-drift";

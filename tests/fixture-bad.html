@@ -14,6 +14,9 @@
       line-height: 1.5;
     }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       height: 64px;
       padding: 0 48px;
       background: #ffffff;
@@ -23,10 +26,24 @@
       justify-content: space-between;
     }
     .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
       font-size: 18px;
       letter-spacing: -0.02em;
       color: #1e293b;
+      text-decoration: none;
+    }
+    .boxed-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     nav {
       display: flex;
@@ -209,7 +226,14 @@
 </head>
 <body>
   <header>
-    <div class="brand">NovaFlow AI</div>
+    <a href="/" class="brand">
+      <span class="boxed-logo" id="generic-logo-box">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="12" stroke="#334155" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span>NovaFlow AI</span>
+    </a>
     <nav>
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
@@ -278,7 +302,17 @@
 
   <section style="min-height: 460px; max-width: 1200px; margin: 0 auto; padding: 32px; background: #f8fafc;">
     <h2 style="font-size: 24px;">Flat Band One</h2>
-    <p>Same flat page background with zero polarity contrast.</p>
+    <p id="clipped-caption" style="height: 22px; overflow: hidden; max-width: 240px;">This caption is intentionally clipped vertically inside a rigid fixed-height box on narrow mobile viewports so lines vanish.</p>
+    <div id="fake-google-proof" style="margin-top: 16px; display: inline-flex; gap: 8px; align-items: center;">
+      <span id="green-stars" style="color: #16a34a;">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+      <span>5.0 Google Reviews</span>
+    </div>
+    <div style="position: relative; width: 320px; height: 200px; margin-top: 16px;">
+      <img id="cluttered-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Crect width='320' height='200' fill='%23334155'/%3E%3C/svg%3E" width="320" height="200" alt="Sample courtyard scene" />
+      <button type="button" aria-label="Pin 1" style="position:absolute;top:40px;left:60px;width:40px;height:40px;border-radius:9999px;background:#0f172a;color:#fff;border:none;">+</button>
+      <button type="button" aria-label="Pin 2" style="position:absolute;top:90px;left:180px;width:40px;height:40px;border-radius:9999px;background:#0f172a;color:#fff;border:none;">+</button>
+      <span id="helper-clutter" style="position:absolute;bottom:10px;left:10px;background:#0f172a;color:#fff;font-size:11px;padding:4px 8px;border-radius:9999px;">Tap any + marker to inspect</span>
+    </div>
   </section>
   <section style="min-height: 460px; max-width: 1200px; margin: 0 auto; padding: 32px; background: #f8fafc;">
     <h2 style="font-size: 24px;">Flat Band Two</h2>

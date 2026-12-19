@@ -35,6 +35,9 @@ const CATEGORY_SCORE_CAPS: Record<AuditCategory, number> = {
   "media-richness": 10,
   "motion-craft": 15,
   "visual-rhythm": 10,
+  "overlay-clutter": 15,
+  "brand-craft": 12,
+  "mobile-craft": 15,
   "style-drift": 15,
 };
 
@@ -740,6 +743,8 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           if (contrastCount >= 24) break;
           if (!hasDirectText(el)) continue;
           if (el.getAttribute("aria-hidden") === "true") continue;
+          const rawText = (el.textContent ?? "").trim();
+          if (/^[★☆\s]+$/.test(rawText)) continue;
           const style = window.getComputedStyle(el);
           if (style.backgroundImage && style.backgroundImage !== "none") continue;
 
@@ -791,6 +796,14 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           const inFooterOrMeta = el.closest("footer") !== null || el.tagName.toLowerCase() === "a";
 
           if (isTouchViewport) {
+            const isCompactOverlayPin =
+              Math.max(r.width, r.height) <= 38 &&
+              (window.getComputedStyle(el).position === "absolute" ||
+                el.closest("figure, [data-media], .media, .carousel, .slide") !== null);
+            const touchFix = isCompactOverlayPin
+              ? `Keep pin visually compact and expand transparent touch hit-area with position: relative; and ::after { content: ""; position: absolute; inset: -8px; } on ${buildSelector(el)}.`
+              : `Set min-width: 40px; min-height: 40px; padding: 8px; on ${buildSelector(el)}.`;
+
             if (minDim < 36) {
               tapReported += 1;
               issues.push({
@@ -800,7 +813,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
                 selector: buildSelector(el),
                 message: `Undersized touch target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px on touch viewports)`,
                 details: `Touch targets under 36px-40px cause frequent mis-taps on mobile and tablet.`,
-                suggestedFix: `Set min-width: 40px; min-height: 40px; padding: 8px; on ${buildSelector(el)}.`,
+                suggestedFix: touchFix,
                 rect: toRect(r),
               });
             } else if (minDim < 40) {
@@ -812,7 +825,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
                 selector: buildSelector(el),
                 message: `Small touch target (${Math.round(r.width)}x${Math.round(r.height)}px, recommended >= 40x40px on touch viewports)`,
                 details: `Increase touch padding to >= 40x40px for comfortable mobile ergonomics.`,
-                suggestedFix: `Add min-height: 40px; min-width: 40px; padding-inline: 12px; to ${buildSelector(el)}.`,
+                suggestedFix: touchFix,
                 rect: toRect(r),
               });
             }
@@ -908,7 +921,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         // 5c. Eyebrow Spam Detector (> 3 small uppercase tracked labels in main content)
         const eyebrowEls: Element[] = [];
         for (const el of allElements) {
-          if (el.closest("header, nav, footer, table, code, pre")) continue;
+          if (el.closest("header, nav, footer, table, code, pre, svg")) continue;
           const tag = el.tagName.toLowerCase();
           if (["button", "a", "input", "select", "th", "td", "code", "pre", "h1"].includes(tag)) {
             continue;
@@ -1360,11 +1373,49 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
           if (complianceSpec.allowedFonts.length > 0) {
             const approvedLower = complianceSpec.allowedFonts.map((f) => f.toLowerCase());
-            const genericFallbacks = new Set([
+            const loadedLower = new Set(Array.from(loadedFontsSet).map((f) => f.toLowerCase()));
+
+            const classifyFont = (fontName: string, fullStack = ""): "serif" | "sans" | "mono" => {
+              const lower = fontName.toLowerCase();
+              if (
+                /mono|code|consolas|menlo|courier/.test(lower) ||
+                /\bmonospace\b/i.test(fullStack)
+              ) {
+                return "mono";
+              }
+              if (
+                /serif|garamond|playfair|newsreader|fraunces|lora|merriweather|baskerville|bodoni|caslon|editorial|georgia|times/.test(
+                  lower,
+                ) ||
+                (/(^|,)\s*serif\s*(,|$)/i.test(fullStack) && !/sans-serif/i.test(fullStack))
+              ) {
+                return "serif";
+              }
+              return "sans";
+            };
+
+            const expectedDisplayCat = classifyFont(complianceSpec.allowedFonts[0] ?? "");
+            const expectedBodyCat = classifyFont(
+              complianceSpec.allowedFonts[1] ?? complianceSpec.allowedFonts[0] ?? "",
+            );
+            const expectedMonoCat = "mono";
+
+            const systemHardDefaults = new Set([
+              "arial",
+              "times new roman",
+              "times",
+              "georgia",
+              "tahoma",
+              "verdana",
+              "comic sans ms",
+            ]);
+            const overusedGenericFonts = new Set(["inter", "roboto", "open sans"]);
+            const neutralPlatformFallbacks = new Set([
               "system-ui",
               "-apple-system",
               "blinkmacsystemfont",
               "segoe ui",
+              "segoe ui variable display",
               "sans-serif",
               "serif",
               "monospace",
@@ -1374,8 +1425,31 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               "consolas",
               "cascadia code",
               "menlo",
-              "georgia",
-              "times new roman",
+            ]);
+            const knownExpressiveWebfonts = new Set([
+              "instrument serif",
+              "cormorant garamond",
+              "playfair display",
+              "newsreader",
+              "fraunces",
+              "editorial new",
+              "libre baskerville",
+              "dm serif display",
+              "source serif 4",
+              "plus jakarta sans",
+              "space grotesk",
+              "archivo",
+              "ibm plex sans",
+              "ibm plex mono",
+              "jetbrains mono",
+              "berkeley mono",
+              "dm sans",
+              "manrope",
+              "satoshi",
+              "geist",
+              "geist mono",
+              "syne",
+              "outfit",
             ]);
 
             const fontCheckEls = Array.from(
@@ -1385,32 +1459,60 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             const reportedBadFonts = new Set<string>();
             for (const el of fontCheckEls) {
               if (reportedBadFonts.size >= 2) break;
-              const primary = window
-                .getComputedStyle(el)
-                .fontFamily.split(",")[0]
-                ?.replace(/["']/g, "")
-                .trim();
+              const fullStack = window.getComputedStyle(el).fontFamily;
+              const primary = fullStack.split(",")[0]?.replace(/["']/g, "").trim();
               if (!primary) continue;
               const lower = primary.toLowerCase();
-              if (approvedLower.includes(lower) || genericFallbacks.has(lower)) continue;
-              if (reportedBadFonts.has(lower)) continue;
+              if (approvedLower.includes(lower) || reportedBadFonts.has(lower)) continue;
+
+              const isHeading = /^h[1-3]$/i.test(el.tagName);
+              const isMonoEl = el.tagName.toLowerCase() === "code";
+              const expectedCat = isMonoEl
+                ? expectedMonoCat
+                : isHeading
+                  ? expectedDisplayCat
+                  : expectedBodyCat;
+              const actualCat = classifyFont(primary, fullStack);
+
+              // Allow neutral platform fallbacks on body/UI copy, but flag system defaults (Arial/Times/Georgia) or generic Inter/Roboto on expressive display headings
+              if (neutralPlatformFallbacks.has(lower)) {
+                if (!isHeading) continue;
+                if (expectedDisplayCat === "sans") continue;
+              }
+
+              // Smart font-class tolerance: accept loaded or expressive webfonts that match the style's intended typographic category
+              const isExpressiveOrLoaded =
+                loadedLower.has(lower) || knownExpressiveWebfonts.has(lower);
+              if (
+                isExpressiveOrLoaded &&
+                !systemHardDefaults.has(lower) &&
+                !overusedGenericFonts.has(lower) &&
+                actualCat === expectedCat
+              ) {
+                continue;
+              }
 
               reportedBadFonts.add(lower);
-              const fallbackTarget =
-                el.tagName.toLowerCase() === "code"
-                  ? complianceSpec.allowedFonts[2] ?? complianceSpec.allowedFonts[0]
-                  : /^h[1-3]$/i.test(el.tagName)
-                    ? complianceSpec.allowedFonts[0]
-                    : complianceSpec.allowedFonts[1] ?? complianceSpec.allowedFonts[0];
+              const fallbackTarget = isMonoEl
+                ? complianceSpec.allowedFonts[2] ?? complianceSpec.allowedFonts[0]
+                : isHeading
+                  ? complianceSpec.allowedFonts[0]
+                  : complianceSpec.allowedFonts[1] ?? complianceSpec.allowedFonts[0];
+
+              const reasonNote = systemHardDefaults.has(lower)
+                ? `System default "${primary}" undermines ${complianceSpec.styleName} typography`
+                : overusedGenericFonts.has(lower)
+                  ? `Overused generic font "${primary}" weakens ${complianceSpec.styleName} character`
+                  : `Font "${primary}" (${actualCat}) breaks ${complianceSpec.styleName} ${expectedCat} typography`;
 
               issues.push({
                 id: nextId("drift"),
                 severity: "warning",
                 category: "style-drift",
                 selector: buildSelector(el),
-                message: `Unapproved font "${primary}" violates ${complianceSpec.styleName} typography`,
-                details: `Allowed fonts: ${complianceSpec.allowedFonts.join(", ")}.`,
-                suggestedFix: `Set font-family: "${fallbackTarget}", system-ui, sans-serif; on ${buildSelector(el)}.`,
+                message: reasonNote,
+                details: `Expected ${expectedCat} font (e.g. ${fallbackTarget}) for ${complianceSpec.styleName}.`,
+                suggestedFix: `Set font-family: "${fallbackTarget}", ${expectedCat === "serif" ? "Georgia, serif" : "system-ui, sans-serif"}; on ${buildSelector(el)}.`,
                 rect: toRect(el.getBoundingClientRect()),
               });
             }
@@ -1609,6 +1711,265 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             details: `Tall landing pages without a contrasting dark/light polarity or tonal band feel monotonous.`,
             suggestedFix: `Add at least one full-bleed contrasting showcase band (var(--contrast-bg) or var(--surface-alt)) to create a focal climax.`,
           });
+        }
+
+        // 10b2. Hotspot & Photo Overlay Clutter (v0.6)
+        const mediaEls = Array.from(document.querySelectorAll("img, video, canvas")).filter((el) => {
+          if (!isVisible(el)) return false;
+          const r = el.getBoundingClientRect();
+          return r.width >= 200 && r.height >= 140;
+        });
+
+        let overlayClutterReported = 0;
+        const overlayBtns = Array.from(document.querySelectorAll('button, [role="button"]')).filter(
+          (el) => isVisible(el) && el.closest("header, nav") === null,
+        );
+
+        for (const media of mediaEls) {
+          if (overlayClutterReported >= 2) break;
+          const mr = media.getBoundingClientRect();
+          const mediaArea = mr.width * mr.height;
+          if (mediaArea <= 0) continue;
+
+          const overlappingBtns = overlayBtns.filter((btn) => {
+            if (btn.contains(media) || media.contains(btn)) return false;
+            const br = btn.getBoundingClientRect();
+            const cx = br.left + br.width / 2;
+            const cy = br.top + br.height / 2;
+            return cx >= mr.left && cx <= mr.right && cy >= mr.top && cy <= mr.bottom;
+          });
+
+          const symbolOnlyPins = overlappingBtns.filter((btn) => {
+            const t = (btn.textContent ?? "").replace(/\s+/g, "").trim();
+            return t.length === 0 || /^[+•·i×x?]$/i.test(t);
+          });
+
+          if (symbolOnlyPins.length >= 2) {
+            overlayClutterReported += 1;
+            issues.push({
+              id: nextId("overlay"),
+              severity: "warning",
+              category: "overlay-clutter",
+              selector: buildSelector(media),
+              message: `Hotspot clutter: ${symbolOnlyPins.length} unlabeled symbol pins overlaid on ${buildSelector(media)} (max 1 labeled pill)`,
+              details: `Scattering multiple unlabeled '+' pins obscures photography, especially on mobile.`,
+              suggestedFix: `Use at most 1 crisp labeled pill per photo (e.g. "Stonework +") and expand touch hit-areas invisibly via ::after { inset: -8px } instead of bloating circles.`,
+              rect: toRect(mr),
+            });
+          } else if (overlappingBtns.length > 0) {
+            const totalOverlayArea = overlappingBtns.reduce((acc, btn) => {
+              const br = btn.getBoundingClientRect();
+              return acc + br.width * br.height;
+            }, 0);
+            const pct = Math.round((totalOverlayArea / mediaArea) * 100);
+            if (pct > 6) {
+              overlayClutterReported += 1;
+              issues.push({
+                id: nextId("overlay"),
+                severity: "warning",
+                category: "overlay-clutter",
+                selector: buildSelector(media),
+                message: `Oversized photo overlay buttons obstruct ${pct}% of ${buildSelector(media)} (max 6%)`,
+                details: `Large overlaid buttons compete with and obscure the focal photograph.`,
+                suggestedFix: `Move controls outside the media frame or keep at most 1 compact labeled pill.`,
+                rect: toRect(mr),
+              });
+            }
+          }
+
+          // Instructional meta-clutter overlaid on or inside media wrapper
+          const mediaParent = media.parentElement;
+          if (mediaParent) {
+            const helperCandidates = Array.from(mediaParent.querySelectorAll("span, p, div")).filter(
+              (el) => isVisible(el) && hasDirectText(el),
+            );
+            for (const helper of helperCandidates) {
+              const txt = (helper.textContent ?? "").trim();
+              const match = txt.match(/\b(tap any|click any marker|click to explore|click pins)\b/i);
+              if (match) {
+                issues.push({
+                  id: nextId("overlay"),
+                  severity: "warning",
+                  category: "overlay-clutter",
+                  selector: buildSelector(helper),
+                  message: `Instructional meta-clutter overlaid on media ("${match[0]}")`,
+                  details: `Helper pills explaining how to click markers clutter editorial photography.`,
+                  suggestedFix: `Remove "${txt.slice(0, 42)}" and make the single labeled hotspot self-evident.`,
+                  rect: toRect(helper.getBoundingClientRect()),
+                });
+                break;
+              }
+            }
+          }
+        }
+
+        // 10b3. Brand Trust & Header Logo Craft (v0.6)
+        let brandIssueReported = 0;
+        const trustCandidates = Array.from(
+          document.querySelectorAll("a, div, p, section, aside"),
+        ).filter((el) => {
+          if (!isVisible(el)) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width > 540 || r.height > 150) return false;
+          const txt = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+          return (
+            txt.length >= 8 &&
+            txt.length <= 160 &&
+            /\b(google|trustpilot)\b/i.test(txt) &&
+            /(\breviews?\b|\brating\b|★|\b[45]\.\d\b)/i.test(txt)
+          );
+        });
+
+        const specificTrustBlocks = trustCandidates.filter(
+          (el) => !trustCandidates.some((other) => other !== el && el.contains(other)),
+        );
+
+        for (const block of specificTrustBlocks.slice(0, 2)) {
+          if (brandIssueReported >= 2) break;
+          const txt = (block.textContent ?? "").replace(/\s+/g, " ").trim();
+          const hasBrandVisual = block.querySelector("svg, img") !== null;
+          if (!hasBrandVisual) {
+            brandIssueReported += 1;
+            issues.push({
+              id: nextId("brand"),
+              severity: "warning",
+              category: "brand-craft",
+              selector: buildSelector(block),
+              message: `Unbranded third-party rating block ("${txt.slice(0, 36)}") lacks an authentic brand SVG mark`,
+              details: `Plain-text platform claims look synthetic compared to authentic inline brand marks.`,
+              suggestedFix: `Add the authentic inline SVG brand mark (e.g. 4-color Google G SVG + #FBBC05 gold stars) without trapping it in a stiff bordered box.`,
+              rect: toRect(block.getBoundingClientRect()),
+            });
+            continue;
+          }
+
+          if (/\bgoogle\b/i.test(txt) && txt.includes("★")) {
+            const starHolder =
+              Array.from(block.querySelectorAll("span, div")).find(
+                (n) => hasDirectText(n) && (n.textContent ?? "").includes("★"),
+              ) ?? block;
+            const starRgb = parseColor(window.getComputedStyle(starHolder).color);
+            if (starRgb) {
+              const [h, s] = rgbToHsl(starRgb.r, starRgb.g, starRgb.b);
+              const isWarmGold = h >= 28 && h <= 60 && s >= 45;
+              if (!isWarmGold) {
+                brandIssueReported += 1;
+                issues.push({
+                  id: nextId("brand"),
+                  severity: "warning",
+                  category: "brand-craft",
+                  selector: buildSelector(starHolder),
+                  message: `Google rating stars use off-brand monochrome color (${toHex(starRgb)}) instead of authentic gold (#FBBC05)`,
+                  details: `Mismatched green/gray stars break visual trust on Google Reviews proof.`,
+                  suggestedFix: `Set star color to #FBBC05 and pair with the authentic 4-color Google G inline SVG.`,
+                  rect: toRect(starHolder.getBoundingClientRect()),
+                });
+              }
+            }
+          }
+        }
+
+        // Boxed app-icon header logo detector
+        const headerBrandLink = Array.from(document.querySelectorAll("header a")).find(isVisible);
+        if (headerBrandLink) {
+          const boxedMark = Array.from(headerBrandLink.querySelectorAll("span, div")).find((box) => {
+            if (!isVisible(box) || box.querySelector("svg") === null) return false;
+            const br = box.getBoundingClientRect();
+            if (br.width < 22 || br.width > 48 || br.height < 22 || br.height > 48) return false;
+            if (Math.abs(br.width - br.height) > 6) return false;
+            const bs = window.getComputedStyle(box);
+            const rad = parseFloat(bs.borderRadius) || 0;
+            if (rad < 4 || rad >= 999) return false;
+            const hasBorder = parseFloat(bs.borderTopWidth) > 0 && bs.borderTopStyle !== "none";
+            const bg = parseColor(bs.backgroundColor);
+            const hasFill = bg !== null && bg.a >= 0.4;
+            return hasBorder || hasFill;
+          });
+
+          if (boxedMark) {
+            issues.push({
+              id: nextId("brand"),
+              severity: "warning",
+              category: "brand-craft",
+              selector: buildSelector(boxedMark),
+              message: `Generic boxed app-icon header logo detected in ${buildSelector(headerBrandLink)}`,
+              details: `Trapping a small generic icon inside a rounded square makes a brand header look like a boilerplate template.`,
+              suggestedFix: `Replace the boxed square icon in ${buildSelector(headerBrandLink)} with a clean standalone typographic wordmark or minimal unboxed custom SVG mark.`,
+              rect: toRect(boxedMark.getBoundingClientRect()),
+            });
+          }
+        }
+
+        // 10b4. Mobile Text Clipping & Sticky Header Polarity Seam (v0.6)
+        if (viewportW <= 480) {
+          let clippedReported = 0;
+          const textBlocks = Array.from(
+            document.querySelectorAll("p, h1, h2, h3, h4, figcaption, span, div"),
+          ).filter((el) => isVisible(el) && hasDirectText(el));
+
+          for (const el of textBlocks) {
+            if (clippedReported >= 2) break;
+            const s = window.getComputedStyle(el);
+            const hidesOverflow = s.overflowY === "hidden" || s.overflowY === "clip";
+            if (!hidesOverflow) continue;
+            const clamp = s.getPropertyValue("-webkit-line-clamp").trim();
+            if ((clamp && clamp !== "none") || s.textOverflow === "ellipsis") continue;
+            if (el.clientHeight >= 14 && el.scrollHeight > el.clientHeight + 4) {
+              clippedReported += 1;
+              issues.push({
+                id: nextId("mobile"),
+                severity: "warning",
+                category: "mobile-craft",
+                selector: buildSelector(el),
+                message: `Clipped mobile text on ${buildSelector(el)} (scrollHeight=${el.scrollHeight}px > clientHeight=${el.clientHeight}px)`,
+                details: `Fixed height + overflow:hidden truncates copy on 390px mobile viewports.`,
+                suggestedFix: `Remove fixed height / overflow: hidden (use min-height or auto height) on ${buildSelector(el)}.`,
+                rect: toRect(el.getBoundingClientRect()),
+              });
+            }
+          }
+        }
+
+        const stickyHeader = Array.from(document.querySelectorAll('header, [role="banner"]')).find(
+          (el) => {
+            if (!isVisible(el)) return false;
+            const s = window.getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return (
+              (s.position === "sticky" || s.position === "fixed") &&
+              r.top <= 4 &&
+              r.height >= 40 &&
+              r.height <= 120
+            );
+          },
+        );
+        if (stickyHeader) {
+          const hs = window.getComputedStyle(stickyHeader);
+          const hr = stickyHeader.getBoundingClientRect();
+          const hBg = parseColor(hs.backgroundColor);
+          const hasBackdrop =
+            (hs.backdropFilter && hs.backdropFilter !== "none") ||
+            (hs.getPropertyValue("-webkit-backdrop-filter") &&
+              hs.getPropertyValue("-webkit-backdrop-filter") !== "none");
+          if (hBg && hBg.a >= 0.92 && relativeLuminance(hBg) > 0.78 && !hasBackdrop) {
+            const belowEl = document.elementFromPoint(
+              Math.round(viewportW / 2),
+              Math.min(viewportH - 10, Math.round(hr.bottom + 24)),
+            );
+            const belowBg = belowEl ? getEffectiveBg(belowEl) : null;
+            if (belowBg && relativeLuminance(belowBg) < 0.22) {
+              issues.push({
+                id: nextId("mobile"),
+                severity: "warning",
+                category: "mobile-craft",
+                selector: buildSelector(stickyHeader),
+                message: `Harsh solid light sticky header (${toHex(hBg)}) clashes over dark section (${toHex(belowBg)}) without glass translucency`,
+                details: `An opaque white sticky bar creates an abrupt seam over dark contrast bands.`,
+                suggestedFix: `Use translucent background with backdrop-filter: blur(14px); or scroll-aware polarity classes on ${buildSelector(stickyHeader)}.`,
+                rect: toRect(hr),
+              });
+            }
+          }
         }
 
         // Interactive Controls & Reduced-Motion Awareness
