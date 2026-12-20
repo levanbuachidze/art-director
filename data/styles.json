@@ -63,35 +63,35 @@
         "keywords": ["editorial", "studio", "design", "notes", "monochrome", "minimal", "startup", "agency", "writing"]
       },
       {
-        "id": "warm-ember",
-        "name": "Warm Ember",
-        "accent": "#E56B38",
+        "id": "warm-ochre",
+        "name": "Warm Ochre",
+        "accent": "#B45309",
         "accentText": "#FFFFFF",
-        "glowRgba": "rgba(229, 107, 56, 0.09)",
+        "glowRgba": "rgba(180, 83, 9, 0.08)",
         "keywords": ["ai", "research", "knowledge", "copilot", "agent", "assistant", "productivity", "workspace"]
       },
       {
-        "id": "deep-forest",
-        "name": "Deep Forest",
-        "accent": "#15803D",
+        "id": "botanical-forest",
+        "name": "Botanical Forest",
+        "accent": "#166534",
         "accentText": "#FFFFFF",
-        "glowRgba": "rgba(21, 128, 61, 0.09)",
+        "glowRgba": "rgba(22, 101, 52, 0.08)",
         "keywords": ["fintech", "treasury", "finance", "banking", "payments", "accounting", "billing", "ledger"]
       },
       {
-        "id": "warm-terracotta",
-        "name": "Warm Terracotta",
-        "accent": "#C85A32",
+        "id": "kiln-rust",
+        "name": "Kiln Rust",
+        "accent": "#9A3412",
         "accentText": "#FFFFFF",
-        "glowRgba": "rgba(200, 90, 50, 0.09)",
+        "glowRgba": "rgba(154, 52, 18, 0.08)",
         "keywords": ["consumer", "commerce", "ecommerce", "retail", "social", "travel", "food", "lifestyle"]
       },
       {
-        "id": "cobalt-ink",
-        "name": "Cobalt Ink",
-        "accent": "#1D4ED8",
+        "id": "archival-navy",
+        "name": "Archival Navy",
+        "accent": "#1E40AF",
         "accentText": "#FFFFFF",
-        "glowRgba": "rgba(29, 78, 216, 0.09)",
+        "glowRgba": "rgba(30, 64, 175, 0.08)",
         "keywords": ["developer", "telemetry", "api", "cloud", "analytics", "infrastructure", "database", "devtools"]
       }
     ],
@@ -136,8 +136,8 @@
   {
     "id": "obsidian-minimal",
     "name": "Obsidian Minimal",
-    "tagline": "Unified atmospheric dark graphite canvas, full-width luminous HTML app stage, frosted specular borders, and restrained indigo-slate precision (Linear/Raycast/Cursor caliber).",
-    "domains": ["ai", "saas", "startup", "workspace", "copilot", "productivity", "app", "developer-tools", "b2b"],
+    "tagline": "Unified atmospheric obsidian canvas, crisp architectural ivory (#F4F5F7) primary CTAs, restrained <=14% domain light washes, and machined graphite surfaces.",
+    "domains": ["ai", "saas", "startup", "workspace", "copilot", "productivity", "app", "developer-tools", "b2b", "cloud", "hosting", "infrastructure"],
     "tones": ["dark", "minimal", "modern", "atmospheric", "clean", "startup"],
     "mode": "dark",
     "palette": {
@@ -147,10 +147,10 @@
       "text": "#F4F5F7",
       "textMuted": "#8E95A2",
       "border": "#232732",
-      "accent": "#5E6AD2",
-      "accentText": "#FFFFFF",
+      "accent": "#7C86E8",
+      "accentText": "#090A0D",
       "danger": "#F87171",
-      "success": "#10B981"
+      "success": "#6EE7B7"
     },
     "contrastBand": {
       "bg": "#111318",
@@ -158,75 +158,75 @@
       "ink": "#F4F5F7",
       "muted": "#8E95A2",
       "border": "#262B38",
-      "rule": "Maintain ONE unified atmospheric obsidian polarity across the hero and full-width interactive product stage—step surfaces softly via subtle graphite luminance and top specular lips rather than harsh polarity cuts."
+      "rule": "Maintain ONE unified atmospheric obsidian polarity across the hero and showcase bands; anchor sections with living canvas light-fields, bespoke visual media, and top specular hairlines instead of flat empty black voids."
     },
     "tactileButton": {
       "shape": "pill",
       "iconSpec": "16px Lucide/Phosphor icon (stroke-width: 1.75), optically aligned with gap: 8px.",
-      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48), 0 10px 26px rgba(94, 106, 210, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);",
+      "hoverCss": "transform: translateY(-1px); background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.50), 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.95);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #6F7BE0 0%, #5E6AD2 100%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(94, 106, 210, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
-      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #FFFFFF 0%, #F4F5F7 100%); color: #090A0D; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(12px); color: #F4F5F7; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
     },
     "surfaceCraft": {
-      "ambientGlow": "radial-gradient(60% 42% at 50% 0%, rgba(94, 106, 210, 0.14), transparent 70%)",
+      "ambientGlow": "radial-gradient(60% 42% at 50% 0%, rgba(124, 134, 232, 0.13), transparent 70%)",
       "glassPanelCss": "background: rgba(17, 19, 24, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);",
-      "tonalElevation": "Layer deep obsidian (#090A0D -> #111318 -> #171A21) with crisp 1px top specular highlights and one restrained ambient radial backlight behind the full-width app window.",
-      "concentricRadiusRule": "Pair 22px outer app window corners with 14px inner panes and 9999px segmented pills (outer = inner + padding).",
-      "oklchNote": "Deep obsidian oklch(0.14 0.008 265), elevated graphite oklch(0.18 0.01 265), ivory ink oklch(0.965 0.004 265)."
+      "tonalElevation": "Layer deep obsidian (#090A0D -> #111318 -> #171A21) with living atmospheric canvas texture, crisp 1px top specular highlights, and bespoke visual media rather than sterile text-only log boxes.",
+      "concentricRadiusRule": "Pair 22px outer stage/bento corners with 14px inner frames and 9999px pill controls (outer = inner + padding).",
+      "oklchNote": "Deep obsidian oklch(0.14 0.008 265), elevated graphite oklch(0.18 0.01 265), architectural ivory CTA oklch(0.965 0.004 265)."
     },
     "motionSignature": {
       "activePillCss": "Fluid sliding pill switcher inside dark segmented controls using machined elevated graphite (#232836) instead of harsh solid white (220ms cubic-bezier(0.22, 1, 0.36, 1)).",
       "staggerEntranceCss": "360ms upward settle (translateY(12px) -> 0) with prefers-reduced-motion bypass.",
-      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75) paired with authentic brand ecosystem SVGs (simple-icons) for Discord, Telegram, Slack, GitHub, Stripe, Node, Docker."
     },
     "activeTabTokens": {
       "trackBg": "#14171F",
       "activeBg": "#232836",
       "activeInk": "#F4F5F7",
       "activeShadow": "0 2px 6px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-      "rule": "Inside dark recessed tracks (#14171F), use machined elevated graphite (#232836) with top specular lip and crisp #F4F5F7 text—never a blinding solid #FFFFFF block; reserve solid ivory strictly for a single high-priority CTA."
+      "rule": "Inside dark recessed tracks (#14171F), use machined elevated graphite (#232836) with top specular lip and crisp #F4F5F7 text; reserve crisp ivory (#F4F5F7) strictly for primary CTA pill buttons."
     },
     "accentPool": [
       {
-        "id": "mineral-cyan",
-        "name": "Mineral Cyan",
-        "accent": "#22B8CF",
+        "id": "silver-ice",
+        "name": "Silver Ice",
+        "accent": "#A3B3C6",
         "accentText": "#090A0D",
-        "glowRgba": "rgba(34, 184, 207, 0.14)",
-        "keywords": ["telemetry", "observability", "monitoring", "database", "analytics", "cloud", "data", "streaming", "metrics"]
+        "glowRgba": "rgba(163, 179, 198, 0.11)",
+        "keywords": ["telemetry", "observability", "monitoring", "database", "analytics", "cloud", "data", "streaming", "metrics", "hosting", "server", "infra"]
       },
       {
-        "id": "electric-slate",
-        "name": "Electric Slate",
-        "accent": "#5E6AD2",
-        "accentText": "#FFFFFF",
-        "glowRgba": "rgba(94, 106, 210, 0.14)",
-        "keywords": ["devtools", "infrastructure", "api", "cli", "sdk", "issue", "git", "ci", "engineering"]
+        "id": "indigo-mist",
+        "name": "Indigo Mist",
+        "accent": "#7C86E8",
+        "accentText": "#090A0D",
+        "glowRgba": "rgba(124, 134, 232, 0.13)",
+        "keywords": ["devtools", "infrastructure", "api", "cli", "sdk", "issue", "git", "ci", "engineering", "platform"]
       },
       {
-        "id": "warm-ember",
-        "name": "Warm Ember",
-        "accent": "#E56B38",
-        "accentText": "#FFFFFF",
-        "glowRgba": "rgba(229, 107, 56, 0.14)",
+        "id": "ember-amber",
+        "name": "Ember Amber",
+        "accent": "#E07A5F",
+        "accentText": "#090A0D",
+        "glowRgba": "rgba(224, 122, 95, 0.13)",
         "keywords": ["ai", "research", "knowledge", "copilot", "agent", "assistant", "writing", "notes", "synthesis"]
       },
       {
-        "id": "architectural-emerald",
-        "name": "Architectural Emerald",
-        "accent": "#10B981",
+        "id": "muted-sage",
+        "name": "Muted Sage",
+        "accent": "#6EE7B7",
         "accentText": "#090A0D",
-        "glowRgba": "rgba(16, 185, 129, 0.14)",
+        "glowRgba": "rgba(110, 231, 183, 0.11)",
         "keywords": ["fintech", "treasury", "finance", "billing", "payments", "security", "compliance", "productivity", "workflow"]
       },
       {
-        "id": "quiet-ivory",
-        "name": "Quiet Ivory",
-        "accent": "#F4F5F7",
+        "id": "sand-gold",
+        "name": "Sand Gold",
+        "accent": "#D4A373",
         "accentText": "#090A0D",
-        "glowRgba": "rgba(244, 245, 247, 0.08)",
-        "keywords": ["minimal", "monochrome", "studio", "editorial", "design", "workspace"]
+        "glowRgba": "rgba(212, 163, 115, 0.11)",
+        "keywords": ["minimal", "monochrome", "studio", "editorial", "design", "workspace", "creative"]
       }
     ],
     "typography": {
@@ -256,15 +256,15 @@
       "philosophy": "Fluid, low-glare studio motion with crisp interactive app transitions and zero effect circus."
     },
     "antiPatterns": [
-      "No generic Tailwind #2563EB blue, neon purple/pink rainbow glows, or harsh white-to-black polarity jumps",
-      "No miniature hand-coded inline SVG flowcharts inside cramped side cards",
-      "No cliché LLM persona names (Maya Chen, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp)",
-      "No 4-column stat strips, 01-04 indexed lists, or placebo buttons"
+      "No glowing neon cyan (#22B8CF), neon lime, or magenta primary CTA button fills on dark backgrounds",
+      "No text-only coded fake dashboard/log boxes used as the sole hero visual with zero real imagery, video, or living canvas media",
+      "No plain gray text pills where real brand ecosystem SVGs belong (Discord, Telegram, Slack, GitHub, Stripe, Docker)",
+      "No cliché LLM persona names (Maya Chen, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp), 4-column stat strips, or placebo buttons"
     ],
     "signatureDetails": [
-      "Unified #090A0D -> #111318 atmospheric obsidian world with one subtle radial backlight behind the full-width app window",
-      "Full-width 1160px interactive HTML/CSS application stage with >= 12px legible product UI and concentric 22px frame",
-      "Tactile specular indigo-slate (#5E6AD2) or monochrome ivory pills with 0.97 press detent"
+      "Crisp architectural ivory (#F4F5F7 bg / #090A0D ink) primary pill CTAs with top specular highlight and zero neon halo",
+      "Restrained domain accents reserved strictly for <= 14% ambient light washes, active hairlines, chart lines, and 6px-8px status dots",
+      "Living <LivingAtmosphereCanvas /> depth paired with bespoke visual artwork, looping media, or visual Bento cards"
     ]
   },
   {

@@ -1,7 +1,7 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "1.1.1",
-  "description": "Domain-adaptive tactile design systems, drop-in TSX craft primitives, live URL token extraction, anti-cliche layout archetypes, and Playwright visual + functional UX auditing for coding agents.",
+  "version": "1.2.0",
+  "description": "Visual-first design systems, living canvas and Bento TSX primitives, live URL token extraction, and Playwright visual + functional UX auditing for coding agents.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

@@ -158,6 +158,7 @@ export interface LayoutBlueprint {
   gridSystem: string;
   aboveTheFoldRule: string;
   contextGates?: string[];
+  visualMediaPlan?: string[];
   interactiveCenterpiece: InteractiveCenterpiece;
   experiencePatterns: ExperiencePattern[];
   sections: LayoutSection[];
@@ -233,6 +234,14 @@ export interface CraftKitTsxPrimitives {
   SlidingSegmentedControl: string;
   TactileSwitch: string;
   AppStageFrame: string;
+  LivingAtmosphereCanvas: string;
+  VisualBentoCard: string;
+}
+
+export interface CraftMediaBlueprint {
+  heroVisualTiers: string[];
+  brandEcosystemIcons: string;
+  sectionMediaRule: string;
 }
 
 export interface GetCraftKitInput {
@@ -250,6 +259,7 @@ export interface GetCraftKitResult {
   recommendedByRole: Partial<Record<CraftKitRole, CraftLibrary[]>>;
   installCommands: string[];
   tsxPrimitives: CraftKitTsxPrimitives;
+  mediaBlueprint: CraftMediaBlueprint;
   recipes: CraftKitRecipes;
   craftBudget: CraftBudget;
 }
@@ -263,6 +273,7 @@ export interface GetLayoutResult {
   interactiveCenterpiece: InteractiveCenterpiece;
   experiencePatterns: ExperiencePattern[];
   contextGates: string[];
+  visualMediaPlan: string[];
   doNotInclude: string[];
 }
 

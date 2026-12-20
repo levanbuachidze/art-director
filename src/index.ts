@@ -330,6 +330,7 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
           })),
           installCommands: result.installCommands,
           tsxPrimitives: result.tsxPrimitives,
+          mediaBlueprint: result.mediaBlueprint,
           craftBudget: result.craftBudget,
           recipes: result.recipes,
         }
@@ -373,7 +374,7 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "1.1.0",
+    version: "1.2.0",
   });
 
   server.registerTool(
@@ -381,7 +382,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic, domain-adaptive minimalist tactile design system (including tactile-minimal & obsidian-minimal with adaptive brand accent pools and calm machined-graphite dark segmented tabs), rounded concentric radii, 3D specular primary + frosted secondary button recipes, surfaceCraft ambient/glass tokens, motionSignature, domain-tailored doNotInclude bans, and stack-aware token output.",
+        "Select a deterministic design system (including tactile-minimal light and obsidian-minimal dark with crisp architectural ivory #F4F5F7 primary CTAs, restrained domain accent pools, and machined-graphite #232836 dark segmented tabs), rounded concentric radii, button/surface CSS, domain doNotInclude bans, and stack-aware token output.",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -446,7 +447,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Compositional Archetype Blueprint",
       description:
-        "Return a bold, anti-wireframe compositional archetype (hardware-cinema, editorial-poster, studio-split-asymmetric, saas, docs, portfolio, ecommerce, dashboard) with strict contextGates, domain-tailored doNotInclude bans, interactiveCenterpiece spec, wireframe, and copy-ready Tailwind skeleton.",
+        "Return a visual-first compositional archetype (visual-cinema-hero, bento-craft-showcase, editorial-media-split, hardware-cinema, editorial-poster, product-stage-unified, saas, docs, portfolio, ecommerce, dashboard) with visualMediaPlan, contextGates, domain doNotInclude bans, interactiveCenterpiece, wireframe, and copy-ready Tailwind skeleton.",
       inputSchema: {
         pageType: z
           .string()
@@ -472,7 +473,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Domain-Routed UI Craft Kit & Drop-In TSX Primitives",
       description:
-        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal modern UI/motion libraries, verified npm/CLI installCommands, 3 copy-ready drop-in React/TSX tactile primitives (SlidingSegmentedControl with machined-graphite dark active tab, TactileSwitch, AppStageFrame), polarity-aware CSS recipes, and a strict Anti-Circus Craft Budget.",
+        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal UI/motion libraries, verified npm/CLI installCommands, 5 drop-in React/TSX primitives (SlidingSegmentedControl, TactileSwitch, AppStageFrame, LivingAtmosphereCanvas, VisualBentoCard), mediaBlueprint (hero visual tiers + authentic brand ecosystem SVG icon guidance), polarity-aware CSS recipes, and restraint budget.",
       inputSchema: {
         query: z
           .string()
@@ -493,9 +494,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_ui",
     {
-      title: "Audit Rendered UI Hygiene, Functional UX Integrity & Full-Page Craft",
+      title: "Audit Rendered UI Hygiene, Visual Media Richness & Functional UX",
       description:
-        "Audit a URL or local HTML file in headless Chromium for technical hygiene, functional UX integrity (placebo/no-op buttons, dead href='#', Escape modal dismissal, keyboard :focus-visible rings), cramped small-text negative tracking (<= 18px), cookie-cutter lower-page 3-column card grid fatigue (layout-balance), Effect Circus Guard, sharp/flat primary CTA depth, concentric radii, duplicate section photography (media-reuse), LLM copy clichés (copy-slop), unreadable miniature SVG diagrams, shipping metadata/favicon, mobile nav/framing, live :hover physics, smart styleId compliance, and a 5-point Red-Team Art-Direction Gate.",
+        "Audit a URL or local HTML file in headless Chromium for real visual media presence (catching zero-media coded log-box sites), garish neon CTA fills on dark canvases, functional UX probes (placebo/no-op buttons, dead href='#', Escape modal dismissal, keyboard :focus-visible rings), cramped small-text negative tracking (<= 18px), cookie-cutter lower-page card grid rhythm, concentric radii, unreadable miniature SVG diagrams, shipping metadata/favicon, mobile nav/framing, live :hover physics, smart styleId compliance, and a 5-point visual critique checklist.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z

@@ -1,39 +1,39 @@
 ---
 name: art-director
-description: Minimalist tactile craft director, domain-adaptive palette & TSX primitive orchestrator, and browser-verified functional UX integrity auditor for coding agents.
+description: Visual-first design system, living canvas and Bento primitive router, and live Playwright UX auditor for coding agents.
 ---
 
-# art-director v1.1 — Minimalist Tactile Craft & Functional UX Integrity
+# art-director v1.2: Visual-First Craft & Functional UX Audits
 
-Clean, modern product UI (Linear, Raycast, Arc, Apple, Stripe, Amie) looks effortless **and** actually works—never bloated, never sterile, zero Linear-clone monoculture, zero effect circus, zero placebo buttons. A `100/100` hygiene score is **NOT** art-direction approval; execute this 5-step studio loop on desktop (`1440x900`) and mobile (`390x844`).
+**A coded dark box full of monospace logs is NOT visual design.** Clean software interfaces (Linear, Raycast, Apple, Stripe, Amie) pair disciplined typography and restrained color with genuine visual craft and verified interactive behavior. A `100/100` hygiene score is NOT art-direction approval; execute this 5-step loop on desktop (`1440x900`) and mobile (`390x844`).
 
-## Step 1: Lock Domain-Adaptive Tokens, Archetype & Drop-In TSX Primitives
-1. Call `pick_style` (`tactile-minimal` for warm light startups/editorial/design/fintech tools, `obsidian-minimal` for dark atmospheric AI/developer apps, `anodized-hardware` for flagship hardware, `organic-studio` for studios) or `extract_style` (from a live reference URL). Both `tactile-minimal` and `obsidian-minimal` dynamically pick a distinct brand accent from their domain-adaptive pool—never force every SaaS app into a `#5E6AD2` Linear clone or Tailwind `#2563EB` blue.
-2. Call `get_layout` (`product-stage-unified` for SaaS/AI apps, `hardware-cinema`, `editorial-poster`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) and obey every `doNotInclude` and `contextGates` ban.
-3. Call `get_craft_kit` with your product/domain query to get the **top 3–4 domain-matched libraries**, verified `installCommands`, and **3 drop-in React/TSX primitives** (`SlidingSegmentedControl`, `TactileSwitch`, `AppStageFrame`) plus your **Anti-Circus Craft Budget**. Actually install (`npm install motion lucide-react`) and copy/adapt `tsxPrimitives` instead of falling back to static hand-coded Tailwind `div`s.
+## Step 1: Lock Tokens, Visual Archetype & Craft Kit
+1. Call `pick_style` (`tactile-minimal` for warm light startups/editorial/fintech, `obsidian-minimal` for dark atmospheric software, `anodized-hardware` for flagship hardware, `organic-studio` for studios) or `extract_style` (from a reference URL).
+2. Call `get_layout` (`visual-cinema-hero`, `bento-craft-showcase`, `editorial-media-split`, `hardware-cinema`, `editorial-poster`, `product-stage-unified`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) and follow every `visualMediaPlan`, `contextGates`, and `doNotInclude` ban. Do NOT collapse every tech/cloud/infra page into a coded fake dashboard box.
+3. Call `get_craft_kit` to get ONLY the **top 3 to 4 matched libraries**, verified `installCommands`, `mediaBlueprint`, and **5 copy-ready TSX primitives** (`LivingAtmosphereCanvas`, `VisualBentoCard`, `SlidingSegmentedControl`, `TactileSwitch`, `AppStageFrame`).
 
-## Step 2: The Tactile Minimal Formula ("Not Too Much, Not Too Less")
-- **Unified Polarity & Full-Width Product Stage**: Pick ONE cohesive canvas world across the hero and main showcase—either calm warm ivory (`#FAF9F6` -> `#FFFFFF`) OR deep atmospheric obsidian (`#090A0D` -> `#111318`)—with a full-width (`max-w-[1160px]`) real interactive HTML/CSS `[data-hero-stage]` application window. Never paste a black right-hand widget box onto a white hero followed by a hard cut into a black band.
-- **Calm Dark-Mode Segmented Controls**: Inside dark recessed tracks (`#14171F`), use **machined elevated graphite (`#232836` with `inset 0 1px 0 rgba(255,255,255,0.12)`)** + crisp `#F4F5F7` text for active tabs—never blinding solid `#FFFFFF` blocks inside dark rails. Reserve solid ivory pills strictly for one high-priority action.
-- **Typography Tracking Discipline & Lower-Page Rhythm**: Restrict tight negative display tracking (`-0.03em` to `-0.05em`) strictly to large display headlines (`>= 32px`); keep `<= 18px` UI titles, buttons, and row labels at `normal` (or `>= -0.01em`) so letters never collide. Down the full page, alternate section rhythms (full-width stage -> open borderless asymmetric spread -> structured hairline ledger/pricing)—never stack 3+ consecutive 3-column boxed card grids.
-- **Soft Rounded Concentric Geometry & Tactile 3D Buttons**: Default to `9999px` pill or `12px–14px` rounded buttons and `18px–24px` squircle containers (`outer = inner + padding`). Primary CTAs use a tonal gradient + `1px` top inner specular edge (`inset 0 1px 0 rgba(255,255,255,0.22)`) + soft layered shadow + `-1px` hover lift + `active:scale-[0.97]`. Secondary CTAs use frosted glass (`backdrop-filter: blur(12px)`). Standardize icons on `Lucide` or `Phosphor` (`16px–18px`, `stroke-width: 1.75`, `gap: 8px`).
-- **Anti-Circus Budget & Authentic Shipping Polish**: `maxAmbientEffects: 1`, `maxInteractiveShowcases: 1` per viewport, `maxAccentColors: 1`. Ban miniature inline SVG flowcharts (`< 9px` text), cliché LLM names (`Maya Chen`, `Elena Rostova`, `Sarah Jenkins`, `Alex Rivera`, `Northstar Logistics`, `Acme Corp`), LLM slogans (`"Two X. One Y."`, `"shaped by"`, `"quiet light"`, `"tailored to"`), dot-chained eyebrows, and default `vite.svg` / `Vite + React` metadata. Keep optional Web Audio micro-clicks user-gesture-gated (`gain <= 0.04`), mutable, and disabled under `prefers-reduced-motion`.
+## Step 2: Visual-First Art Direction Rules
+- **Real Visual Media Required**: Every landing page MUST include genuine visual media beyond text-only divs: bespoke generated artwork/3D renders/photography or a looping WebM/MP4/GIF when appropriate, a living `<LivingAtmosphereCanvas />` atmospheric layer, `<VisualBentoCard />` visual storytelling cards, and crisp non-icon visual graphics. A text-only `[data-hero-stage]` log box with 0 images, 0 videos, and 0 canvases will fail `media-richness`.
+- **Dark-Mode Color Restraint**: On dark surfaces (`obsidian-minimal`), primary CTA pill buttons MUST be **crisp architectural ivory (`#F4F5F7` background, `#090A0D` ink, top specular lip, zero neon halo)** or deep tonal glass. NEVER use glowing neon cyan (`#22B8CF`), neon lime, or magenta fills on primary buttons. Reserve domain accents strictly for `<= 14%` ambient washes, subtle hairlines, small data strokes, and `6px-8px` status dots.
+- **Authentic Brand Ecosystem Marks**: Whenever referencing real platforms (Discord, Telegram, Slack, GitHub, Stripe, Linear, Node.js, Python, Go, Rust, Docker, React), render clean recognizable brand SVGs (`simple-icons` paths) paired with `lucide-react` (`16px-18px`, `strokeWidth={1.75}`) UI icons. Never render bare gray text pills for real brands.
+- **Calm Dark Tabs, Tracking & Lower-Page Rhythm**: Inside dark recessed tracks (`#14171F`), use machined elevated graphite (`#232836`) + `#F4F5F7` text for active tabs. Restrict negative display tracking (`-0.03em` to `-0.05em`) strictly to headlines `>= 32px` (never `<= 18px` UI titles). Alternate lower-page rhythms with visual Bento cards or open spreads instead of flat voids or 3+ consecutive identical 3-column card grids.
+- **Zero Em-Dashes & Clean Copy**: Never output em-dashes (`—`) or en-dashes (`–`) in copy or UI metadata. Ban miniature inline SVG flowcharts (`< 9px` text), cliché LLM names (`Maya Chen`, `Elena Rostova`, `Sarah Jenkins`, `Alex Rivera`, `Northstar Logistics`, `Acme Corp`), LLM slogans (`"Two X. One Y."`, `"shaped by"`, `"quiet light"`), and starter metadata (`vite.svg`, `Vite + React`, missing OpenGraph tags).
 
 ## Step 3: Functional UX Covenant (Zero Placebo UI)
-- **Zero placebo/no-op controls**: Every visible button, tab, switch, and trigger MUST cause a real observable state, DOM, scroll, or dialog change.
-- **Zero dead links**: Never ship bare `href="#"` or `javascript:void(0)` links.
-- **Keyboard & Dialog Discipline**: Every modal/drawer MUST close on `Escape` and return focus to its trigger; every interactive control MUST expose a visible `:focus-visible` ring.
-- **Real feedback & `390x844` mobile framing**: Preserve an accessible mobile menu trigger (`aria-expanded`) and keep the hero visual (`[data-hero-stage]` or media) above `y = 560px`.
+- Every visible button, tab, switch, and trigger MUST produce a real observable DOM, state, scroll, or dialog change.
+- Never ship bare `href="#"` or `javascript:void(0)` links.
+- Every modal/drawer MUST close on `Escape` and restore focus; every interactive control MUST keep a visible `:focus-visible` ring.
+- Preserve an accessible mobile menu trigger (`aria-expanded`) and keep the hero visual above `y = 560px` on `390x844`.
 
-## Step 4: Audit Full-Page Visual + Functional Hygiene (`check_ui`)
-Run `check_ui` with `styleId` on BOTH `desktop` (`1440x900`) and `mobile` (`390x844`), saving pristine previews via `cleanScreenshotPath` (captured before interactive probes, zero HUD). Fix all `ux-integrity`, `layout-balance`, `typography`, `ai-slop`, `copy-slop`, `media-reuse`, `motion-craft`, `alignment`, `mobile-craft`, `brand-craft`, `contrast`, and `accessibility` issues until `Technical Hygiene >= 95/100` (`0` errors, `0` regressions).
+## Step 4: Audit Visual Media + Functional Hygiene (`check_ui`)
+Run `check_ui` with `styleId` on BOTH `desktop` (`1440x900`) and `mobile` (`390x844`), saving pristine previews via `cleanScreenshotPath`. Fix all `media-richness`, `ux-integrity`, `layout-balance`, `typography`, `ai-slop`, `copy-slop`, `media-reuse`, `motion-craft`, `alignment`, `mobile-craft`, `brand-craft`, `contrast`, and `accessibility` issues until `Technical Hygiene >= 95/100` (`0` errors, `0` regressions).
 
-## Step 5: Mandatory 5-Point Red-Team Rejection Pass
-Inspect both clean screenshots and actively reject your design if ANY fail: (1) Feels like a generic wireframe or Linear clone? (2) Any cargo-cult widget or effect circus? (3) Hero visual weak or buried on desktop/mobile? (4) Cookie-cutter lower-page card grids, cramped small-text tracking, or repeated photos? (5) Copy sounds LLM-generated or any control feels dead? Polish once and re-verify.
+## Step 5: Mandatory 5-Point Visual Critique Pass
+Inspect both clean screenshots honestly and reject your build if ANY fail: (1) Looks like a coded log box or dark crypto template? (2) Zero real visual media or flat sterile lower sections? (3) Hero visual weak or buried on desktop/mobile? (4) Bare gray text pills where brand SVGs belong or repeated 3-column grids? (5) Copy sounds synthetic or any control feels dead? Polish once and re-verify.
 
 ## CLI Equivalent
 ```bash
-npx -y @levanbuachidze/art-director --craft-kit "AI research workspace" --style obsidian-minimal --json
-npx -y @levanbuachidze/art-director --check <url> --viewport desktop --style tactile-minimal --clean-out ./desktop.png --compact
-npx -y @levanbuachidze/art-director --check <url> --viewport mobile --style tactile-minimal --clean-out ./mobile.png --compact
+npx -y @levanbuachidze/art-director --craft-kit "cloud container hosting" --style obsidian-minimal --json
+npx -y @levanbuachidze/art-director --check <url> --viewport desktop --style obsidian-minimal --clean-out ./desktop.png --compact
+npx -y @levanbuachidze/art-director --check <url> --viewport mobile --style obsidian-minimal --clean-out ./mobile.png --compact
 ```

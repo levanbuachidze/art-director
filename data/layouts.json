@@ -1,5 +1,221 @@
 [
   {
+    "id": "visual-cinema-hero",
+    "name": "Visual Cinema Hero + Bento Media Showcase",
+    "pageType": "landing",
+    "keywords": ["cloud", "hosting", "deploy", "infra", "infrastructure", "edge", "compute", "network", "security", "launch", "ai", "model", "video", "cinema", "3d", "spatial", "devtools", "containers", "orchestration", "rook"],
+    "summary": "Full-bleed atmospheric hero anchored by bespoke generated artwork, looping video/GIF, or a living interactive WebGL/Canvas shader scene behind a crisp editorial lockup, followed by visual Bento cards instead of text-only coded dashboard boxes.",
+    "gridSystem": "Full-bleed 92svh atmospheric visual hero + 12-column asymmetric Bento grid (28px gutter, max-width 1240px) pairing bespoke media tiles with crisp 2-line copy.",
+    "aboveTheFoldRule": "Render a real visual centerpiece (generated artwork/3D render, looping video, or living <canvas> light-field/shader >= 240x160) visibly inside the first desktop (1440x900) and mobile (390x844, y < 560px) viewports alongside a balanced H1 and crisp ivory/carbon primary pill CTA.",
+    "contextGates": [
+      "Ban text-only coded fake dashboard / monospace log-table boxes as the sole hero visual: the hero MUST showcase real visual craft (bespoke art/3D render, looping video/GIF, photography, or living interactive Canvas/WebGL visual).",
+      "Dark-mode CTA restraint: use crisp architectural ivory (#F4F5F7 bg / #090A0D ink) or deep tonal glass for primary buttons; never glowing neon cyan, lime, or magenta CTA pills.",
+      "Real brand ecosystem marks: render authentic crisp brand SVGs (Discord, Telegram, Slack, GitHub, Docker, Node.js, Python, Stripe) instead of bare gray text pills.",
+      "Google Reviews / star ratings: BANNED on cloud, infrastructure, AI, and developer software."
+    ],
+    "visualMediaPlan": [
+      "Hero visual: 1 bespoke high-craft 3D/editorial artwork render, looping WebM/MP4 product film, or active <LivingAtmosphereCanvas /> + focal visual centerpiece matching the canvas palette.",
+      "Lower visual Bento grid: 3 to 4 asymmetric <VisualBentoCard /> panels where each card pairs a distinct visual artifact (cropped artwork, mini animated canvas, brand integration SVG cluster, or real chart) with 2 lines of copy.",
+      "Ecosystem strip: authentic inline SVG brand marks (e.g. GitHub, Docker, Discord, Telegram, Stripe) paired with 16px Lucide icons."
+    ],
+    "interactiveCenterpiece": {
+      "id": "living-cinema-stage",
+      "name": "Bespoke Visual Art / Looping Video + Living Atmosphere Canvas",
+      "libraryHint": "Pair bespoke generated art/3D/video with <LivingAtmosphereCanvas /> (pure React + HTML5 canvas with prefers-reduced-motion static fallback) and 1 focused interactive mode toggle.",
+      "polarity": "full-bleed",
+      "interactionModel": "Mode toggles subtly shift visual stage state, artwork focus, or region topology while keeping motion smooth and calm.",
+      "fallbackRule": "Honor prefers-reduced-motion by rendering a static high-craft canvas frame and pausing looping background video."
+    },
+    "experiencePatterns": [
+      {
+        "id": "visual-cinema-opener",
+        "name": "Full-Bleed Visual Centerpiece + Architectural Ivory CTA",
+        "summary": "Let bespoke visual art or living shader atmosphere command immediate visual weight instead of opening with a boxed monospace log viewer.",
+        "implementationHint": "Mount <LivingAtmosphereCanvas /> at low opacity behind bespoke hero media, keep primary CTA crisp ivory (#F4F5F7) on dark or carbon (#111214) on light."
+      },
+      {
+        "id": "visual-bento-rhythm",
+        "name": "Asymmetric Visual Bento Cards + Ecosystem Brand Marks",
+        "summary": "Replace flat void lower sections with 2-col + 3-col <VisualBentoCard /> blocks mixing media, real brand SVGs, and tight narrative copy.",
+        "implementationHint": "Avoid repeating identical 3-column text-only card grids across consecutive sections; give every Bento tile its own distinct visual anchor."
+      }
+    ],
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Translucent Adaptive Header",
+        "grid": "62px frosted sticky row, standalone wordmark left, 3 concise links, crisp ivory/carbon pill CTA, accessible mobile menu button",
+        "purpose": "Quiet navigation over full-bleed atmospheric media",
+        "antiClicheRule": "Never trap the brand mark in a boxed square icon; always expose an accessible mobile menu trigger.",
+        "elements": ["Standalone wordmark", "3 concise links", "Crisp primary pill CTA", "Mobile menu button (aria-expanded)"]
+      },
+      {
+        "id": "cinema-hero",
+        "name": "Full-Bleed Atmospheric Visual Hero",
+        "grid": "12-column editorial hero layered cleanly over living canvas atmosphere and bespoke hero visual/video/artwork",
+        "purpose": "Establish unmistakable visual identity and depth in the first viewport",
+        "antiClicheRule": "No neon-cyan glowing CTA fills, no coded fake log-table box as sole visual, no LLM brochure copy.",
+        "elements": ["Living canvas atmospheric backdrop", "Bespoke hero artwork/video/3D visual", "Balanced 2-line H1", "Crisp ivory/carbon primary CTA + frosted secondary"]
+      },
+      {
+        "id": "visual-bento",
+        "name": "Asymmetric Visual Bento Showcase",
+        "grid": "12-column Bento rhythm (7/5 + 4/4/4 or 5/7) mixing visual media tiles, brand ecosystem SVG marks, and 1 focused interactive preview",
+        "purpose": "Keep lower sections visually rich and prevent flat dark/light voids",
+        "antiClicheRule": "No bare gray text pills for real brands (Discord, Telegram, GitHub, Docker); no 4-stat strips or 01-04 lists.",
+        "elements": ["Visual Bento cards with media/artwork tops", "Authentic brand ecosystem SVG marks", "Focused interactive switch or mode preview"]
+      }
+    ],
+    "avoid": [
+      "Glowing neon cyan (#22B8CF), neon lime, or magenta CTA pills on dark backgrounds",
+      "Text-only coded fake dashboard / monospace log-table box as the sole hero visual (0 images, 0 video, 0 canvas)",
+      "Plain gray text pills where real brand SVG icons belong (Discord, Telegram, Slack, GitHub, Stripe, Docker)",
+      "Sterile flat black lower sections with zero visual depth, artwork, or media rhythm"
+    ],
+    "tailwindSkeleton": "<div class=\"relative min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-30 border-b border-[var(--border)]/70 bg-[var(--bg)]/75 backdrop-blur-lg\">\n    <div class=\"mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6\">\n      <a href=\"/\" class=\"font-[var(--font-display)] text-base font-bold tracking-tight\">Product</a>\n      <nav class=\"hidden items-center gap-7 text-sm text-[var(--muted)] md:flex\">\n        <a href=\"#showcase\" class=\"hover:text-[var(--ink)]\">Overview</a>\n        <a href=\"#ecosystem\" class=\"hover:text-[var(--ink)]\">Integrations</a>\n        <a href=\"#pricing\" class=\"hover:text-[var(--ink)]\">Pricing</a>\n      </nav>\n      <div class=\"flex items-center gap-3\">\n        <a href=\"#start\" class=\"inline-flex min-h-[38px] items-center gap-2 rounded-full bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-fg)] shadow-md transition-transform hover:-translate-y-0.5 active:scale-[0.97]\">Deploy</a>\n        <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n      </div>\n    </div>\n  </header>\n  <main>\n    <section class=\"relative overflow-hidden py-14 lg:py-20\">\n      <canvas aria-hidden=\"true\" class=\"pointer-events-none absolute inset-0 h-full w-full opacity-70\"></canvas>\n      <div class=\"relative z-10 mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12\">\n        <div class=\"lg:col-span-6\">\n          <h1 class=\"font-[var(--font-display)] text-5xl leading-[1.02] tracking-[-0.035em] [text-wrap:balance] lg:text-6xl\">Deploy isolated workloads in seconds.</h1>\n          <p class=\"mt-4 max-w-[46ch] text-base text-[var(--muted)]\">Global micro-VMs with zero cold starts, instant rollbacks, and native webhook routing.</p>\n          <div class=\"mt-7 flex flex-wrap gap-3\">\n            <button type=\"button\" class=\"inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--cta-bg)] px-6 text-sm font-semibold text-[var(--cta-fg)] shadow-lg transition-transform hover:-translate-y-0.5 active:scale-[0.97]\">Start deploying</button>\n            <a href=\"#showcase\" class=\"inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-5 text-sm font-medium backdrop-blur-md\">Explore architecture</a>\n          </div>\n        </div>\n        <div class=\"lg:col-span-6\">\n          <div data-hero-stage class=\"overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl\">\n            <img src=\"/images/hero-artwork.png\" alt=\"Bespoke architectural infrastructure artwork\" class=\"aspect-[16/10] w-full rounded-[14px] object-cover\" />\n          </div>\n        </div>\n      </div>\n    </section>\n    <section id=\"showcase\" class=\"mx-auto max-w-[1240px] px-6 py-16\">\n      <div class=\"grid grid-cols-1 gap-6 lg:grid-cols-12\">\n        <article class=\"overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] lg:col-span-7\"><img src=\"/images/bento-topology.png\" alt=\"Edge routing mesh visualization\" class=\"aspect-[16/9] w-full object-cover\" /><div class=\"p-6\"><h2 class=\"text-lg font-semibold\">Sub-30ms global routing</h2><p class=\"mt-1 text-sm text-[var(--muted)]\">Automatic anycast placement across 32 edge regions.</p></div></article>\n        <article class=\"overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] lg:col-span-5\"><div class=\"p-6\"><h2 class=\"text-lg font-semibold\">Native alerts</h2><p class=\"mt-1 text-sm text-[var(--muted)]\">Connect Discord, Telegram, Slack, and GitHub with real brand marks and signed webhooks.</p></div></article>\n      </div>\n    </section>\n  </main>\n</div>"
+  },
+  {
+    "id": "bento-craft-showcase",
+    "name": "Bento Craft Showcase (Visual Media + Brand Ecosystem)",
+    "pageType": "landing",
+    "keywords": ["consumer", "app", "startup", "productivity", "mobile", "creator", "creative", "social", "notes", "calendar", "design", "collab", "community", "bento", "ecosystem", "integrations", "bot", "discord", "slack", "telegram"],
+    "summary": "Crisp editorial hero paired with an asymmetric visual Bento grid (2-col + 3-col rhythm) mixing real artwork/photography, animated visual cards, authentic brand ecosystem SVG marks, and one focused tactile control.",
+    "gridSystem": "12-column asymmetric Bento showcase (24px gutter, max-width 1220px) alternating open hero typography with media-first Bento modules.",
+    "aboveTheFoldRule": "Balanced H1 + crisp tactile pill CTA above an asymmetric Bento preview whose top visual media tile (image, video, or active canvas) sits comfortably above the fold on desktop and above y=560px on mobile.",
+    "contextGates": [
+      "Visual-first Bento tiles: every hero and Bento showcase MUST include real visual media (bespoke artwork, photography, video/GIF, or active rendered canvas), never pure text-only boxes.",
+      "Authentic brand ecosystem SVGs: render recognizable vector marks for Discord, Telegram, Slack, GitHub, Apple, Stripe, Notion, or Figma instead of plain gray text pills.",
+      "Dark-mode CTA restraint: use crisp ivory (#F4F5F7) primary CTA on dark canvases or carbon (#111214) on light; ban neon cyan/lime/magenta CTA fills."
+    ],
+    "visualMediaPlan": [
+      "Hero visual anchor: bespoke editorial product render, looping GIF/MP4 micro-demo, or interactive <LivingAtmosphereCanvas /> stage inside the primary Bento feature tile.",
+      "Asymmetric Bento grid (7/5 + 4/4/4): combine 2+ unique visual media cards (<VisualBentoCard />), 1 authentic brand-icon ecosystem cluster, and 1 interactive tactile switch/segmented control.",
+      "Mobile framing: keep the first visual media tile visible above y=560px on 390x844 with an accessible header drawer button."
+    ],
+    "interactiveCenterpiece": {
+      "id": "bento-media-interactive",
+      "name": "Asymmetric Visual Bento Grid + Tactile Interactive Tile",
+      "libraryHint": "Compose <VisualBentoCard /> with bespoke generated visuals/video, authentic brand ecosystem SVGs, and 1 tactile <SlidingSegmentedControl /> or <TactileSwitch /> tile.",
+      "polarity": "light-band",
+      "interactionModel": "Users switch views or toggle live capabilities inside one focused Bento tile while neighboring tiles showcase bespoke visual media and integrations.",
+      "fallbackRule": "Honor prefers-reduced-motion and preserve keyboard :focus-visible rings on every interactive tile."
+    },
+    "experiencePatterns": [
+      {
+        "id": "asymmetric-visual-bento",
+        "name": "7/5 + 4/4/4 Visual Bento Rhythm",
+        "summary": "Break away from uniform 3-card grids and fake log boxes by varying tile spans and anchoring each tile with a real visual artifact.",
+        "implementationHint": "Use concentric 22px outer / 14px inner media frames and subtle gradient fade masks under artwork."
+      },
+      {
+        "id": "authentic-brand-cluster",
+        "name": "Recognizable Ecosystem Brand SVG Cluster",
+        "summary": "Show real vector brand marks inside quiet tinted squircle chips instead of plain text tags.",
+        "implementationHint": "Pair crisp brand SVGs (Discord, Telegram, Slack, GitHub, Stripe) with 16px Lucide UI icons."
+      }
+    ],
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Quiet Frosted Header",
+        "grid": "60px translucent sticky header, standalone wordmark, 3 concise links, crisp primary pill CTA, mobile menu button",
+        "purpose": "Clean entry with zero boxed icon logos",
+        "antiClicheRule": "Never hide mobile navigation without a drawer trigger.",
+        "elements": ["Standalone wordmark", "3 concise links", "Crisp pill CTA", "Mobile menu button"]
+      },
+      {
+        "id": "hero-bento",
+        "name": "Editorial Hero + Asymmetric Visual Bento Stage",
+        "grid": "Concise balanced headline + single CTA row above a 12-column 7/5 visual Bento pair (bespoke artwork/video tile + tactile control/brand ecosystem tile)",
+        "purpose": "Deliver immediate visual craft and product clarity without fake log tables",
+        "antiClicheRule": "No text-only log boxes, no glowing neon CTA pills, no generic placeholder names.",
+        "elements": ["Balanced H1", "1-line plainspoken summary", "Primary + frosted secondary pill", "7-col visual media tile + 5-col interactive/ecosystem tile"]
+      },
+      {
+        "id": "secondary-bento",
+        "name": "Varied Visual Feature Spread",
+        "grid": "Open borderless narrative header paired with 2-column or 5/7 visual media cards",
+        "purpose": "Avoid cookie-cutter 3-column text grids on lower sections",
+        "antiClicheRule": "Never stack 3 consecutive identical 3-column card grids.",
+        "elements": ["Asymmetric media cards", "Real brand ecosystem SVGs", "Compact colophon footer"]
+      }
+    ],
+    "avoid": [
+      "Coded fake dashboard / monospace log tables with zero real imagery or visual media",
+      "Bare gray text pills for real platforms (Discord, Telegram, Slack, GitHub, Stripe)",
+      "Stacking 3+ identical 3-column boxed card grids down lower sections",
+      "Glowing neon cyan, lime, or magenta CTA pills on dark canvases"
+    ],
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-30 border-b border-[var(--border)]/70 bg-[var(--bg)]/80 backdrop-blur-lg\">\n    <div class=\"mx-auto flex h-16 max-w-[1220px] items-center justify-between px-6\">\n      <a href=\"/\" class=\"font-[var(--font-display)] text-base font-bold tracking-tight\">Product</a>\n      <nav class=\"hidden items-center gap-7 text-sm text-[var(--muted)] md:flex\"><a href=\"#bento\">Product</a><a href=\"#integrations\">Integrations</a><a href=\"#pricing\">Pricing</a></nav>\n      <div class=\"flex items-center gap-3\">\n        <a href=\"#start\" class=\"inline-flex min-h-[38px] items-center rounded-full bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-fg)]\">Get started</a>\n        <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n      </div>\n    </div>\n  </header>\n  <main class=\"mx-auto max-w-[1220px] px-6 py-12\">\n    <div class=\"max-w-[680px]\">\n      <h1 class=\"font-[var(--font-display)] text-5xl leading-[1.03] tracking-[-0.035em] [text-wrap:balance] lg:text-6xl\">One calm surface for team schedules and updates.</h1>\n      <p class=\"mt-4 max-w-[50ch] text-base text-[var(--muted)]\">Sync calendars, docs, and alerts without noisy channels or fragmented tabs.</p>\n    </div>\n    <section id=\"bento\" data-hero-stage class=\"mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12\">\n      <article class=\"overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-2 lg:col-span-7\">\n        <img src=\"/images/bento-hero.png\" alt=\"Product visual showcase\" class=\"aspect-[16/10] w-full rounded-[14px] object-cover\" />\n      </article>\n      <article class=\"flex flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 lg:col-span-5\">\n        <div><h2 class=\"text-xl font-semibold\">Connected ecosystem</h2><p class=\"mt-2 text-sm text-[var(--muted)]\">Native hooks for Slack, Discord, GitHub, and Linear with authentic vector brand marks.</p></div>\n        <canvas class=\"mt-6 h-36 w-full rounded-[14px]\" width=\"420\" height=\"144\"></canvas>\n      </article>\n    </section>\n  </main>\n</div>"
+  },
+  {
+    "id": "editorial-media-split",
+    "name": "Editorial Media Split (55/45 Rich Visual Frame)",
+    "pageType": "landing",
+    "keywords": ["media", "brand", "fintech", "payments", "commerce", "marketplace", "health", "climate", "education", "publishing", "editorial-media", "story", "showcase", "treasury", "banking"],
+    "summary": "Asymmetric 55/45 editorial split pairing crisp balanced typography on one side with a rich media frame (bespoke 3D artwork, photography, looping video/GIF, or interactive shader canvas with subtle floating glass highlights) on the other, banning text-only terminal boxes.",
+    "gridSystem": "12-column asymmetric split (5.5fr editorial copy / 6.5fr rich visual media frame, max-width 1240px) followed by varied tonal media spreads.",
+    "aboveTheFoldRule": "Balanced H1 (>= 52px), concise grounded lead, crisp tactile primary CTA, and a genuine rich media frame (artwork/photo/video/active canvas) visible in the first desktop screen and above y=560px on 390x844 mobile.",
+    "contextGates": [
+      "Rich media frame required: the right-hand 6.5fr stage MUST contain real visual media (bespoke illustration/3D render, high-res photography, product video/GIF, or active rendered canvas), NEVER a coded fake log table.",
+      "Unified tonal harmony: avoid jarring white-left / pitch-black-right box contrast; keep floating glass highlights subtle and cohesive with the page canvas.",
+      "Unique visuals per section: never reuse the hero visual in lower sections."
+    ],
+    "visualMediaPlan": [
+      "Hero visual (6.5fr): bespoke 3D/editorial illustration, high-res photograph, looping MP4/GIF demo, or active rendered <canvas> stage with 1 subtle frosted glass readout overlay.",
+      "Lower section rhythm: alternate open borderless editorial narrative with a contrasting visual media spread or interactive tier ledger.",
+      "Ecosystem trust: clean monochrome customer/integration SVG marks rather than text pills."
+    ],
+    "interactiveCenterpiece": {
+      "id": "rich-media-glass-frame",
+      "name": "Rich Visual Media Frame + Interactive State Switcher",
+      "libraryHint": "Pair bespoke generated art/photography/video with a subtle frosted glass state selector and <LivingAtmosphereCanvas /> depth.",
+      "polarity": "light-band",
+      "interactionModel": "Switching modes updates visual state or focal metrics cleanly without cluttering the artwork with 3+ text overlays.",
+      "fallbackRule": "Respect prefers-reduced-motion and maintain >= 4.5:1 contrast on any frosted glass overlay."
+    },
+    "experiencePatterns": [
+      {
+        "id": "asymmetric-media-frame",
+        "name": "55/45 Editorial Copy + Rich Media Frame",
+        "summary": "Give visual storytelling equal footing with typography instead of reducing software pages to text boxes.",
+        "implementationHint": "Order the visual frame first or keep compact hero copy on 390px mobile so the media sits above y=560px."
+      }
+    ],
+    "sections": [
+      {
+        "id": "nav",
+        "name": "Translucent Editorial Header",
+        "grid": "62px frosted sticky row, standalone wordmark, 3 links, crisp pill CTA, mobile drawer button",
+        "purpose": "Quiet orientation without boxed logos",
+        "antiClicheRule": "Preserve mobile drawer trigger and clean standalone mark.",
+        "elements": ["Standalone wordmark", "3 concise links", "Crisp primary CTA", "Mobile menu button"]
+      },
+      {
+        "id": "media-split-hero",
+        "name": "55/45 Editorial Copy + Rich Visual Frame",
+        "grid": "5.5fr balanced display type + CTA paired with 6.5fr rounded 22px rich media frame",
+        "purpose": "Showcase bespoke visual craft immediately alongside sharp positioning",
+        "antiClicheRule": "Ban text-only fake terminal boxes, 3+ text overlays on imagery, and glowing neon buttons.",
+        "elements": ["Balanced H1", "Concise grounded subtitle", "Primary + frosted secondary pill", "Rich media frame (artwork/photo/video/canvas)"]
+      },
+      {
+        "id": "tonal-spread",
+        "name": "Open Tonal Spread + Visual Proof",
+        "grid": "Soft tonal band pairing borderless asymmetric columns with a distinct secondary visual asset",
+        "purpose": "Deliver engineering or domain proof without card-grid fatigue",
+        "antiClicheRule": "No 4-stat strips, 01-04 lists, or repeated hero imagery.",
+        "elements": ["Editorial thesis", "Open capability columns", "Distinct secondary visual"]
+      }
+    ],
+    "avoid": [
+      "Text-only coded fake dashboard or log-table boxes replacing real visual media",
+      "Stacking 3+ text chips or badges over the hero photograph/artwork",
+      "Reusing the hero visual in lower bands or defaulting to Tailwind #2563EB / neon cyan CTA buttons"
+    ],
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <header class=\"sticky top-0 z-30 border-b border-[var(--border)]/70 bg-[var(--bg)]/80 backdrop-blur-lg\">\n    <div class=\"mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6\">\n      <a href=\"/\" class=\"font-[var(--font-display)] text-base font-bold tracking-tight\">Product</a>\n      <nav class=\"hidden items-center gap-7 text-sm text-[var(--muted)] md:flex\"><a href=\"#media\">Overview</a><a href=\"#proof\">Customers</a><a href=\"#pricing\">Pricing</a></nav>\n      <div class=\"flex items-center gap-3\">\n        <a href=\"#start\" class=\"inline-flex min-h-[38px] items-center rounded-full bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-fg)]\">Open account</a>\n        <button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\" class=\"inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] md:hidden\">Menu</button>\n      </div>\n    </div>\n  </header>\n  <main>\n    <section class=\"mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-6 py-12 lg:grid-cols-12 lg:py-16\">\n      <div class=\"lg:col-span-5\">\n        <h1 class=\"font-[var(--font-display)] text-5xl leading-[1.03] tracking-[-0.035em] [text-wrap:balance] lg:text-6xl\">Global treasury operations on one settled ledger.</h1>\n        <p class=\"mt-4 max-w-[44ch] text-base text-[var(--muted)]\">Sweep multi-currency balances automatically with real-time reconciliation and programmable approvals.</p>\n        <div class=\"mt-7 flex flex-wrap gap-3\">\n          <button type=\"button\" class=\"inline-flex min-h-[44px] items-center rounded-full bg-[var(--cta-bg)] px-6 text-sm font-semibold text-[var(--cta-fg)]\">Request access</button>\n          <a href=\"#proof\" class=\"inline-flex min-h-[44px] items-center rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-5 text-sm font-medium\">Inspect ledger</a>\n        </div>\n      </div>\n      <div id=\"media\" data-hero-stage class=\"overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-xl lg:col-span-7\">\n        <img src=\"/images/treasury-stage.png\" alt=\"Bespoke treasury ledger visual showcase\" class=\"aspect-[16/10] w-full rounded-[14px] object-cover\" />\n      </div>\n    </section>\n  </main>\n</div>"
+  },
+  {
     "id": "hardware-cinema",
     "name": "Hardware Cinema (Full-Bleed Product Stage)",
     "pageType": "landing",
@@ -157,17 +373,21 @@
   },
   {
     "id": "product-stage-unified",
-    "name": "Unified Full-Width Product Stage (SaaS & AI Apps)",
+    "name": "Unified Full-Width Product Stage (Workspace & Telemetry Apps)",
     "pageType": "landing",
-    "keywords": ["saas", "ai", "workspace", "copilot", "agent", "productivity", "app", "startup", "software", "platform", "developer", "api", "telemetry", "billing", "cloud", "database", "devtools", "analytics", "security", "crm", "workflow", "b2b", "meterline"],
-    "summary": "Single cohesive polarity world (deep atmospheric obsidian OR calm warm ivory) pairing a concise balanced hero lockup directly above a full-width (1160px) realistic interactive HTML/CSS application window—zero cramped side-card widgets and zero jarring white-to-black cuts.",
-    "gridSystem": "Unified single-polarity canvas with max-w-[1160px] full-width interactive HTML product stage, soft 22px concentric frame, and restrained ambient backlight.",
-    "aboveTheFoldRule": "Concise max 2-line balanced display headline (text-wrap: balance), 1-line grounded subtitle, single tactile pill CTA, and the top of the full-width [data-hero-stage] interactive HTML/CSS app window visible above y=560px on 390x844 mobile and commanding desktop 1440x900.",
+    "keywords": ["workspace", "triage", "kanban", "inbox", "crm", "telemetry", "billing", "meterline", "sable", "dashboard-landing", "issue-tracker"],
+    "summary": "Single cohesive polarity world pairing a concise balanced hero lockup directly above a full-width (1160px) interactive product stage backed by real visual media (live chart graphic, canvas light-field, or product media)—never a text-only log table.",
+    "gridSystem": "Unified single-polarity canvas with max-w-[1160px] full-width interactive product stage, soft 22px concentric frame, and living canvas depth.",
+    "aboveTheFoldRule": "Concise max 2-line balanced display headline (text-wrap: balance), 1-line grounded subtitle, crisp primary pill CTA, and the full-width [data-hero-stage] window containing real visual media (SVG chart/canvas/artwork) visible above y=560px on 390x844 mobile.",
     "contextGates": [
-      "Unified Polarity: Stay in ONE cohesive surface world across the hero and main showcase (Linear/Raycast/Cursor dark OR Attio/Amie/Stripe light). NEVER paste a stark black widget box onto a white hero followed by a hard cut into a black band.",
-      "Real HTML/CSS Product UI (>= 12px): Build the [data-hero-stage] window with real legible HTML/CSS layout, interactive view tabs, and grounded domain data—NEVER draw a miniature hand-coded inline SVG flowchart with unreadable tiny labels.",
+      "Real visual media required: NEVER ship a text-only monospace log box with 0 images, 0 videos, 0 canvases, and 0 rich SVG visuals. Pair the product stage with a real interactive chart graphic, <LivingAtmosphereCanvas /> atmosphere, or bespoke media.",
+      "Unified Polarity: Stay in ONE cohesive surface world across hero and showcase. Use crisp ivory (#F4F5F7) primary CTAs on dark or carbon (#111214) on light; ban neon cyan/lime/magenta CTA fills.",
       "Google Reviews / star bars: BANNED on SaaS, AI workspaces, developer tools, and enterprise software.",
       "No LLM Placeholder Cast: Ban cliché names (Maya Chen, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp) and synthetic '$680k ARR' tables."
+    ],
+    "visualMediaPlan": [
+      "Hero visual: real interactive SVG telemetry curve or active <canvas> visual inside [data-hero-stage] plus subtle <LivingAtmosphereCanvas /> depth.",
+      "Lower sections: alternate open borderless editorial narrative with visual Bento previews or authentic brand ecosystem SVG marks."
     ],
     "interactiveCenterpiece": {
       "id": "full-width-html-product-stage",

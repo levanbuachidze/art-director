@@ -8,6 +8,7 @@ import type {
   CraftKitRole,
   CraftKitTsxPrimitives,
   CraftLibrary,
+  CraftMediaBlueprint,
   DesignStyle,
   GetCraftKitInput,
   GetCraftKitResult,
@@ -130,6 +131,9 @@ function buildDoNotInclude(
     styleId === "architectural-mono" ||
     styleId === "obsidian-terminal" ||
     styleId === "clinical-precision" ||
+    layoutId === "visual-cinema-hero" ||
+    layoutId === "bento-craft-showcase" ||
+    layoutId === "editorial-media-split" ||
     layoutId === "product-stage-unified" ||
     layoutId === "studio-split-asymmetric" ||
     layoutId === "saas-product-showcase" ||
@@ -147,8 +151,11 @@ function buildDoNotInclude(
     bans.push("Timid 50/50 split hero on washed-out gray (#EAECEF) with dual stacked black+white rectangular CTA boxes");
     bans.push("4-column spec strips and forced peeking carousels reusing the hero photo");
   } else if (isDevOrEnterprise) {
+    bans.push("Text-only coded fake dashboard / log-table box as sole hero visual (include bespoke artwork, photography, looping video/GIF, or an active rendered <canvas>)");
+    bans.push("Glowing neon-cyan, neon-lime, or magenta primary CTA pills on dark backgrounds (use crisp architectural ivory #F4F5F7 / #090A0D ink)");
+    bans.push("Plain gray text pills where real brand SVG icons belong (Discord, Telegram, GitHub, Slack, Node, Python, Stripe)");
     bans.push("White hero with pasted black side-card + abrupt cut to a pitch-black band (use one unified polarity world)");
-    bans.push("Hand-coded miniature SVG flowcharts/node diagrams in hero (render legible >= 12px HTML/CSS app UI inside [data-hero-stage])");
+    bans.push("Hand-coded miniature SVG flowcharts/node diagrams in hero (render legible >= 12px UI or real visual artwork)");
     bans.push("Generic Tailwind #2563EB blue default accent");
     bans.push("Cliché LLM persona names (Maya Chen, Elena Rostova, Marcus Vance, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp)");
     bans.push("Floating '+' photo hotspots, 4-column single-metric KPI strips, and 01-04 indexed capability lists");
@@ -247,6 +254,7 @@ function applyAccentVariant(
   }
 
   const chosen = best!.variant;
+  const keepMonochromeCta = style.id === "obsidian-minimal" || style.id === "tactile-minimal";
   const accentUpper = chosen.accent.toUpperCase();
   const topStop =
     accentUpper === "#111214"
@@ -257,8 +265,8 @@ function applyAccentVariant(
   const isDark = style.mode === "dark";
   const baseShadow = isDark ? "0 1px 3px rgba(0, 0, 0, 0.45)" : "0 1px 2px rgba(17, 18, 20, 0.16)";
   const hoverShadow = isDark ? "0 2px 6px rgba(0, 0, 0, 0.48)" : "0 2px 4px rgba(17, 18, 20, 0.16)";
-  const glowHover = chosen.glowRgba.replace(/0\.\d+\)$/, isDark ? "0.32)" : "0.24)");
-  const glowBase = chosen.glowRgba.replace(/0\.\d+\)$/, isDark ? "0.22)" : "0.16)");
+  const glowHover = chosen.glowRgba.replace(/0\.\d+\)$/, isDark ? "0.28)" : "0.22)");
+  const glowBase = chosen.glowRgba.replace(/0\.\d+\)$/, isDark ? "0.18)" : "0.14)");
 
   return {
     ...style,
@@ -268,11 +276,13 @@ function applyAccentVariant(
       accent: chosen.accent,
       accentText: chosen.accentText,
     },
-    tactileButton: {
-      ...style.tactileButton,
-      recipeCss: `border-radius: 9999px; background: linear-gradient(180deg, ${topStop} 0%, ${chosen.accent} 100%); box-shadow: ${baseShadow}, 0 6px 18px ${glowBase}, inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;`,
-      hoverCss: `transform: translateY(-1px); filter: brightness(1.06); box-shadow: ${hoverShadow}, 0 10px 26px ${glowHover}, inset 0 1px 0 rgba(255, 255, 255, 0.30);`,
-    },
+    tactileButton: keepMonochromeCta
+      ? style.tactileButton
+      : {
+          ...style.tactileButton,
+          recipeCss: `border-radius: 9999px; background: linear-gradient(180deg, ${topStop} 0%, ${chosen.accent} 100%); box-shadow: ${baseShadow}, 0 6px 18px ${glowBase}, inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;`,
+          hoverCss: `transform: translateY(-1px); filter: brightness(1.06); box-shadow: ${hoverShadow}, 0 10px 26px ${glowHover}, inset 0 1px 0 rgba(255, 255, 255, 0.30);`,
+        },
     ...(style.surfaceCraft
       ? {
           surfaceCraft: {
@@ -286,6 +296,19 @@ function applyAccentVariant(
 
 export function generateCssVariables(style: DesignStyle): string {
   const { palette, contrastBand, typography, radii, spacing, motion } = style;
+  const ctaBg =
+    style.id === "obsidian-minimal"
+      ? "#F4F5F7"
+      : style.id === "tactile-minimal"
+        ? "#111214"
+        : palette.accent;
+  const ctaFg =
+    style.id === "obsidian-minimal"
+      ? "#090A0D"
+      : style.id === "tactile-minimal"
+        ? "#FAF9F6"
+        : palette.accentText;
+
   return [
     `:root {`,
     `  /* Palette (${style.name}${style.selectedAccentVariant ? ` — ${style.selectedAccentVariant}` : ""}) */`,
@@ -297,6 +320,8 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --border: ${palette.border};`,
     `  --accent: ${palette.accent};`,
     `  --accent-fg: ${palette.accentText};`,
+    `  --cta-bg: ${ctaBg};`,
+    `  --cta-fg: ${ctaFg};`,
     `  --contrast-bg: ${contrastBand.bg};`,
     `  --contrast-surface: ${contrastBand.surface};`,
     `  --contrast-ink: ${contrastBand.ink};`,
@@ -623,6 +648,15 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     chosen.layout.id,
   );
 
+  const visualMediaPlan =
+    chosen.layout.visualMediaPlan && chosen.layout.visualMediaPlan.length > 0
+      ? chosen.layout.visualMediaPlan
+      : [
+          "Hero visual: include at least 1 real visual artifact (bespoke generated artwork/photography, looping MP4/GIF, active rendered <canvas>, or rich non-icon SVG chart/visual).",
+          "Lower sections: pair editorial narrative with distinct secondary imagery or visual Bento cards instead of flat text-only boxes.",
+          "Ecosystem icons: render authentic brand SVGs (Discord, Telegram, Slack, GitHub, Stripe, Docker) rather than plain gray text pills.",
+        ];
+
   return {
     layout: chosen.layout,
     score: Math.max(0, chosen.score),
@@ -632,6 +666,7 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     interactiveCenterpiece: chosen.layout.interactiveCenterpiece,
     experiencePatterns: chosen.layout.experiencePatterns,
     contextGates: chosen.layout.contextGates ?? [],
+    visualMediaPlan,
     doNotInclude,
   };
 }
@@ -659,10 +694,10 @@ function buildCraftRecipes(polarity: ColorMode): CraftKitRecipes {
       ? `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 9px), rgba(18,22,28,0.68); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 16px 36px rgba(0,0,0,0.42); }`
       : `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(17,18,20,0.025) 0px, rgba(17,18,20,0.025) 1px, transparent 1px, transparent 9px), rgba(255,255,255,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 12px 30px rgba(17,18,20,0.08); }`,
     tactileSliderToggle: isDark
-      ? `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #22B8CF); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`
+      ? `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #7C86E8); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`
       : `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(17,18,20,0.12); box-shadow: inset 0 1px 3px rgba(17,18,20,0.18); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #111214); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 5px rgba(17,18,20,0.18); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`,
     calmDataChartTokens: isDark
-      ? `/* Calm Dark Chart Tokens */ --chart-grid: rgba(255,255,255,0.07); --chart-axis: #8E95A2; --chart-primary: var(--accent, #22B8CF); --chart-secondary: rgba(148,163,184,0.35); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`
+      ? `/* Calm Dark Chart Tokens */ --chart-grid: rgba(255,255,255,0.07); --chart-axis: #8E95A2; --chart-primary: var(--accent, #7C86E8); --chart-secondary: rgba(148,163,184,0.35); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`
       : `/* Calm Light Chart Tokens */ --chart-grid: rgba(17,18,20,0.07); --chart-axis: #5A5E66; --chart-primary: var(--accent, #111214); --chart-secondary: rgba(17,18,20,0.14); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`,
     subtleTactileSound: [
       `let _ac; export function playMicroClick(muted = false) {`,
@@ -811,7 +846,101 @@ function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
     `}`,
   ].join("\n");
 
-  return { SlidingSegmentedControl, TactileSwitch, AppStageFrame };
+  const canvasBg = isDark ? "#090A0D" : "#FAF9F6";
+  const orbA = isDark ? "rgba(124, 134, 232, 0.16)" : "rgba(17, 18, 20, 0.05)";
+  const orbB = isDark ? "rgba(224, 122, 95, 0.12)" : "rgba(180, 83, 9, 0.06)";
+  const LivingAtmosphereCanvas = [
+    `import { useEffect, useRef } from "react";`,
+    ``,
+    `export function LivingAtmosphereCanvas({ className = "pointer-events-none absolute inset-0 h-full w-full" }: { className?: string }) {`,
+    `  const ref = useRef<HTMLCanvasElement | null>(null);`,
+    `  useEffect(() => {`,
+    `    const canvas = ref.current; if (!canvas) return;`,
+    `    const ctx = canvas.getContext("2d"); if (!ctx) return;`,
+    `    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;`,
+    `    let raf = 0, t = 0;`,
+    `    const resize = () => {`,
+    `      const dpr = Math.min(window.devicePixelRatio || 1, 2);`,
+    `      canvas.width = Math.max(320, Math.round(canvas.clientWidth * dpr));`,
+    `      canvas.height = Math.max(180, Math.round(canvas.clientHeight * dpr));`,
+    `    };`,
+    `    const draw = () => {`,
+    `      const { width: w, height: h } = canvas;`,
+    `      ctx.fillStyle = "${canvasBg}"; ctx.fillRect(0, 0, w, h);`,
+    `      const g1 = ctx.createRadialGradient(w * (0.36 + Math.sin(t) * 0.08), h * 0.22, 0, w * 0.36, h * 0.22, w * 0.52);`,
+    `      g1.addColorStop(0, "${orbA}"); g1.addColorStop(1, "transparent");`,
+    `      ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);`,
+    `      const g2 = ctx.createRadialGradient(w * (0.68 + Math.cos(t * 0.8) * 0.07), h * 0.42, 0, w * 0.68, h * 0.42, w * 0.46);`,
+    `      g2.addColorStop(0, "${orbB}"); g2.addColorStop(1, "transparent");`,
+    `      ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);`,
+    `      if (!reduced) { t += 0.004; raf = requestAnimationFrame(draw); }`,
+    `    };`,
+    `    resize(); draw(); window.addEventListener("resize", resize);`,
+    `    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };`,
+    `  }, []);`,
+    `  return <canvas ref={ref} aria-hidden="true" className={className} />;`,
+    `}`,
+  ].join("\n");
+
+  const bentoShell = isDark
+    ? "bg-[#111318] border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]"
+    : "bg-white border border-[#E5E2DA] shadow-[0_14px_38px_rgba(17,18,20,0.06),inset_0_1px_0_rgba(255,255,255,0.92)]";
+  const bentoFade = isDark ? "from-[#111318]" : "from-white";
+  const bentoTitle = isDark ? "text-[#F4F5F7]" : "text-[#111214]";
+  const bentoMuted = isDark ? "text-[#8E95A2]" : "text-[#5A5E66]";
+  const bentoIconBg = isDark
+    ? "bg-white/[0.06] border border-white/[0.10] text-[#F4F5F7]"
+    : "bg-[#F1EFEA] border border-[#E5E2DA] text-[#111214]";
+
+  const VisualBentoCard = [
+    `import type { ReactNode } from "react";`,
+    ``,
+    `export function VisualBentoCard({`,
+    `  media, icon, title, description, className = "",`,
+    `}: { media: ReactNode; icon?: ReactNode; title: string; description: string; className?: string }) {`,
+    `  return (`,
+    `    <article className={\`group overflow-hidden rounded-[22px] ${bentoShell} \${className}\`}>`,
+    `      <div className="relative aspect-[16/10] w-full overflow-hidden">`,
+    `        {media}`,
+    `        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t ${bentoFade} to-transparent" />`,
+    `      </div>`,
+    `      <div className="p-6 pt-3">`,
+    `        <div className="flex items-center gap-2.5">`,
+    `          {icon && <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] ${bentoIconBg}">{icon}</span>}`,
+    `          <h3 className="text-[16px] font-semibold ${bentoTitle}">{title}</h3>`,
+    `        </div>`,
+    `        <p className="mt-2 max-w-[42ch] text-[13.5px] leading-relaxed ${bentoMuted}">{description}</p>`,
+    `      </div>`,
+    `    </article>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
+  return {
+    SlidingSegmentedControl,
+    TactileSwitch,
+    AppStageFrame,
+    LivingAtmosphereCanvas,
+    VisualBentoCard,
+  };
+}
+
+function buildMediaBlueprint(polarity: ColorMode): CraftMediaBlueprint {
+  const ctaNote =
+    polarity === "dark"
+      ? "Keep primary CTAs crisp architectural ivory (#F4F5F7 bg / #090A0D ink) on dark surfaces; never neon cyan/lime/magenta pills."
+      : "Keep primary CTAs crisp carbon (#111214 bg / #FAF9F6 ink) on warm light surfaces with subtle specular depth.";
+  return {
+    heroVisualTiers: [
+      "Tier 1 (Preferred): Bespoke generated 3D/editorial artwork, high-resolution photography, or a smooth looping WebM/MP4/GIF product visual matched to the canvas palette.",
+      "Tier 2: Living <LivingAtmosphereCanvas /> atmospheric light-field paired with a crisp interactive visual stage or data graphic.",
+      `Tier 3 (Banned): Never substitute a plain text-only coded monospace log/dashboard box with 0 images, 0 videos, and 0 canvases as the sole hero visual. ${ctaNote}`,
+    ],
+    brandEcosystemIcons:
+      "Whenever referencing real platforms or ecosystems (Discord, Telegram, Slack, GitHub, Stripe, Linear, Node.js, Python, Go, Rust, Docker, React), render crisp recognizable brand SVGs (e.g. simple-icons paths) paired with lucide-react (16px-18px, strokeWidth={1.75}) UI icons instead of bare gray text pills.",
+    sectionMediaRule:
+      "Anchor both the hero and lower feature/Bento sections with real visual media (<VisualBentoCard />, artwork, video, or active rendered canvas) so lower sections never drop into a sterile flat void.",
+  };
 }
 
 const AI_QUERY_TOKENS = new Set([
@@ -978,6 +1107,7 @@ export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
     recommendedByRole,
     installCommands: buildInstallCommands(selected),
     tsxPrimitives: buildTsxPrimitives(polarity),
+    mediaBlueprint: buildMediaBlueprint(polarity),
     recipes: buildCraftRecipes(polarity),
     craftBudget,
   };

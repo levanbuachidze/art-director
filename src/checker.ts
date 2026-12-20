@@ -117,7 +117,12 @@ function calculateCalibratedScore(issues: AuditIssue[]): number {
     let catDeduction = 0;
     sorted.forEach((issue, idx) => {
       const diminishing = idx === 0 ? 1 : idx === 1 ? 0.7 : 0.4;
-      const base = issue.severity === "error" ? 12 : 4;
+      const base =
+        issue.severity === "error"
+          ? 12
+          : category === "media-richness"
+            ? 10
+            : 4;
       const repeats = Math.max(0, (issue.count ?? 1) - 1);
       const repeatExtra =
         repeats > 0
@@ -788,6 +793,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           if (el.getAttribute("aria-hidden") === "true") continue;
           const rawText = (el.textContent ?? "").trim();
           if (/^[★☆\s]+$/.test(rawText)) continue;
+          const isGraphicalGlyphOnly = rawText.length <= 2 && !/[A-Za-z0-9]/.test(rawText);
           const style = window.getComputedStyle(el);
           if (style.backgroundImage && style.backgroundImage !== "none") continue;
 
@@ -800,7 +806,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           const fontSize = parseFloat(style.fontSize || "16");
           const fontWeight = parseInt(style.fontWeight || "400", 10);
           const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
-          const threshold = isLargeText ? 3.0 : 4.5;
+          const threshold = isGraphicalGlyphOnly || isLargeText ? 3.0 : 4.5;
 
           if (ratio < threshold) {
             contrastCount += 1;
@@ -1341,6 +1347,60 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             suggestedFix: `Reserve frosted glass for 1-2 focal surfaces and use clean OKLCH tonal stepping elsewhere.`,
             rect: toRect(firstBlurEl.getBoundingClientRect()),
           });
+        }
+
+        // 5f2. Garish Neon CTA Fill on Dark Canvas (v1.2.0): catch neon cyan/lime/magenta CTA pills on dark backgrounds
+        if (relativeLuminance(pageBaseBg) < 0.08) {
+          let neonCtaReported = 0;
+          const darkCtaCandidates = interactiveEls.filter((el) => {
+            if (el.closest('[role="tablist"]') !== null || el.getAttribute("role") === "tab") {
+              return false;
+            }
+            const r = el.getBoundingClientRect();
+            return r.width >= 72 && r.height >= 30;
+          });
+
+          for (const el of darkCtaCandidates) {
+            if (neonCtaReported >= 2) break;
+            const s = window.getComputedStyle(el);
+            const samples: Array<{ r: number; g: number; b: number }> = [];
+            const bg = parseColor(s.backgroundColor);
+            if (bg && bg.a >= 0.7) {
+              samples.push({ r: bg.r, g: bg.g, b: bg.b });
+            }
+            if (s.backgroundImage && s.backgroundImage.includes("gradient(")) {
+              const stops = Array.from(
+                s.backgroundImage.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/gi),
+              );
+              for (const m of stops.slice(0, 3)) {
+                samples.push({ r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) });
+              }
+            }
+
+            let neonHit: { rgb: { r: number; g: number; b: number }; sat: number } | null = null;
+            for (const rgb of samples) {
+              const [h, sat, lum] = rgbToHsl(rgb.r, rgb.g, rgb.b);
+              const isNeonHue = (h >= 75 && h <= 215) || (h >= 280 && h <= 340);
+              if (isNeonHue && sat >= 70 && lum >= 44) {
+                neonHit = { rgb, sat };
+                break;
+              }
+            }
+
+            if (neonHit) {
+              neonCtaReported += 1;
+              issues.push({
+                id: nextId("slop"),
+                severity: "warning",
+                category: "ai-slop",
+                selector: buildSelector(el),
+                message: `Garish neon CTA fill (${toHex(neonHit.rgb)}) on dark canvas looks like a generic crypto/gamer template`,
+                details: `High-saturation neon cyan/lime/magenta CTA fills (${Math.round(neonHit.sat)}% saturation) look loud against dark surfaces.`,
+                suggestedFix: `Use crisp architectural ivory (background: #F4F5F7; color: #090A0D; box-shadow: 0 4px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.85);) or deep tonal glass on ${buildSelector(el)}, reserving saturated accents strictly for <= 14% ambient washes and small status dots.`,
+                rect: toRect(el.getBoundingClientRect()),
+              });
+            }
+          }
         }
 
         // 5g. Dead href="#" or javascript:void(0) links (v1.0 ux-integrity)
@@ -2048,30 +2108,66 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
-        // 10b. Visual Richness, Motion Craft & Polarity Rhythm (v0.5)
+        // 10b. Strict Real Visual Media Check (v1.2.0): text-only coded boxes CANNOT satisfy media-richness on their own
+        // Respect scroll-reveal wrappers (below-fold opacity:0 ancestors) while excluding display:none / visibility:hidden nodes
+        const isLaidOutMedia = (el: Element): boolean => {
+          const s = window.getComputedStyle(el);
+          if (s.display === "none" || s.visibility === "hidden" || parseFloat(s.opacity || "1") < 0.05) {
+            return false;
+          }
+          const r = el.getBoundingClientRect();
+          if (r.width <= 1 || r.height <= 1) return false;
+          let parent: Element | null = el.parentElement;
+          while (parent && parent !== document.documentElement) {
+            const ps = window.getComputedStyle(parent);
+            if (ps.display === "none" || ps.visibility === "hidden") return false;
+            if ((parent as HTMLElement).inert) return false;
+            parent = parent.parentElement;
+          }
+          return true;
+        };
+
         const hasLoadedHeroImg = Array.from(document.querySelectorAll("img")).some((img) => {
-          if (!isVisible(img) || !img.complete || img.naturalWidth === 0) return false;
+          if (!isLaidOutMedia(img) || !img.complete || img.naturalWidth < 120) return false;
           const r = img.getBoundingClientRect();
-          return r.width >= 240 && r.height >= 160;
+          return r.width >= 120 && r.height >= 80;
         });
         const hasActiveCanvas = Array.from(document.querySelectorAll("canvas")).some((c) => {
-          if (!isVisible(c)) return false;
+          if (!isLaidOutMedia(c)) return false;
           const r = c.getBoundingClientRect();
-          return r.width >= 240 && r.height >= 160;
+          return r.width >= 160 && r.height >= 120;
         });
         const hasHeroVideo = Array.from(document.querySelectorAll("video")).some((v) => {
-          if (!isVisible(v)) return false;
+          if (!isLaidOutMedia(v)) return false;
           const r = v.getBoundingClientRect();
-          return r.width >= 240 && r.height >= 160;
+          return r.width >= 160 && r.height >= 90;
         });
+        const isTinyUnreadableSvg = (svg: SVGSVGElement): boolean => {
+          const textNodes = Array.from(svg.querySelectorAll("text")).filter(
+            (t) => isLaidOutMedia(t) && (t.textContent ?? "").trim().length > 0,
+          );
+          if (textNodes.length < 2) return false;
+          const sr = svg.getBoundingClientRect();
+          const vb = svg.viewBox?.baseVal;
+          const scaleX = vb && vb.width > 0 ? sr.width / vb.width : 1;
+          const scaleY = vb && vb.height > 0 ? sr.height / vb.height : scaleX;
+          const scale = Math.min(scaleX, scaleY);
+          let tinyCount = 0;
+          for (const t of textNodes) {
+            const rawFs = parseFloat(window.getComputedStyle(t).fontSize || "12") || 12;
+            if (rawFs * scale < 9) tinyCount += 1;
+          }
+          return tinyCount >= 2;
+        };
         const hasComplexSvg = Array.from(document.querySelectorAll("svg")).some((svg) => {
-          if (!isVisible(svg)) return false;
+          if (!isLaidOutMedia(svg) || svg.closest("header, nav, footer")) return false;
           const r = svg.getBoundingClientRect();
-          if (r.width < 200 || r.height < 160) return false;
-          return svg.querySelectorAll("path, circle, rect, polygon, line, polyline, ellipse").length >= 6;
+          if (r.width < 180 || r.height < 120) return false;
+          if (isTinyUnreadableSvg(svg)) return false;
+          return svg.querySelectorAll("path, circle, rect, polygon, line, polyline, ellipse").length >= 4;
         });
 
-        // v1.0.1: Recognize genuine full-width / elevated HTML/CSS product stages so SaaS apps never hack fake SVGs
+        // HTML product stages still count for mobile hero framing when paired with real page media
         const htmlProductStages = Array.from(
           document.querySelectorAll('[data-hero-stage], [data-product-stage], main div, main section'),
         ).filter((el) => {
@@ -2104,8 +2200,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           hasLoadedHeroImg ||
           hasActiveCanvas ||
           hasHeroVideo ||
-          hasComplexSvg ||
-          htmlProductStages.length > 0;
+          hasComplexSvg;
 
         if (!isCompactAppShell && !hasVisualCenterpiece) {
           issues.push({
@@ -2113,9 +2208,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             severity: "warning",
             category: "media-richness",
             selector: "main",
-            message: `No visual centerpiece detected: page relies purely on text and CSS boxes`,
-            details: `No loaded <img> (>=240x160), <canvas>/WebGL stage, <video>, complex <svg>, or [data-hero-stage] interactive HTML product window was found.`,
-            suggestedFix: `Add a real photography centerpiece, interactive <canvas>/3D stage, or full-width [data-hero-stage] interactive HTML/CSS application window.`,
+            message: `Zero visual media detected: page relies purely on coded text boxes with no imagery, video, active canvas, or rich visual graphics`,
+            details: `Text-only [data-hero-stage] log/dashboard containers cannot substitute for real visual media (<img> >=120x80, <video> >=160px, <canvas> >=160x120, or rich non-icon <svg> >=180x120).`,
+            suggestedFix: `Add bespoke generated artwork/photography, a looping product video/GIF, an active rendered <canvas> (e.g. <LivingAtmosphereCanvas />), or a rich non-icon visual graphic instead of text-only dashboard boxes.`,
           });
         }
 

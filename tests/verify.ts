@@ -254,7 +254,7 @@ const UNIFIED_HTML_STAGE_PAGE = `<!DOCTYPE html>
         </div>
         <div class="stage-grid">
           <div class="pane"><strong>Webhook retry backoff</strong><p style="margin-top:6px;color:#5A5E66;">Reported across 14 onboarding sessions on EU edge nodes.</p></div>
-          <div class="pane"><strong id="pane-out">Proposed spec ready for review</strong><p style="margin-top:6px;color:#5A5E66;">Add exponential retry jitter and dead-letter payload inspection.</p></div>
+          <div class="pane"><strong id="pane-out">Proposed spec ready for review</strong><p style="margin-top:6px;color:#5A5E66;">Add exponential retry jitter and dead-letter payload inspection.</p><canvas width="320" height="128" style="display:block;width:100%;height:128px;margin-top:12px;border-radius:10px;background:#F1EFEA;" aria-label="Cluster signal density"></canvas></div>
         </div>
       </div>
     </div>
@@ -267,13 +267,13 @@ const UNIFIED_DARK_STAGE_PAGE = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kestrel — AI Research Synthesis Workspace</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%23E56B38'/%3E%3C/svg%3E" />
-  <meta property="og:title" content="Kestrel — AI Research Synthesis Workspace" />
+  <title>Kestrel: AI Research Synthesis Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%23E07A5F'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Kestrel: AI Research Synthesis Workspace" />
   <meta property="og:description" content="Index field notes, extract cited patterns, and keep synthesis streams calm on obsidian dark." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    a:focus-visible, button:focus-visible { outline: 2px solid #E56B38; outline-offset: 2px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #E07A5F; outline-offset: 2px; }
     body { background: #090A0D; color: #F4F5F7; font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
     header { position: sticky; top: 0; z-index: 20; height: 60px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(9,10,13,0.82); backdrop-filter: blur(14px); border-bottom: 1px solid #232732; }
     .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; color: #F4F5F7; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
@@ -285,8 +285,8 @@ const UNIFIED_DARK_STAGE_PAGE = `<!DOCTYPE html>
     .hero-head { max-width: 680px; margin: 0 auto; text-align: center; }
     h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
     .lead { margin: 14px auto 0; max-width: 52ch; color: #8E95A2; }
-    .cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #ED7C4D 0%, #E56B38 100%); color: #090A0D; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(229,107,56,0.24), inset 0 1px 0 rgba(255,255,255,0.28); transition: transform 160ms ease, filter 160ms ease; }
-    .cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #FFFFFF 0%, #F4F5F7 100%); color: #090A0D; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.85); transition: transform 160ms ease, background-color 160ms ease; }
+    .cta:hover { transform: translateY(-1px); background: #FFFFFF; }
     .stage-frame { margin-top: 28px; padding: 8px; border-radius: 22px; background: #111318; border: 1px solid #232732; box-shadow: 0 24px 60px rgba(0,0,0,0.52); }
     .stage-inner { border-radius: 14px; background: #090A0D; overflow: hidden; }
     .stage-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #232732; font-size: 12px; color: #8E95A2; }
@@ -331,9 +331,52 @@ const UNIFIED_DARK_STAGE_PAGE = `<!DOCTYPE html>
         </div>
         <div class="stage-grid">
           <div class="pane"><strong>Boundary diffraction shift</strong><p style="margin-top:6px;color:#8E95A2;">Observed across 11 anechoic sweeps at 4.2 kHz crossover.</p></div>
-          <div class="pane"><strong id="dark-pane-out">Synthesis draft ready for review</strong><p style="margin-top:6px;color:#8E95A2;">Every paragraph links back to timestamped measurement logs.</p></div>
+          <div class="pane"><strong id="dark-pane-out">Synthesis draft ready for review</strong><p style="margin-top:6px;color:#8E95A2;">Every paragraph links back to timestamped measurement logs.</p><canvas width="320" height="128" style="display:block;width:100%;height:128px;margin-top:12px;border-radius:10px;background:#111318;" aria-label="Anechoic spectrum preview"></canvas></div>
         </div>
       </div>
+    </div>
+  </main>
+</body>
+</html>`;
+
+const ZERO_MEDIA_NEON_DARK_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rook: Cloud Container Runtime</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%2322B8CF'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Rook: Cloud Container Runtime" />
+  <meta property="og:description" content="Text-only dark log box with garish neon cyan CTA button." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #22B8CF; outline-offset: 2px; }
+    body { background: #090A0D; color: #F4F5F7; font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+    header { position: sticky; top: 0; height: 60px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #232732; background: rgba(9,10,13,0.85); backdrop-filter: blur(12px); }
+    .brand { color: #F4F5F7; text-decoration: none; font-weight: 700; }
+    nav { display: flex; gap: 18px; }
+    nav a { color: #8E95A2; text-decoration: none; font-size: 14px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 40px 24px; }
+    h1 { font-size: 52px; line-height: 1.04; text-wrap: balance; }
+    .lead { margin-top: 12px; max-width: 52ch; color: #8E95A2; }
+    .neon-cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: #22B8CF; color: #090A0D; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 24px rgba(34,184,207,0.45), inset 0 1px 0 rgba(255,255,255,0.35); transition: transform 160ms ease, filter 160ms ease; }
+    .neon-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .log-box { margin-top: 28px; padding: 20px; border-radius: 20px; background: #111318; border: 1px solid #232732; font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: #8E95A2; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Rook</a>
+    <nav><a href="#logs">Runtime</a><a href="#logs">Pricing</a></nav>
+  </header>
+  <main>
+    <h1>Run isolated containers with zero cold starts.</h1>
+    <p class="lead">Coded dark log box with zero images, zero videos, zero canvases, and a glowing neon cyan CTA button.</p>
+    <button type="button" class="neon-cta" id="neon-cta-btn" onclick="document.getElementById('log-out').textContent='[ok] worker deployed in 42ms'">Deploy now</button>
+    <div id="logs" class="log-box" data-hero-stage>
+      <div id="log-out">[info] edge-iad-01 ready (0 images, 0 canvases, pure text box)</div>
+      <div style="margin-top:8px;">[info] Discord | Telegram | Webhook plain text pills</div>
     </div>
   </main>
 </body>
@@ -371,6 +414,11 @@ async function startFixtureServer(): Promise<{
     if (reqPath === "/unified-dark-stage") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(UNIFIED_DARK_STAGE_PAGE);
+      return;
+    }
+    if (reqPath === "/zero-media-neon-dark") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(ZERO_MEDIA_NEON_DARK_PAGE);
       return;
     }
 
@@ -526,25 +574,44 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
 
   const saasLayout = getLayout({
     pageType: "landing",
-    product: "Sable AI Workspace",
+    product: "Sable AI triage workspace",
   });
   assert.equal(saasLayout.layout.id, "product-stage-unified");
+  assert.ok(saasLayout.visualMediaPlan.length >= 2, "getLayout must return visualMediaPlan");
   assert.ok(
-    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("pasted black side-card")),
-    `SaaS layout must ban pasted black side-card: ${JSON.stringify(saasLayout.doNotInclude)}`,
+    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("text-only coded fake dashboard")),
+    `SaaS layout must ban text-only coded fake dashboard boxes: ${JSON.stringify(saasLayout.doNotInclude)}`,
   );
   assert.ok(
-    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("miniature svg flowcharts")),
-    "SaaS layout must ban miniature SVG flowcharts",
+    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("neon-cyan")),
+    "SaaS layout must ban glowing neon-cyan CTA pills on dark backgrounds",
   );
   assert.ok(
-    saasLayout.doNotInclude.some((b) => b.includes("#2563EB")),
-    "SaaS layout must ban generic Tailwind #2563EB default",
+    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("plain gray text pills")),
+    "SaaS layout must ban bare gray text pills where brand SVGs belong",
   );
-  assert.ok(
-    saasLayout.doNotInclude.some((b) => b.includes("Maya Chen")),
-    "SaaS layout must ban cliché LLM persona names",
-  );
+
+  // v1.2.0: Break coded-dashboard monoculture across cloud/infra, consumer/ecosystem, and fintech/media queries
+  const cinemaLayout = getLayout({
+    pageType: "landing",
+    product: "Rook cloud container hosting platform",
+  });
+  assert.equal(cinemaLayout.layout.id, "visual-cinema-hero", `Expected visual-cinema-hero, got ${cinemaLayout.layout.id}`);
+  assert.ok(cinemaLayout.visualMediaPlan.length >= 2);
+
+  const bentoLayout = getLayout({
+    pageType: "landing",
+    product: "Relay Discord and Slack consumer startup app",
+  });
+  assert.equal(bentoLayout.layout.id, "bento-craft-showcase", `Expected bento-craft-showcase, got ${bentoLayout.layout.id}`);
+  assert.ok(bentoLayout.visualMediaPlan.length >= 2);
+
+  const mediaSplitLayout = getLayout({
+    pageType: "landing",
+    product: "Northline fintech payments commerce brand",
+  });
+  assert.equal(mediaSplitLayout.layout.id, "editorial-media-split", `Expected editorial-media-split, got ${mediaSplitLayout.layout.id}`);
+  assert.ok(mediaSplitLayout.visualMediaPlan.length >= 2);
 
   const splitLayout = getLayout({
     pageType: "landing",
@@ -552,7 +619,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   });
   assert.equal(splitLayout.layout.id, "product-stage-unified");
 
-  // v1.0.1 de-clichéd tactile-minimal (warm monochrome, zero #2563EB) + obsidian-minimal verification
+  // v1.2.0 de-clichéd tactile-minimal (warm monochrome, zero #2563EB) + obsidian-minimal ivory CTA verification
   const tactilePick = pickStyle({
     product: "Pulse Startup Workspace",
     domain: "startup",
@@ -564,6 +631,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     "#2563EB",
     "tactile-minimal must no longer default to generic Tailwind #2563EB blue",
   );
+  assert.ok(tactilePick.cssVariables.includes("--cta-bg: #111214;"));
   assert.ok(tactilePick.style.surfaceCraft && tactilePick.style.surfaceCraft.ambientGlow.includes("radial-gradient"));
   assert.ok(tactilePick.style.motionSignature && tactilePick.style.motionSignature.iconSystem.includes("Lucide"));
   assert.ok(tactilePick.style.tactileButton.secondaryRecipeCss?.includes("backdrop-filter"));
@@ -574,8 +642,13 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   assert.equal(obsidianMin.palette.bg, "#090A0D");
   assert.equal(obsidianMin.mode, "dark");
   assert.equal(obsidianMin.activeTabTokens?.activeBg, "#232836");
+  assert.ok(
+    obsidianMin.tactileButton.recipeCss.includes("#F4F5F7") &&
+      !obsidianMin.tactileButton.recipeCss.includes("#22B8CF"),
+    "obsidian-minimal primary CTA must default to crisp architectural ivory #F4F5F7, never neon cyan",
+  );
 
-  // v1.1.0 domain-adaptive brand accent engine: 3 distinct SaaS/product queries must yield 3 distinct brand accents
+  // v1.2.0 domain-adaptive restrained accents + ivory dark CTA verification
   const aiResearchPick = pickStyle({
     product: "AI research workspace",
     domain: "ai",
@@ -595,11 +668,14 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     domain: "design",
   });
   assert.equal(aiResearchPick.style.id, "obsidian-minimal");
-  assert.equal(aiResearchPick.style.palette.accent, "#E56B38", "AI research workspace should pick warm-ember accent");
+  assert.equal(aiResearchPick.style.palette.accent, "#E07A5F", "AI research workspace should pick ember-amber accent");
+  assert.ok(aiResearchPick.style.tactileButton.recipeCss.includes("#F4F5F7"), "obsidian-minimal primary CTA must stay crisp ivory #F4F5F7");
+  assert.ok(aiResearchPick.cssVariables.includes("--cta-bg: #F4F5F7;"), "obsidian-minimal must emit --cta-bg: #F4F5F7;");
   assert.equal(telemetrySaasPick.style.id, "obsidian-minimal");
-  assert.equal(telemetrySaasPick.style.palette.accent, "#22B8CF", "Developer telemetry SaaS should pick mineral-cyan accent");
+  assert.equal(telemetrySaasPick.style.palette.accent, "#A3B3C6", "Developer telemetry SaaS should pick restrained silver-ice accent (zero neon cyan)");
+  assert.notEqual(telemetrySaasPick.style.palette.accent.toUpperCase(), "#22B8CF");
   assert.equal(fintechLightPick.style.id, "tactile-minimal");
-  assert.equal(fintechLightPick.style.palette.accent, "#15803D", "Fintech treasury app should pick deep-forest accent");
+  assert.equal(fintechLightPick.style.palette.accent, "#166534", "Fintech treasury app should pick botanical-forest accent");
   assert.equal(editorialDesignPick.style.id, "tactile-minimal");
   assert.equal(editorialDesignPick.style.mode, "light", "Editorial design tool should prefer warm light tactile-minimal");
   assert.equal(editorialDesignPick.style.palette.accent, "#111214");
@@ -612,7 +688,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   assert.equal(distinctAccents.size, 4, `Expected 4 distinct adaptive accents, got: ${Array.from(distinctAccents).join(", ")}`);
   assert.ok(aiResearchPick.cssVariables.includes("--seg-active-bg: #232836;"), "Dark obsidian-minimal must emit machined-graphite active tab token");
 
-  // v1.0 / v1.1.0 get_craft_kit strict domain routing, installCommands, & drop-in TSX primitives
+  // v1.2.0 get_craft_kit strict domain routing, installCommands, 5 drop-in TSX primitives & mediaBlueprint
   const aiKit = getCraftKit({ query: "AI agent copilot", polarity: "dark" });
   assert.ok(aiKit.totalSelected >= 3 && aiKit.totalSelected <= 4, `Expected 3-4 picks, got ${aiKit.totalSelected}`);
   assert.equal(aiKit.polarity, "dark");
@@ -627,6 +703,18 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   );
   assert.ok(aiKit.tsxPrimitives.TactileSwitch.includes('role="switch"') && aiKit.tsxPrimitives.TactileSwitch.includes("min-h-[44px]"));
   assert.ok(aiKit.tsxPrimitives.AppStageFrame.includes("data-hero-stage") && aiKit.tsxPrimitives.AppStageFrame.includes("max-w-[1160px]"));
+  assert.ok(
+    aiKit.tsxPrimitives.LivingAtmosphereCanvas.includes("requestAnimationFrame") &&
+      aiKit.tsxPrimitives.LivingAtmosphereCanvas.includes("prefers-reduced-motion"),
+    "LivingAtmosphereCanvas must animate with requestAnimationFrame and honor prefers-reduced-motion",
+  );
+  assert.ok(
+    aiKit.tsxPrimitives.VisualBentoCard.includes("aspect-[16/10]") &&
+      aiKit.tsxPrimitives.VisualBentoCard.includes("rounded-[22px]"),
+    "VisualBentoCard must render a 22px squircle visual media card",
+  );
+  assert.ok(aiKit.mediaBlueprint.heroVisualTiers.length === 3);
+  assert.ok(aiKit.mediaBlueprint.brandEcosystemIcons.includes("Discord") && aiKit.mediaBlueprint.brandEcosystemIcons.includes("simple-icons"));
   assert.ok(aiKit.recipes.subtleTactileSound.includes("AudioContext") && aiKit.recipes.subtleTactileSound.includes("prefers-reduced-motion"));
   assert.ok(aiKit.recipes.recessedSegmentedControl.includes("#232836"));
   assert.ok(aiKit.recipes.flutedGlassPanel.includes("backdrop-filter"));
@@ -977,6 +1065,24 @@ async function testCalibrationAndCheckerV10(
     `unified-dark-stage mobile must score >= 95/100 under obsidian-minimal, got ${unifiedDarkMobile.score}: ${JSON.stringify(unifiedDarkMobile.issues)}`,
   );
 
+  // 6c. v1.2.0 Rook regression guard: zero-media coded log-box + neon cyan #22B8CF CTA on dark MUST fail 100/100 and trigger both warnings
+  const zeroMediaNeon = await checkUi({
+    url: `${baseUrl}/zero-media-neon-dark`,
+    viewportPreset: "desktop",
+  });
+  assert.ok(
+    zeroMediaNeon.score <= 90,
+    `Zero-media neon-cyan dark page must score <= 90 (cannot pass 95/100 gate), got ${zeroMediaNeon.score}`,
+  );
+  assert.ok(
+    zeroMediaNeon.issues.some((i) => i.category === "media-richness" && i.message.toLowerCase().includes("zero visual media")),
+    `Zero-media text-only [data-hero-stage] log box must trigger media-richness, got: ${JSON.stringify(zeroMediaNeon.issues)}`,
+  );
+  assert.ok(
+    zeroMediaNeon.issues.some((i) => i.category === "ai-slop" && i.message.toLowerCase().includes("garish neon cta")),
+    `Bright #22B8CF neon cyan CTA on dark canvas must trigger garish neon CTA warning, got: ${JSON.stringify(zeroMediaNeon.issues)}`,
+  );
+
   // 7. Verify rebuilt unified warm-light tactile-minimal demo-after.html passes 100/100 (0 errors) on desktop AND mobile
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
@@ -1040,7 +1146,14 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
       totalSelected: number;
       recommended: Array<{ name: string }>;
       installCommands: string[];
-      tsxPrimitives: { SlidingSegmentedControl: string; TactileSwitch: string; AppStageFrame: string };
+      tsxPrimitives: {
+        SlidingSegmentedControl: string;
+        TactileSwitch: string;
+        AppStageFrame: string;
+        LivingAtmosphereCanvas: string;
+        VisualBentoCard: string;
+      };
+      mediaBlueprint: { heroVisualTiers: string[]; brandEcosystemIcons: string };
       craftBudget: { maxAmbientEffects: number };
       recipes: { subtleTactileSound: string };
     };
@@ -1049,6 +1162,9 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
     assert.ok(craftJson.installCommands.includes("npm install motion lucide-react"));
     assert.ok(craftJson.tsxPrimitives.SlidingSegmentedControl.includes("layoutId"));
     assert.ok(craftJson.tsxPrimitives.AppStageFrame.includes("data-hero-stage"));
+    assert.ok(craftJson.tsxPrimitives.LivingAtmosphereCanvas.includes("requestAnimationFrame"));
+    assert.ok(craftJson.tsxPrimitives.VisualBentoCard.includes("aspect-[16/10]"));
+    assert.ok(craftJson.mediaBlueprint.heroVisualTiers.length === 3);
     assert.equal(craftJson.craftBudget.maxAmbientEffects, 1);
     assert.ok(craftJson.recipes.subtleTactileSound.includes("AudioContext"));
 
@@ -1275,7 +1391,7 @@ async function main(): Promise<void> {
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v1.1.0 verification checks passed.");
+    log("All v1.2.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }
