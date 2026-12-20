@@ -286,6 +286,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
             monoFont: result.typography.monoFont,
           },
           geometry: result.geometry,
+          anatomy: result.anatomy,
           detectedStack: result.detectedStack,
           tokenSnippet: result.tokenSnippet,
           styleContract: result.styleContract,
@@ -295,7 +296,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
   } else if (args.compact) {
     process.stdout.write(
       [
-        `${result.mode} | bg=${result.palette.bg} surface=${result.palette.surface} ink=${result.palette.ink} muted=${result.palette.muted} border=${result.palette.border} accent=${result.palette.accent} | radius=${result.geometry.dominantRadius} | format=${result.detectedStack.format}`,
+        `${result.mode} | bg=${result.palette.bg} surface=${result.palette.surface} ink=${result.palette.ink} muted=${result.palette.muted} border=${result.palette.border} accent=${result.palette.accent} | radius=${result.geometry.dominantRadius} | preset=${result.anatomy.styleId} | format=${result.detectedStack.format}`,
         result.tokenSnippet,
       ].join("\n") + "\n",
     );
@@ -308,6 +309,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
       `Palette:  bg=${result.palette.bg} surface=${result.palette.surface} ink=${result.palette.ink} muted=${result.palette.muted} border=${result.palette.border} accent=${result.palette.accent}`,
       `Fonts:    display="${result.typography.displayFont}" body="${result.typography.bodyFont}" mono="${result.typography.monoFont ?? "none"}"`,
       `Geometry: radius=${result.geometry.dominantRadius} surface=${result.geometry.surfaceTreatment} maxWidth=${result.geometry.containerMaxWidth}`,
+      `Anatomy:  photoHero=${result.anatomy.hasPhotographicHero} darkBand=${result.anatomy.hasDarkContrastBand} dropdownNav=${result.anatomy.hasDropdownNav} cta=${result.anatomy.ctaColorStrategy} elevation=${result.anatomy.surfaceElevation} -> ${result.anatomy.styleId} / ${result.anatomy.layoutId}`,
       "",
       result.tokenSnippet,
       "",
@@ -409,7 +411,7 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
     process.stdout.write(`${serializeJson(result, args.compact)}\n`);
   } else if (args.compact) {
     const lines: string[] = [
-      `creative-brief (${result.matchedDomain} | ${result.recommendedPolarity} | arc=${result.narrativeArc.id} | voice=${result.copyDirection.voiceArchetype}): ${result.query}`,
+      `creative-brief (track=${result.track} | ${result.matchedDomain} | ${result.recommendedPolarity} | arc=${result.narrativeArc.id} | voice=${result.copyDirection.voiceArchetype}): ${result.query}`,
       `Visual medium: ${result.visualDirection.mediumName}`,
       `Typography: ${result.recommendedTypographyPairing}`,
       `Styles: ${result.recommendedStyleIds.join(", ")} | Layout: ${result.recommendedLayoutId}`,
@@ -420,6 +422,7 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
     const lines: string[] = [
       `art-director Creative Brief`,
       `Query:       ${result.query}`,
+      `Track:       ${result.track}`,
       `Domain:      ${result.matchedDomain} (${result.recommendedPolarity})`,
       `Narrative:   ${result.narrativeArc.name} [${result.narrativeArc.id}]`,
       `Voice:       ${result.copyDirection.voiceArchetype}`,
@@ -446,15 +449,15 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "2.0.0",
+    version: "2.1.0",
   });
 
   server.registerTool(
     "get_creative_brief",
     {
-      title: "Get Holistic Creative, Visual, Copy & Narrative Direction",
+      title: "Get Dual-Track Creative, Visual, Copy & Platform Direction",
       description:
-        "Call FIRST before pick_style or building UI. Directs the entire site identity: routes to an authentic domain visual medium (banning generic AI 3D stock renders like floating glass cubes, dark monoliths, and glowing pucks), selects an opinionated brand voice archetype with anti-AI copy laws (breaking period-ending headline monotony and boilerplate SaaS phrases), assigns one of 5 anti-template narrative arcs to break the 6-section AI SaaS skeleton, and recommends distinct studio typography and polarity.",
+        "Call FIRST before pick_style or building UI. Routes each product into Track 1 (commercial-product-led: crisp #FFFFFF commercial product web, real photography/micro-UI miniatures, multi-item dropdown nav, mid-page #0E1015 dark gallery band, banning code consoles/TOML diffs on non-CLI tools) OR Track 2 (technical-studio-editorial: dev-infra artifacts, editorial materiality, hardware photography, fintech ledgers), returning authentic visualDirection, voice archetype, anti-template narrativeArc, platformRealism checklist, and 7 rejection questions.",
       inputSchema: {
         query: z
           .string()
@@ -487,7 +490,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic design system from 12 studio presets across 6 distinct verified Google Fonts pairings (Geist + Geist Mono, Instrument Serif + Inter + IBM Plex Mono, Bricolage Grotesque + Inter + JetBrains Mono, Newsreader + Plus Jakarta Sans + IBM Plex Mono, Space Grotesk + DM Sans + JetBrains Mono, and Plus Jakarta Sans + DM Sans for warm light tactile-minimal), balanced light/stone/warm-charcoal/obsidian polarities, -0.025em max display tracking + word-spacing, crisp ivory/carbon CTAs, and stack-aware token output.",
+        "Select a deterministic design system from 15 presets across commercial product-led web (commercial-product #FFFFFF + electric blue/cobalt/emerald + mid-page #0E1015 dark gallery band, consumer-editorial photography-first light web) and technical/studio systems across 6 Google Fonts pairings, -0.025em max display tracking + word-spacing, and stack-aware token output.",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -522,7 +525,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Extract Design Tokens from Live URL",
       description:
-        "Inspect computed styles of any live URL or local HTML file in headless Chromium and return visual-area weighted palette roles, typography scale, geometry, stack-aware tokenSnippet, and a 5-rule style contract.",
+        "Inspect computed styles and commercial anatomy of any live URL or local HTML file in headless Chromium and return visual-area weighted palette roles, typography scale, geometry, anatomy (hasPhotographicHero, hasDarkContrastBand, hasDropdownNav, ctaColorStrategy, surfaceElevation, styleId, layoutId), stack-aware tokenSnippet, and a 5-rule style contract.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z
@@ -552,7 +555,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Compositional Archetype Blueprint",
       description:
-        "Return a visual-first compositional archetype (visual-cinema-hero, bento-craft-showcase, editorial-media-split, hardware-cinema, editorial-poster, product-stage-unified, saas, docs, portfolio, ecommerce, dashboard) with visualMediaPlan, contextGates, domain doNotInclude bans, interactiveCenterpiece, wireframe, and copy-ready Tailwind skeleton.",
+        "Return a visual-first compositional archetype (commercial-action-hero, consumer-showcase-split, studio-split-asymmetric, visual-cinema-hero, bento-craft-showcase, editorial-media-split, hardware-cinema, editorial-poster, product-stage-unified, saas, docs, portfolio, ecommerce, dashboard) with visualMediaPlan, contextGates, domain doNotInclude bans, interactiveCenterpiece, wireframe, and copy-ready Tailwind skeleton.",
       inputSchema: {
         pageType: z
           .string()
@@ -578,7 +581,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Domain-Routed UI Craft Kit & Drop-In TSX Primitives",
       description:
-        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal UI/motion libraries, verified npm/CLI installCommands, 5 drop-in React/TSX primitives (SlidingSegmentedControl, TactileSwitch, AppStageFrame, LivingAtmosphereCanvas, VisualBentoCard), mediaBlueprint (hero visual tiers + authentic brand ecosystem SVG icon guidance), polarity-aware CSS recipes, and restraint budget.",
+        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal UI/motion libraries, verified npm/CLI installCommands, 9 drop-in React/TSX primitives (PlatformDropdownNav, PhotoActionHero, MicroUICard, DarkGalleryBand, SlidingSegmentedControl, TactileSwitch, AppStageFrame, LivingAtmosphereCanvas, VisualBentoCard), mediaBlueprint, polarity-aware CSS recipes, and restraint budget.",
       inputSchema: {
         query: z
           .string()

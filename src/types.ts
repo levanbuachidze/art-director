@@ -86,6 +86,7 @@ export interface MotionSignatureSpec {
 }
 
 export interface AccentVariant {
+  role?: "secondary";
   id: string;
   name: string;
   accent: string;
@@ -237,6 +238,10 @@ export interface CraftKitTsxPrimitives {
   AppStageFrame: string;
   LivingAtmosphereCanvas: string;
   VisualBentoCard: string;
+  PlatformDropdownNav: string;
+  PhotoActionHero: string;
+  MicroUICard: string;
+  DarkGalleryBand: string;
 }
 
 export interface CraftMediaBlueprint {
@@ -266,17 +271,32 @@ export interface GetCraftKitResult {
 }
 
 export type CreativeDomain =
+  | "commercial-product"
   | "dev-infra"
   | "editorial-ai"
   | "consumer-hardware"
   | "fintech-ops";
 
+export type CreativeTrack =
+  | "commercial-product-led"
+  | "technical-studio-editorial";
+
 export type NarrativeArcId =
+  | "commercial-product-led"
+  | "visual-platform-showcase"
   | "editorial-manifesto"
   | "interactive-proof-first"
   | "split-sticky-narrative"
   | "swiss-catalog-index"
   | "cinema-editorial-craft";
+
+export interface PlatformRealismSpec {
+  navigationRule: string;
+  socialProofRule: string;
+  faqAndFooterRule: string;
+  copyClarityRule: string;
+  darkContrastBandRule: string;
+}
 
 export interface CreativeVisualDirection {
   id: string;
@@ -324,6 +344,7 @@ export interface GetCreativeBriefInput {
 
 export interface GetCreativeBriefResult {
   query: string;
+  track: CreativeTrack;
   matchedDomain: CreativeDomain;
   recommendedPolarity: ColorMode;
   recommendedStyleIds: string[];
@@ -332,6 +353,7 @@ export interface GetCreativeBriefResult {
   visualDirection: Omit<CreativeVisualDirection, "keywords">;
   copyDirection: Omit<CreativeCopyDirection, "keywords">;
   narrativeArc: Omit<NarrativeArcSpec, "domains" | "keywords">;
+  platformRealism?: PlatformRealismSpec;
   bannedVisualCliches: string[];
   antiTemplateLaws: string[];
   rejectionQuestions: string[];
@@ -502,6 +524,16 @@ export interface ExtractedGeometry {
   containerMaxWidth: string;
 }
 
+export interface ExtractedCommercialAnatomy {
+  hasPhotographicHero: boolean;
+  hasDarkContrastBand: boolean;
+  hasDropdownNav: boolean;
+  ctaColorStrategy: "brand-vivid" | "solid-ink" | "ivory-dark";
+  surfaceElevation: "soft-shadow" | "hairline-flat";
+  styleId: string;
+  layoutId: string;
+}
+
 export interface ExtractStyleResult {
   url: string;
   viewport: ViewportSize;
@@ -519,6 +551,7 @@ export interface ExtractStyleResult {
     };
   };
   geometry: ExtractedGeometry;
+  anatomy: ExtractedCommercialAnatomy;
   detectedStack: DetectedStack;
   tokenSnippet: string;
   cssVariables: string;

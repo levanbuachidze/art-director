@@ -1,7 +1,7 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "2.0.0",
-  "description": "Holistic creative, brand, copy, visual-medium, studio typography, and Playwright UX director for AI coding agents (MCP + CLI).",
+  "version": "2.1.0",
+  "description": "Dual-track commercial product-led web and studio/engineering design systems, 9 TSX primitives, URL anatomy extraction, and Playwright UX auditing for AI coding agents (MCP + CLI).",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

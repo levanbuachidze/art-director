@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import ts from "typescript";
 import { chromium } from "playwright";
 import { checkUi, clearAuditSession } from "../dist/checker.js";
 import { extractStyle } from "../dist/extractor.js";
@@ -542,6 +543,43 @@ restart = "on-oom-within-2s"</pre>
 </body>
 </html>`;
 
+const COMMERCIAL_PRODUCT_PAGE = readFileSync(join(testsDir, "fixture-commercial.html"), "utf8");
+
+const STICKY_BOTTOM_COLLISION_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticky Bottom Overlay Collision Fixture</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%232563EB'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Sticky Bottom Overlay Collision" />
+  <meta property="og:description" content="Tests bottom fixed prompt bar overlapping FAQ summary at scroll bottom." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #FFFFFF; color: #0F172A; font-family: "Inter", system-ui, sans-serif; font-size: 15px; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 24px 0; }
+    h1 { font-size: 50px; line-height: 1.04; }
+    .spacer { height: 920px; }
+    details { padding: 18px; border: 1px solid #E6E8EF; margin-bottom: 8px; }
+    .sticky-prompt { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; width: 520px; height: 64px; background: #0F172A; color: #FFFFFF; border-radius: 9999px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 50; }
+    .cta { display: inline-flex; padding: 12px 22px; border-radius: 9999px; background: #2563EB; color: #FFFFFF; border: none; cursor: pointer; transition: transform 150ms ease; }
+    .cta:hover { transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Commercial sticky bar collision test</h1>
+    <button type="button" class="cta" onclick="this.textContent='Started'">Start free</button>
+    <div class="spacer"></div>
+    <section id="faq">
+      <details><summary id="faq-covered">Does the sticky prompt bar block this FAQ trigger?</summary><p>Yes, it sits directly on top at bottom scroll.</p></details>
+    </section>
+  </main>
+  <div id="sticky-prompt-bar" class="sticky-prompt"><span>Ask anything...</span><button type="button" style="background:#2563EB;color:#fff;border:none;border-radius:9999px;padding:8px 14px;">Send</button></div>
+</body>
+</html>`;
+
 async function startFixtureServer(): Promise<{
   server: Server;
   baseUrl: string;
@@ -581,6 +619,17 @@ async function startFixtureServer(): Promise<{
       res.end(ZERO_MEDIA_NEON_DARK_PAGE);
       return;
     }
+    if (reqPath === "/saas-with-media") {
+      // Keep all four template triggers, then add a real photo hero and output gallery.
+      const gallery = COMMERCIAL_PRODUCT_PAGE.match(/<section class="dark-gallery"[^]*?<\/section>/)![0];
+      const page = AI_SAAS_CLICHE_V2_PAGE
+        .replace(/<canvas [^>]+><\/canvas>/, '<img src="hero.jpg" width="720" height="240" alt="Mountain sunrise">')
+        .replace('<section id="pricing">', gallery + '<section id="pricing">')
+        .replace("</style>", ".dark-gallery {background:#0E1015} .gallery-grid {display:flex} .gallery-grid img {width:240px}</style>");
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(page);
+      return;
+    }
     if (reqPath === "/ai-saas-cliche-v2") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(AI_SAAS_CLICHE_V2_PAGE);
@@ -589,6 +638,40 @@ async function startFixtureServer(): Promise<{
     if (reqPath === "/warm-charcoal-diff") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(WARM_CHARCOAL_DIFF_PAGE);
+      return;
+    }
+    if (reqPath === "/hero.jpg") {
+      res.writeHead(200, { "Content-Type": "image/jpeg" });
+      res.end(readFileSync(join(testsDir, "hero.jpg")));
+      return;
+    }
+    if (reqPath === "/two-bands" || reqPath === "/consumer-photo" || reqPath === "/unmarked-band") {
+      let html = COMMERCIAL_PRODUCT_PAGE;
+      if (reqPath === "/two-bands") {
+        html = html.replace("</main>", '<section class="dark-gallery" data-contrast-band="dark">Another band</section></main>');
+      } else if (reqPath === "/consumer-photo") {
+        html = html.replaceAll("#2563EB", "#0F1117").replace(/<section class="dark-gallery"[^]*?<\/section>/, "")
+          .replace(" data-photo-hero", "").replaceAll("aria-haspopup", "data-has").replaceAll("aria-expanded", "data-state");
+      } else {
+        html = html.replace(' data-contrast-band="dark"', "").replace(" data-photo-hero", "");
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(html);
+      return;
+    }
+    if (reqPath === "/commercial-product") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(COMMERCIAL_PRODUCT_PAGE);
+      return;
+    }
+    if (reqPath === "/bar-behind") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(STICKY_BOTTOM_COLLISION_PAGE.replace("details {", "details { position:relative; z-index:60;"));
+      return;
+    }
+    if (reqPath === "/sticky-bottom-collision") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(STICKY_BOTTOM_COLLISION_PAGE);
       return;
     }
 
@@ -721,6 +804,8 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   }
 
   const layouts = loadLayouts();
+  assert.equal(layouts.length, 14);
+  assert.equal(loadStyles().length, 15);
   for (const bp of layouts) {
     assert.ok(bp.tailwindSkeleton.includes("var(--bg)"));
     assert.ok(bp.interactiveCenterpiece && bp.interactiveCenterpiece.id.length > 0);
@@ -989,7 +1074,85 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     "Unconstrained cloud/dev query must not blindly default to pitch-black dark mode",
   );
 
-  log("Picker, v2.0.0 get_creative_brief, 6 studio typography pairings, and get_craft_kit routing passed.");
+  // v2.1.0: Dual-track commercial product-led brief routing, presets, layouts, and 9 TSX primitives
+  for (const query of [
+    "AI creative app", "consumer tools", "SaaS platform", "marketplace", "creative agency",
+    "e-commerce storefront", "mainstream cloud hosting", "web hosting for small businesses",
+    "mainstream cloud infrastructure for broad buyers", "SaaS landing page without CLI or terminal",
+    "Figma", "Framer", "Render", "DigitalOcean", "opengen.ai", "liftapp.ai",
+  ]) {
+    const brief = getCreativeBrief({ query });
+    assert.equal(brief.track, "commercial-product-led", query);
+    assert.equal(brief.visualDirection.id, "commercial-photography-and-micro-ui", query);
+    assert.match(brief.bannedVisualCliches.join(" "), /code blocks.*TOML.*monospace.*consoles/i);
+    assert.equal(brief.copyDirection.domain, brief.matchedDomain);
+    assert.equal(pickStyle({ product: query }).style.id, brief.recommendedStyleIds[0], query);
+    assert.equal(getLayout({ pageType: "landing", product: query }).layout.id, brief.recommendedLayoutId, query);
+    assert.match(getCraftKit({ query }).mediaBlueprint.heroVisualTiers[0], /PhotoActionHero/);
+  }
+  for (const query of ["CLI video generator for creators", "infra monitoring SaaS platform", "terminal photo editor"]) {
+    const brief = getCreativeBrief({ query });
+    assert.equal(brief.track, "technical-studio-editorial", query);
+    assert.equal(brief.matchedDomain, "dev-infra");
+    assert.ok(!brief.recommendedStyleIds.includes("commercial-product"));
+  }
+  const darkMinimal = getCreativeBrief({ query: "AI photo editor with dark minimalism" });
+  assert.equal(darkMinimal.track, "technical-studio-editorial");
+  assert.equal(darkMinimal.recommendedPolarity, "dark");
+  const videoBrief = getCreativeBrief({ query: "AI video generator for creators" });
+  assert.equal(videoBrief.track, "commercial-product-led");
+  assert.equal(videoBrief.matchedDomain, "commercial-product");
+  assert.equal(videoBrief.narrativeArc.id, "commercial-product-led");
+  assert.ok(videoBrief.recommendedStyleIds.includes("commercial-product"));
+  assert.ok(videoBrief.platformRealism && videoBrief.platformRealism.navigationRule.includes("dropdown"));
+  assert.ok(
+    videoBrief.bannedVisualCliches.some((b) => b.toLowerCase().includes("toml") || b.toLowerCase().includes("code blocks")),
+    "Commercial brief must explicitly ban developer code consoles and TOML diffs on non-CLI tools",
+  );
+
+  const photoBrief = getCreativeBrief({ query: "photo editing platform" });
+  assert.equal(photoBrief.track, "commercial-product-led");
+  assert.equal(photoBrief.matchedDomain, "commercial-product");
+  assert.equal(photoBrief.narrativeArc.id, "visual-platform-showcase");
+  assert.ok(photoBrief.recommendedStyleIds.includes("consumer-editorial"));
+  assert.ok(photoBrief.platformRealism);
+
+  assert.equal(botBrief.track, "technical-studio-editorial");
+  assert.equal(botBrief.platformRealism, undefined);
+
+  const commStyle = pickStyle({ product: "Reelcraft AI video generator", domain: "commercial", tone: "bright" });
+  assert.equal(commStyle.style.id, "commercial-product");
+  assert.equal(commStyle.style.palette.bg, "#FFFFFF");
+  assert.equal(commStyle.style.palette.accent, "#2563EB");
+  assert.ok(commStyle.cssVariables.includes("--band-dark-bg: #0E1015;"));
+  assert.ok(commStyle.cssVariables.includes("--shadow-card:"));
+
+  assert.ok(commStyle.cssVariables.includes("--accent-tag: #C6F135"));
+  assert.notEqual(pickStyle({ product: "social music platform" }).style.palette.accent, "#C6F135");
+  const consStyle = pickStyle({ product: "Lumen photo editing app", domain: "photo", tone: "photographic" });
+  assert.equal(consStyle.style.id, "consumer-editorial");
+  assert.equal(consStyle.style.palette.bg, "#FFFFFF");
+  assert.equal(consStyle.style.typography.displayFont, "DM Sans");
+
+  const commLayout = getLayout({ pageType: "landing", product: "AI video generator platform for creators" });
+  assert.equal(commLayout.layout.id, "commercial-action-hero");
+  const consLayout = getLayout({ pageType: "landing", product: "consumer photo editing retouch app" });
+  assert.equal(consLayout.layout.id, "consumer-showcase-split");
+
+  const nav = aiKit.tsxPrimitives.PlatformDropdownNav;
+  assert.ok(nav.includes("aria-expanded") && nav.includes("Escape") && nav.includes(".focus()"));
+  for (const [name, code] of Object.entries(aiKit.tsxPrimitives)) {
+    const { diagnostics } = ts.transpileModule(code, {
+      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+      fileName: name + ".tsx", reportDiagnostics: true,
+    });
+    assert.deepEqual(diagnostics, [], name);
+  }
+  assert.ok(aiKit.tsxPrimitives.PhotoActionHero.includes("data-photo-hero"));
+  assert.ok(aiKit.tsxPrimitives.MicroUICard.includes("rounded-[20px]") && aiKit.tsxPrimitives.MicroUICard.includes("#F6F7FA"));
+  assert.ok(aiKit.tsxPrimitives.DarkGalleryBand.includes('data-contrast-band="dark"') && aiKit.tsxPrimitives.DarkGalleryBand.includes("#0E1015"));
+
+  log("Picker, v2.1.0 dual-track creative brief, commercial presets/layouts, and 9 TSX primitives passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
@@ -1009,8 +1172,34 @@ async function testExtractor(baseUrl: string): Promise<void> {
   assert.equal(result.detectedStack.format, "tailwind-v3");
   assert.ok(result.tokenSnippet.includes("theme: {"));
   assert.equal(result.styleContract.length, 5);
+  assert.ok(result.anatomy && typeof result.anatomy.styleId === "string");
+
+  // v2.1.0: Commercial anatomy extraction against real commercial product fixture
+  const commExtracted = await extractStyle({
+    url: `${baseUrl}/commercial-product`,
+    viewport: "desktop",
+  });
+  const consumer = await extractStyle({ url: baseUrl + "/consumer-photo", viewport: "mobile" });
+  assert.deepEqual(consumer.anatomy, {
+    hasPhotographicHero: true, hasDarkContrastBand: false, hasDropdownNav: false,
+    ctaColorStrategy: "solid-ink", surfaceElevation: "soft-shadow",
+    styleId: "consumer-editorial", layoutId: "consumer-showcase-split",
+  });
+  const dark = await extractStyle({ url: baseUrl + "/warm-charcoal-diff" });
+  assert.equal(dark.anatomy.ctaColorStrategy, "ivory-dark");
+  assert.equal(dark.anatomy.hasDarkContrastBand, false);
+  assert.equal(commExtracted.mode, "light");
+  assert.equal(commExtracted.palette.bg, "#FFFFFF");
+  assert.equal(commExtracted.anatomy.hasPhotographicHero, true);
+  assert.equal(commExtracted.anatomy.hasDarkContrastBand, true);
+  assert.equal(commExtracted.anatomy.hasDropdownNav, true);
+  assert.equal(commExtracted.anatomy.ctaColorStrategy, "brand-vivid");
+  assert.equal(commExtracted.anatomy.surfaceElevation, "soft-shadow");
+  assert.equal(commExtracted.anatomy.styleId, "commercial-product");
+  assert.equal(commExtracted.anatomy.layoutId, "commercial-action-hero");
+
   log(
-    `Extractor passed: bg=${result.palette.bg}, surface=${result.palette.surface}, accent=${result.palette.accent}, radius=${result.geometry.dominantRadius}`,
+    `Extractor passed: demo-after bg=${result.palette.bg}, commercial anatomy preset=${commExtracted.anatomy.styleId} / ${commExtracted.anatomy.layoutId}`,
   );
 }
 
@@ -1394,6 +1583,53 @@ async function testCalibrationAndCheckerV10(
     `warm-charcoal-diff mobile must score 100/100 under warm-charcoal, got ${warmDiffMobile.score}: ${JSON.stringify(warmDiffMobile.issues)}`,
   );
 
+  // 6f. v2.1.0 Commercial Product Web fixture (#FFFFFF + photo hero + #2563EB CTA + dropdown nav + micro-UI cards + #0E1015 dark gallery + 2-col FAQ) passes 100/100 on desktop & mobile
+  const commDesktop = await checkUi({
+    url: `${baseUrl}/commercial-product`,
+    viewportPreset: "desktop",
+    styleId: "commercial-product",
+  });
+  assert.equal(commDesktop.summary.errors, 0, `commercial-product desktop errors: ${JSON.stringify(commDesktop.issues)}`);
+  assert.equal(
+    commDesktop.score,
+    100,
+    `commercial-product desktop must score 100/100 with zero dark-band/SaaS false positives, got ${commDesktop.score}: ${JSON.stringify(commDesktop.issues)}`,
+  );
+
+  const commMobile = await checkUi({
+    url: `${baseUrl}/commercial-product`,
+    viewportPreset: "mobile",
+    styleId: "commercial-product",
+  });
+  assert.equal(commMobile.summary.errors, 0, `commercial-product mobile errors: ${JSON.stringify(commMobile.issues)}`);
+  assert.equal(
+    commMobile.score,
+    100,
+    `commercial-product mobile must score 100/100, got ${commMobile.score}: ${JSON.stringify(commMobile.issues)}`,
+  );
+
+  assert.equal(commDesktop.summary.warnings + commMobile.summary.warnings, 0);
+  const rich = await checkUi({ url: baseUrl + "/saas-with-media", viewportPreset: "desktop" });
+  assert.ok(!rich.issues.some(i => i.message.includes("6-section AI SaaS skeleton")));
+  assert.ok(rich.issues.some(i => i.category === "copy-slop"));
+  const unmarked = await checkUi({ url: baseUrl + "/unmarked-band", styleId: "commercial-product" });
+  assert.equal(unmarked.score, 100, JSON.stringify(unmarked.issues));
+  const extra = await checkUi({ url: baseUrl + "/two-bands", styleId: "commercial-product" });
+  assert.ok(extra.issues.some(i => i.category === "style-drift" && i.message.includes("polarity")));
+  const behind = await checkUi({ url: baseUrl + "/bar-behind" });
+  assert.ok(!behind.issues.some(i => i.message.includes("Sticky bottom overlay")));
+  // 6g. v2.1.0 Sticky bottom overlay collision check (opengen.ai real UX bug)
+  const stickyCollision = await checkUi({
+    url: `${baseUrl}/sticky-bottom-collision`,
+    viewportPreset: "desktop",
+  });
+  assert.ok(
+    stickyCollision.issues.some(
+      (i) => i.category === "overlap" && i.severity === "error" && i.selector.includes("#faq-covered") && i.message.includes("Sticky bottom overlay obscures"),
+    ),
+    `Expected sticky bottom overlay collision catch, got: ${JSON.stringify(stickyCollision.issues)}`,
+  );
+
   // 7. Verify rebuilt warm editorial light paper-atelier demo-after.html passes 100/100 (0 errors) on desktop AND mobile
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
@@ -1421,7 +1657,7 @@ async function testCalibrationAndCheckerV10(
     `demo-after mobile must score 100/100 under paper-atelier, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v2.0.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
+    `Checker v2.1.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, commercial=${commDesktop.score}/${commMobile.score}, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
   );
 }
 
@@ -1444,7 +1680,9 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
       [serverEntry, "--extract", `${baseUrl}/demo-after.html`, "--json", "--compact"],
       { encoding: "utf8" },
     );
-    const extractJson = JSON.parse(extractOut) as { palette: { bg: string; accent: string } };
+    const extractJson = JSON.parse(extractOut);
+    assert.ok(getStyleById(extractJson.anatomy.styleId));
+    assert.ok(loadLayouts().some(layout => layout.id === extractJson.anatomy.layoutId));
     assert.ok(/^#F[4-9A-F][0-9A-F]{4}$/i.test(extractJson.palette.bg));
     assert.equal(extractJson.palette.accent, "#1B4332");
 
@@ -1727,7 +1965,7 @@ async function main(): Promise<void> {
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v2.0.0 verification checks passed.");
+    log("All v2.1.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

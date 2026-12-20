@@ -1245,5 +1245,260 @@
       "Opinionated Bricolage Grotesque display headlines paired with Inter prose and JetBrains Mono config diffs",
       "Bone-ivory (#F3F1EC) specular pill CTAs and restrained <= 12% ember/brass indicator accents"
     ]
+  },
+  {
+    "id": "commercial-product",
+    "name": "Commercial Product Web",
+    "tagline": "Crisp pure-white (#FFFFFF) commercial canvas, bold electric-blue or cobalt brand CTAs, soft elevated micro-UI cards, multi-item dropdown nav, and an intentional mid-page #0E1015 dark showcase gallery band.",
+    "domains": ["commercial", "product-led", "video", "generator", "creative-app", "platform", "marketplace", "creator", "marketing", "media-tool", "render", "cloud-platform", "builder", "campaigns"],
+    "tones": ["commercial", "product-led", "bright", "confident", "accessible", "mainstream", "vivid", "light"],
+    "mode": "light",
+    "palette": {
+      "bg": "#FFFFFF",
+      "surface": "#F6F7FA",
+      "surfaceAlt": "#EEF0F6",
+      "text": "#0F172A",
+      "textMuted": "#526071",
+      "border": "#E6E8EF",
+      "accent": "#2563EB",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#059669"
+    },
+    "contrastBand": {
+      "bg": "#0E1015",
+      "surface": "#171A22",
+      "ink": "#F8FAFC",
+      "muted": "#94A3B8",
+      "border": "#262B38",
+      "rule": "Drop ONE intentional dark spotlight/gallery band (#0E1015, data-contrast-band='dark') mid-page inside the crisp #FFFFFF commercial layout to showcase visual outputs, customer creations, or media galleries before returning cleanly to #FFFFFF."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px Lucide icon (stroke-width: 1.75), optically aligned with gap: 8px inside confident high-contrast brand pill.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12), 0 10px 24px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; background: #2563EB; color: #FFFFFF; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 6px 18px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); color: #0F172A; border: 1px solid #E6E8EF; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(60% 42% at 50% 0%, rgba(37, 99, 235, 0.07), transparent 72%)",
+      "glassPanelCss": "background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.72); box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);",
+      "tonalElevation": "Pair crisp pure white (#FFFFFF) canvas breathing room with soft #F6F7FA preview trays, elevated card shadows (0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.06)), and ONE mid-page #0E1015 dark gallery spotlight band.",
+      "concentricRadiusRule": "Pair 20px outer MicroUICard containers with 12px inner #F6F7FA UI miniature trays and 9999px pill controls (outer = inner + padding).",
+      "oklchNote": "Pure white oklch(1 0 0) canvas, airy cool neutral oklch(0.975 0.004 260) tray, deep slate ink oklch(0.21 0.03 260)."
+    },
+    "motionSignature": {
+      "activePillCss": "Clean sliding active pill or tab indicator (200ms cubic-bezier(0.22, 1, 0.36, 1)) inside #F6F7FA control rails.",
+      "staggerEntranceCss": "Subtle 340ms upward settle (translateY(10px) -> 0) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide 16px-18px icons (stroke-width: 1.75) paired with authentic ecosystem/model badges."
+    },
+    "activeTabTokens": {
+      "trackBg": "#F6F7FA",
+      "activeBg": "#FFFFFF",
+      "activeInk": "#0F172A",
+      "activeShadow": "0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.05)",
+      "rule": "Use airy #F6F7FA control rails with crisp elevated #FFFFFF active pills and soft drop shadows."
+    },
+    "accentPool": [
+      {
+        "id": "electric-blue",
+        "name": "Electric Royal Blue",
+        "accent": "#2563EB",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(37, 99, 235, 0.12)",
+        "keywords": ["ai", "video", "generator", "platform", "saas", "creator", "commercial", "product", "marketing", "builder"]
+      },
+      {
+        "id": "vivid-cobalt",
+        "name": "Vivid Cobalt",
+        "accent": "#1D4ED8",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(29, 78, 216, 0.12)",
+        "keywords": ["cloud", "render", "digitalocean", "hosting", "enterprise", "web", "analytics", "data"]
+      },
+      {
+        "id": "crisp-emerald",
+        "name": "Crisp Emerald",
+        "accent": "#059669",
+        "accentText": "#020617",
+        "glowRgba": "rgba(5, 150, 105, 0.11)",
+        "keywords": ["commerce", "marketplace", "payments", "growth", "booking", "health", "climate", "finance"]
+      },
+      {
+        "id": "solid-obsidian",
+        "name": "Solid Obsidian Ink",
+        "accent": "#111827",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(17, 24, 39, 0.09)",
+        "keywords": ["figma", "framer", "design", "creative", "brand", "agency", "editorial", "templates"]
+      },
+      {
+        "id": "energetic-lime",
+        "role": "secondary",
+        "name": "Energetic Lime Highlight",
+        "accent": "#C6F135",
+        "accentText": "#0F172A",
+        "glowRgba": "rgba(198, 241, 53, 0.18)",
+        "keywords": ["step", "badge", "highlight", "fitness", "music", "social", "youth"]
+      }
+    ],
+    "typography": {
+      "displayFont": "Plus Jakarta Sans",
+      "bodyFont": "Inter",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.02em",
+      "wordSpacingDisplay": "0.02em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    },
+    "radii": {
+      "sm": "10px",
+      "md": "14px",
+      "lg": "20px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "96px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Responsive commercial clarity: crisp dropdown menus, tactile action bars, smooth gallery hover shifts, zero dizzying gimmicks."
+    },
+    "antiPatterns": [
+      "No developer code blocks, TOML config diffs, or monospace log consoles unless the product is literally a CLI/code tool",
+      "No bare 3-anchor single-page demo header missing product dropdowns, Pricing, Sign in, and a solid primary CTA",
+      "No dense walls of text inside feature cards; pair 2 short human lines with a clean, ultra-simplified UI miniature",
+      "No sticky bottom prompt bars colliding with FAQ accordions or clickable footer buttons"
+    ],
+    "signatureDetails": [
+      "Crisp pure-white (#FFFFFF) canvas with generous breathing room and elevated #F6F7FA micro-UI preview cards",
+      "Confident brand pill CTA (#2563EB / #1D4ED8 / #059669 / #111827) plus optional tiny #C6F135 step/check highlight badges",
+      "Intentional mid-page #0E1015 dark spotlight gallery band (--band-dark-bg) creating real commercial contrast rhythm"
+    ]
+  },
+  {
+    "id": "consumer-editorial",
+    "name": "Consumer Visual Platform",
+    "tagline": "Photography-first pure-white (#FFFFFF) and #F8F9FB consumer platform web with crisp dropdown navigation, solid #0F1117 or soft iris/mint pills, and frosted translucent micro-UI photo overlays.",
+    "domains": ["photo", "photography", "editing", "image", "retouch", "consumer-app", "mobile-app", "creator-app", "visual", "camera-app", "social-app", "media"],
+    "tones": ["photographic", "approachable", "friendly", "visual", "airy", "high-trust", "consumer", "light"],
+    "mode": "light",
+    "palette": {
+      "bg": "#FFFFFF",
+      "surface": "#F8F9FB",
+      "surfaceAlt": "#F1F3F7",
+      "text": "#0F1117",
+      "textMuted": "#555C68",
+      "border": "#E6E8EE",
+      "accent": "#0F1117",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#059669"
+    },
+    "contrastBand": {
+      "bg": "#0E1015",
+      "surface": "#171A22",
+      "ink": "#F8FAFC",
+      "muted": "#98A2B3",
+      "border": "#252936",
+      "rule": "Pair photography-first #FFFFFF and #F8F9FB sections with translucent glass photo overlays (rgba(255,255,255,0.88) + blur(12px)) and an optional mid-page #0E1015 dark gallery band."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px Lucide icon (stroke-width: 1.75) inside a solid #0F1117 or soft iris/mint commercial pill.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 2px 6px rgba(15, 17, 23, 0.16), 0 10px 24px rgba(15, 17, 23, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #242834 0%, #0F1117 100%); color: #FFFFFF; box-shadow: 0 1px 2px rgba(15, 17, 23, 0.16), 0 6px 16px rgba(15, 17, 23, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.20); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #0F1117; border: 1px solid #E6E8EE; box-shadow: 0 2px 8px rgba(15, 17, 23, 0.06); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(60% 42% at 50% 0%, rgba(79, 70, 229, 0.06), transparent 72%)",
+      "glassPanelCss": "background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.72); box-shadow: 0 10px 30px rgba(15, 17, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.94);",
+      "tonalElevation": "Alternate crisp #FFFFFF breathing room, gentle #F8F9FB tinted feature bands, subtle pastel review washes, and clean full-bleed photographic frames.",
+      "concentricRadiusRule": "Pair 20px-24px photographic frames and benefit cards with 12px frosted corner micro-UI overlays and 9999px pill controls.",
+      "oklchNote": "Pure white oklch(1 0 0), cool cloud tint oklch(0.98 0.004 260), deep ink oklch(0.18 0.01 265)."
+    },
+    "motionSignature": {
+      "activePillCss": "Smooth vertical tab selector highlight and frosted photo overlay transitions (200ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "Soft 340ms fade-up settle with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide 16px-18px icons (stroke-width: 1.75) with crisp rating stars and format badges."
+    },
+    "activeTabTokens": {
+      "trackBg": "#F8F9FB",
+      "activeBg": "#FFFFFF",
+      "activeInk": "#0F1117",
+      "activeShadow": "0 1px 3px rgba(15, 17, 23, 0.08), 0 6px 16px rgba(15, 17, 23, 0.05)",
+      "rule": "Use clean #F8F9FB tinted rails with crisp elevated #FFFFFF active tabs and subtle drop shadows."
+    },
+    "accentPool": [
+      {
+        "id": "solid-ink",
+        "name": "Solid Ink",
+        "accent": "#0F1117",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(15, 17, 23, 0.08)",
+        "keywords": ["photo", "photography", "editing", "image", "retouch", "editorial", "consumer", "camera", "studio"]
+      },
+      {
+        "id": "soft-iris",
+        "name": "Soft Iris",
+        "accent": "#4F46E5",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(79, 70, 229, 0.10)",
+        "keywords": ["ai", "creator", "video", "generator", "magic", "social", "design", "templates"]
+      },
+      {
+        "id": "fresh-mint",
+        "name": "Fresh Mint",
+        "accent": "#0D9488",
+        "accentText": "#020617",
+        "glowRgba": "rgba(13, 148, 136, 0.10)",
+        "keywords": ["wellness", "health", "travel", "lifestyle", "mobile", "community", "booking"]
+      }
+    ],
+    "typography": {
+      "displayFont": "DM Sans",
+      "bodyFont": "Inter",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.02em",
+      "wordSpacingDisplay": "0.02em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    },
+    "radii": {
+      "sm": "10px",
+      "md": "14px",
+      "lg": "22px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "96px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Approachable consumer fluidity: smooth tab-to-photo swaps, crisp frosted overlays, zero jarring flashes."
+    },
+    "antiPatterns": [
+      "No developer code terminals, TOML diffs, or dark indie-console walls on consumer visual products",
+      "No piling 3+ noisy floating badges over a photograph; dock ONE clean translucent micro-UI widget in a single corner",
+      "No generic 3-link demo header; include real white-bordered dropdown navigation, Pricing, Sign in, and solid primary CTA",
+      "No cluttered bordered boxes around every paragraph or sticky overlays colliding with FAQ controls"
+    ],
+    "signatureDetails": [
+      "Full-bleed photographic hero with crisp contrast scrim, grounded trust line, and solid #0F1117 or soft iris/mint CTA",
+      "Interactive vertical tab showcase pairing plain 2-line explanations with real photography + 1 docked frosted micro-UI widget",
+      "Clean 4-column micro-UI benefit row, horizontal pastel-washed review cards, and spacious 2-column FAQ"
+    ]
   }
 ]

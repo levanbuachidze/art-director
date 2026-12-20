@@ -11,6 +11,7 @@ import type {
   CraftMediaBlueprint,
   CreativeCopyDirection,
   CreativeDomain,
+  CreativeTrack,
   CreativeVisualDirection,
   DesignStyle,
   GetCraftKitInput,
@@ -23,6 +24,7 @@ import type {
   NarrativeArcSpec,
   PickStyleInput,
   PickStyleResult,
+  PlatformRealismSpec,
 } from "./types.js";
 
 const stylesUrl = new URL("../data/styles.json", import.meta.url);
@@ -34,6 +36,7 @@ interface CreativeDirectionsData {
   visualDirections: CreativeVisualDirection[];
   copyVoices: CreativeCopyDirection[];
   narrativeArcs: NarrativeArcSpec[];
+  platformRealism: PlatformRealismSpec;
   sharedBannedVisualCliches: string[];
   sharedAntiTemplateLaws: string[];
   rejectionQuestions: string[];
@@ -41,7 +44,12 @@ interface CreativeDirectionsData {
 
 let cachedStyles: DesignStyle[] | null = null;
 let cachedLayouts: LayoutBlueprint[] | null = null;
-let cachedCraftKit: { libraries: CraftLibrary[]; craftBudget: CraftBudget } | null = null;
+interface CraftKitData {
+  libraries: CraftLibrary[];
+  craftBudget: CraftBudget;
+  commercialMedia: CraftMediaBlueprint;
+}
+let cachedCraftKit: CraftKitData | null = null;
 let cachedCreativeDirections: CreativeDirectionsData | null = null;
 
 export function loadStyles(): DesignStyle[] {
@@ -157,7 +165,23 @@ function buildDoNotInclude(
     layoutId === "developer-docs-hub" ||
     layoutId === "dashboard-operational";
 
+  const isCommercialProduct =
+    styleId === "commercial-product" ||
+    styleId === "consumer-editorial" ||
+    layoutId === "commercial-action-hero" ||
+    layoutId === "consumer-showcase-split";
+
   const bans: string[] = [];
+
+  if (isCommercialProduct) {
+    bans.push("Developer code blocks, TOML config diffs, and monospace log consoles (unless the product is literally a CLI/code tool)");
+    bans.push("Bare 3-anchor single-page demo headers missing product dropdown menus, Pricing, Sign in, and a solid brand CTA");
+    bans.push("Dense walls of technical text inside feature cards instead of 2 short human lines paired with an airy simplified UI miniature");
+    bans.push("Sticky bottom prompt or chat bars overlapping FAQ accordions or clickable footer controls");
+    bans.push("Generic AI 3D stock renders (floating glass cubes, dark server monoliths, glowing titanium pucks)");
+    bans.push("Duplicate hero image reused in lower gallery cards");
+    return bans;
+  }
 
   if (!isLocalService && (isHardwareOrLuxury || isDevOrEnterprise || layoutId === "portfolio-monograph")) {
     bans.push("Google Reviews star bars (strictly off-domain; reserve only for local services, clinics, or hospitality)");
@@ -198,6 +222,9 @@ const STYLE_ID_ALIASES: Record<string, string> = {
   "dark-minimal": "obsidian-minimal",
   "charcoal-editorial": "warm-charcoal",
   "architectural-stone": "architectural-mono",
+  "commercial": "commercial-product",
+  "product-led": "commercial-product",
+  "consumer-visual": "consumer-editorial",
 };
 
 export function getStyleById(styleId: string): DesignStyle | undefined {
@@ -220,6 +247,38 @@ function tokenize(value?: string): string[] {
     .replace(/[^a-z0-9-]+/g, " ")
     .split(/\s+/)
     .filter((token) => token.length > 1);
+}
+
+// Resolve explicit intent before fuzzy keyword scoring. The same decision drives all four tools.
+function routeIntent(text: string, mode?: ColorMode): CreativeDomain | undefined {
+  const words = text.toLowerCase().replace(/[-_]/g, " ").replace(
+    /\b(?:no|without|avoid|non) (?:a )?(?:cli|terminal|code console)(?: (?:or|and) (?:cli|terminal|code console))?\b/g, "",
+  );
+  if (/\b(cli|terminal|command line|code editor|code tool|developer tools?|devtools|devops|sdk|kubernetes|docker|containers?|bots?|runtime|telemetry|observability|webhooks?|workers?|backend|mcp|database)\b/.test(words)) return "dev-infra";
+  const broadCloud = /\b(mainstream|broad|small businesses|render|digitalocean)\b/.test(words) &&
+    /\b(cloud|hosting|render|digitalocean)\b/.test(words);
+  if (!broadCloud && /\b(infra|infrastructure|developer|api|deployment|deploy|servers?)\b/.test(words)) return "dev-infra";
+  if (/\b(fintech|ledger|treasury|accounting|settlement|payroll|financial operations)\b/.test(words)) return "fintech-ops";
+  if (/\b(research|corpus|citations?|publishing|editorial ai|documentation|journal|monograph)\b/.test(words)) return "editorial-ai";
+  if (/\b(hardware|architecture studio|design studio|studio minimalism|editorial studio|industrial design|speakers?|audio monitors?)\b/.test(words)) return "consumer-hardware";
+  if (mode === "dark" || /\b(dark minimal\w*|dark mode|warm charcoal|obsidian|technical|editorial minimal\w*)\b/.test(words)) return undefined;
+  const commercial = loadCreativeDirections().visualDirections.find(d => d.domain === "commercial-product")!;
+  if (tokenize(text).some(token => commercial.keywords.includes(token)) ||
+      /\b(ai (art|music|design|creative|image|video|copywriting|illustration|animation)|online store|web host|consumer|cloud|e commerce|product led|saas|hosting|marketplaces?|creative apps?|photo|retouching|video)\b/.test(words)) {
+    return "commercial-product";
+  }
+  return undefined;
+}
+
+const darkMinimalPattern = /\bdark[ -]minimal\w*\b/i;
+
+function commercialArcId(text: string) {
+  return /\b(photo|photography|image|retouching|retouch|camera|portraits?|liftapp|consumer-editorial|consumer-app|mobile-app)\b/i.test(text)
+    ? "visual-platform-showcase" : "commercial-product-led";
+}
+
+function isCommercialStyle(id: string): boolean {
+  return id === "commercial-product" || id === "consumer-editorial";
 }
 
 function fnv1aHash(input: string): number {
@@ -249,7 +308,7 @@ function applyAccentVariant(
   productTokens: string[],
   seed: string,
 ): DesignStyle {
-  const pool = style.accentPool;
+  const pool = style.accentPool?.filter(variant => variant.role !== "secondary");
   if (!pool || pool.length === 0) return style;
 
   let best: { variant: AccentVariant; score: number; tieBreaker: number } | null = null;
@@ -273,7 +332,19 @@ function applyAccentVariant(
     }
   }
 
-  const chosen = best!.variant;
+  const chosen = best!.score === 0 && isCommercialStyle(style.id) ? pool[0] : best!.variant;
+  if (isCommercialStyle(style.id)) {
+    return {
+      ...style,
+      selectedAccentVariant: chosen.id,
+      palette: { ...style.palette, accent: chosen.accent, accentText: chosen.accentText },
+      tactileButton: {
+        ...style.tactileButton,
+        recipeCss: `border-radius: 9999px; background: ${chosen.accent}; color: ${chosen.accentText}; box-shadow: 0 6px 16px ${chosen.glowRgba}; transition: transform 180ms ease;`,
+        hoverCss: "transform: translateY(-1px);",
+      },
+    };
+  }
   const keepMonochromeCta =
     style.id === "obsidian-minimal" ||
     style.id === "tactile-minimal" ||
@@ -360,6 +431,17 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --contrast-ink: ${contrastBand.ink};`,
     `  --contrast-muted: ${contrastBand.muted};`,
     `  --contrast-border: ${contrastBand.border};`,
+    ...(isCommercialStyle(style.id)
+      ? [
+          `  --band-dark-bg: ${contrastBand.bg};`,
+          `  --band-dark-surface: ${contrastBand.surface};`,
+          `  --band-dark-fg: ${contrastBand.ink};`,
+          `  --overlay-glass: rgba(255,255,255,0.88);`,
+          `  --overlay-filter: blur(12px);`,
+          ...(style.accentPool ?? []).filter(a => a.role === "secondary").map(a => `  --accent-tag: ${a.accent};`),
+          `  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);`,
+        ]
+      : []),
     ...(style.activeTabTokens
       ? [
           `  --seg-track-bg: ${style.activeTabTokens.trackBg};`,
@@ -417,7 +499,7 @@ export function generateTailwindTheme(style: DesignStyle): string {
     `  --color-border: ${palette.border};`,
     `  --color-accent: ${palette.accent};`,
     `  --color-accent-fg: ${palette.accentText};`,
-    `  --font-display: "${typography.displayFont}", serif;`,
+    `  --font-display: "${typography.displayFont}", ${isCommercialStyle(style.id) ? "system-ui, sans-serif" : "serif"};`,
     `  --font-sans: "${typography.bodyFont}", system-ui, sans-serif;`,
     `  --font-mono: "${typography.monoFont}", ui-monospace, monospace;`,
     `  --radius-sm: ${radii.sm};`,
@@ -436,7 +518,12 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
 
   let best: { style: DesignStyle; score: number; reasons: string[]; tieBreaker: number } | null = null;
 
+  const intent = routeIntent([input.product, input.domain, input.tone].join(" "), input.mode);
+  const commercialId = commercialArcId(seed) === "visual-platform-showcase"
+    ? "consumer-editorial" : "commercial-product";
   for (const style of styles) {
+    if (intent === "commercial-product" ? style.id !== commercialId : isCommercialStyle(style.id)) continue;
+    if (darkMinimalPattern.test(seed) && input.mode !== "light" && style.id !== "obsidian-minimal") continue;
     let score = 0;
     const reasons: string[] = [];
 
@@ -625,7 +712,20 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
 
   let best: { layout: LayoutBlueprint; score: number; reasons: string[]; tieBreaker: number } | null = null;
 
+  const explicit = layouts.some(l => l.id === directAliasId);
+  const intent = routeIntent(input.product ?? "");
+  const ecosystem = productTokens.some(t => ["ecosystem", "integrations", "bento"].includes(t)) ||
+    productTokens.filter(t => ["discord", "slack", "telegram"].includes(t)).length >= 2;
+  const commercialLanding = !explicit && normalizedPageType === "landing" &&
+    intent === "commercial-product" && !ecosystem;
+  const targetId = explicit ? directAliasId : commercialLanding
+    ? getCreativeBrief({ query: input.product! }).recommendedLayoutId
+    : undefined;
+
   for (const layout of layouts) {
+    if (targetId && layout.id !== targetId) continue;
+    if (!targetId && intent !== "commercial-product" &&
+        ["commercial-action-hero", "consumer-showcase-split"].includes(layout.id)) continue;
     let score = 0;
     const reasons: string[] = [];
     const aliases = PAGE_TYPE_ALIASES[layout.pageType] ?? [layout.pageType];
@@ -711,14 +811,8 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
   };
 }
 
-export function loadCraftKit(): { libraries: CraftLibrary[]; craftBudget: CraftBudget } {
-  if (!cachedCraftKit) {
-    cachedCraftKit = JSON.parse(readFileSync(craftKitUrl, "utf8")) as {
-      libraries: CraftLibrary[];
-      craftBudget: CraftBudget;
-    };
-  }
-  return cachedCraftKit;
+export function loadCraftKit(): CraftKitData {
+  return cachedCraftKit ??= JSON.parse(readFileSync(craftKitUrl, "utf8")) as CraftKitData;
 }
 
 function buildCraftRecipes(polarity: ColorMode): CraftKitRecipes {
@@ -956,12 +1050,155 @@ function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
     `}`,
   ].join("\n");
 
+  const PlatformDropdownNav = `"use client";
+import { useId, useRef, useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
+
+type MenuGroup = { label: string; items: { label: string; href: string; desc?: string }[] };
+
+export function PlatformDropdownNav({
+  brand, menus, ctaLabel = "Start free", onCtaClick, pricingHref = "/pricing", signInHref = "/login",
+}: {
+  brand: string; menus: MenuGroup[]; ctaLabel?: string; onCtaClick: () => void;
+  pricingHref?: string; signInHref?: string;
+}) {
+  const id = useId();
+  const mobile = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [drawer, setDrawer] = useState(false);
+  function close() { setOpen(null); setDrawer(false); }
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[#E6E8EF] bg-white text-[#0F172A] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-blue-600"
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}
+      onKeyDown={e => {
+        if (e.key !== "Escape") return;
+        if (open !== null) { setOpen(null); trigger.current?.focus(); }
+        else if (drawer) { close(); mobile.current?.focus(); }
+      }}>
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
+        <a href="/" className="truncate text-lg font-bold">{brand}</a>
+        <button type="button" ref={mobile} aria-label="Toggle menu" aria-expanded={drawer}
+          aria-controls={id} onClick={() => { setDrawer(!drawer); setOpen(null); }}
+          className="order-last grid size-11 shrink-0 place-items-center rounded-full border border-[#E6E8EF] lg:hidden">
+          {drawer ? <X aria-hidden /> : <Menu aria-hidden />}
+        </button>
+        <nav id={id} aria-label="Primary" className={(drawer ? "flex" : "hidden") +
+          " absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-2 overflow-auto border-b bg-white p-5 text-sm lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:overflow-visible lg:border-0 lg:p-0"}>
+          {menus.map((m, i) => (
+            <div key={m.label} className="relative" onBlur={e => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
+            }}>
+              <button type="button" aria-expanded={open === i} aria-controls={id + "-" + i}
+                onClick={e => { trigger.current = e.currentTarget; setOpen(open === i ? null : i); }}
+                className="inline-flex min-h-11 items-center gap-1 font-medium hover:text-blue-700">
+                {m.label}<ChevronDown size={16} aria-hidden />
+              </button>
+              <div id={id + "-" + i} hidden={open !== i}
+                className="left-0 top-full rounded-2xl border border-[#E6E8EF] bg-white p-2 shadow-lg lg:absolute lg:w-64">
+                {m.items.map(item => (
+                  <a key={item.href} href={item.href} onClick={close} className="block rounded-xl p-3 hover:bg-[#F6F7FA]">
+                    <strong>{item.label}</strong>
+                    {item.desc && <span className="block text-xs text-[#526071]">{item.desc}</span>}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+          <a href={pricingHref} onClick={close} className="py-3">Pricing</a>
+          <a href={signInHref} onClick={close} className="py-3">Sign in</a>
+        </nav>
+        <button type="button" onClick={() => { close(); onCtaClick(); }}
+          className="min-h-11 shrink-0 rounded-full bg-[var(--accent,#2563EB)] px-5 text-sm font-semibold text-[color:var(--accent-fg,#FFFFFF)] shadow-md motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
+          {ctaLabel}
+        </button>
+      </div>
+    </header>
+  );
+}`;
+
+  const PhotoActionHero = [
+    `"use client";`,
+    `import { useState } from "react";`,
+    `import { ArrowRight } from "lucide-react";`,
+    ``,
+    `export function PhotoActionHero({`,
+    `  imageSrc, imageAlt, headline, subtitle, placeholder = "Describe what you want to create...", ctaLabel = "Generate", onSubmit, trustNote,`,
+    `}: { imageSrc: string; imageAlt: string; headline: string; subtitle: string; placeholder?: string; ctaLabel?: string; onSubmit: (val: string) => void; trustNote?: string }) {`,
+    `  const [value, setValue] = useState("");`,
+    `  return (`,
+    `    <section className="mx-auto max-w-[1240px] px-4 pt-5 pb-12 sm:px-6">`,
+    `      <div data-photo-hero className="relative overflow-hidden rounded-[20px] bg-[#0E1015] px-4 py-14 text-center text-white sm:px-10 lg:py-20">`,
+    `        <img src={imageSrc} alt={imageAlt} className="absolute inset-0 h-full w-full object-cover opacity-80" />`,
+    `        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#0E1015]/60" />`,
+    `        <div className="relative z-10 mx-auto max-w-[700px]">`,
+    `          <h1 className="font-[var(--font-display)] text-4xl font-bold leading-[1.04] tracking-[-0.02em] [word-spacing:0.02em] [text-wrap:balance] sm:text-5xl lg:text-6xl">{headline}</h1>`,
+    `          <p className="mx-auto mt-4 max-w-[48ch] text-[15.5px] leading-relaxed text-white/85">{subtitle}</p>`,
+    `          <form onSubmit={(e) => { e.preventDefault(); onSubmit(value.trim()); }} className="mx-auto mt-7 flex max-w-[540px] flex-col gap-2 rounded-[18px] bg-white sm:flex-row sm:items-center sm:rounded-full p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.28)]">`,
+    `            <input type="text" required value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-h-[44px] min-w-0 flex-1 rounded-full bg-transparent px-4 text-sm text-[#0F172A] placeholder:text-[#526071] focus-visible:outline-2 focus-visible:outline-blue-600" />`,
+    `            <button type="submit" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent,#2563EB)] px-5 text-sm font-semibold text-[color:var(--accent-fg,#FFFFFF)] motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"><span>{ctaLabel}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>`,
+    `          </form>`,
+    `          {trustNote && <p className="mt-4 text-xs font-medium text-white/80">{trustNote}</p>}`,
+    `        </div>`,
+    `      </div>`,
+    `    </section>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
+  const MicroUICard = [
+    `import type { ReactNode } from "react";`,
+    ``,
+    `export function MicroUICard({`,
+    `  stepBadge, title, description, miniature,`,
+    `}: { stepBadge?: string; title: string; description: string; miniature: ReactNode }) {`,
+    `  return (`,
+    `    <article className="flex flex-col rounded-[20px] border border-[#E6E8EF] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)]">`,
+    `      <div className="flex min-h-[156px] items-center justify-center rounded-[12px] bg-[#F6F7FA] p-4">{miniature}</div>`,
+    `      <div className="px-2 pt-4 pb-2">`,
+    `        {stepBadge && <span className="mb-2 inline-flex rounded-full bg-[#C6F135] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0F172A]">{stepBadge}</span>}`,
+    `        <h3 className="text-[16px] font-semibold text-[#0F172A]">{title}</h3>`,
+    `        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#526071]">{description}</p>`,
+    `      </div>`,
+    `    </article>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
+  const DarkGalleryBand = [
+    `import type { ReactNode } from "react";`,
+    ``,
+    `export function DarkGalleryBand({`,
+    `  heading, subtitle, controls, children,`,
+    `}: { heading: string; subtitle: string; controls?: ReactNode; children: ReactNode }) {`,
+    `  return (`,
+    `    <section data-contrast-band="dark" className="bg-[var(--band-dark-bg,#0E1015)] py-16 text-[var(--band-dark-fg,#F8FAFC)]">`,
+    `      <div className="mx-auto max-w-[1240px] px-6">`,
+    `        <div className="flex flex-wrap items-end justify-between gap-4">`,
+    `          <div>`,
+    `            <h2 className="font-[var(--font-display)] text-3xl font-bold tracking-[-0.02em] [text-wrap:balance] sm:text-4xl">{heading}</h2>`,
+    `            <p className="mt-2 max-w-[48ch] text-sm text-[#94A3B8]">{subtitle}</p>`,
+    `          </div>`,
+    `          {controls}`,
+    `        </div>`,
+    `        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">{children}</div>`,
+    `      </div>`,
+    `    </section>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
   return {
     SlidingSegmentedControl,
     TactileSwitch,
     AppStageFrame,
     LivingAtmosphereCanvas,
     VisualBentoCard,
+    PlatformDropdownNav,
+    PhotoActionHero,
+    MicroUICard,
+    DarkGalleryBand,
   };
 }
 
@@ -1147,7 +1384,9 @@ export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
     recommendedByRole,
     installCommands: buildInstallCommands(selected),
     tsxPrimitives: buildTsxPrimitives(polarity),
-    mediaBlueprint: buildMediaBlueprint(polarity),
+    mediaBlueprint: (style ? isCommercialStyle(style.id) : routeIntent(input.query, polarity) === "commercial-product")
+      ? loadCraftKit().commercialMedia
+      : buildMediaBlueprint(polarity),
     recipes: buildCraftRecipes(polarity),
     craftBudget,
   };
@@ -1167,12 +1406,13 @@ export function getCreativeBrief(input: GetCreativeBriefInput): GetCreativeBrief
   const queryTokens = tokenize(input.query);
   const domainTokens = tokenize(input.domain);
   const toneTokens = tokenize(input.tone);
-  const allTokens = [...queryTokens, ...domainTokens, ...toneTokens];
   const seed = `${input.query}|${input.domain ?? ""}|${input.tone ?? ""}|${input.polarity ?? ""}`.toLowerCase();
 
   // 1. Score visual directions to determine the authentic CreativeDomain
   let bestVisual: { item: CreativeVisualDirection; score: number; tieBreaker: number } | null = null;
+  const intent = routeIntent([input.query, input.domain, input.tone].join(" "), input.polarity);
   for (const dir of data.visualDirections) {
+    if (intent ? dir.domain !== intent : dir.domain === "commercial-product") continue;
     let score = 0;
     for (const token of domainTokens) {
       if (dir.keywords.includes(token)) score += 30;
@@ -1198,28 +1438,15 @@ export function getCreativeBrief(input: GetCreativeBriefInput): GetCreativeBrief
   const chosenVisual = bestVisual!.item;
   const matchedDomain: CreativeDomain = chosenVisual.domain;
 
-  // 2. Score copy voice archetype aligned with domain + tone
-  let bestVoice: { item: CreativeCopyDirection; score: number; tieBreaker: number } | null = null;
-  for (const voice of data.copyVoices) {
-    let score = voice.domain === matchedDomain ? 40 : 0;
-    for (const token of allTokens) {
-      if (voice.keywords.includes(token)) score += 14;
-      else if (voice.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 6;
-    }
-    const tieBreaker = fnv1aHash(`${seed}:voice:${voice.id}`) % 1000;
-    if (
-      !bestVoice ||
-      score > bestVoice.score ||
-      (score === bestVoice.score && tieBreaker > bestVoice.tieBreaker)
-    ) {
-      bestVoice = { item: voice, score, tieBreaker };
-    }
-  }
-  const chosenVoice = bestVoice!.item;
+  // Each domain has one voice. Do not let repeated query terms switch tracks.
+  const chosenVoice = data.copyVoices.find(voice => voice.domain === matchedDomain)!;
 
   // 3. Score anti-template narrativeArc aligned with matched domain + query intent
   let bestArc: { item: NarrativeArcSpec; score: number; tieBreaker: number } | null = null;
   for (const arc of data.narrativeArcs) {
+    if (matchedDomain === "commercial-product") {
+      if (arc.id !== commercialArcId(seed)) continue;
+    } else if (arc.domains.includes("commercial-product")) continue;
     let score = arc.domains.includes(matchedDomain) ? 34 : 0;
     if (arc.domains.length === 1 && arc.domains[0] === matchedDomain) {
       score += 10;
@@ -1247,11 +1474,20 @@ export function getCreativeBrief(input: GetCreativeBriefInput): GetCreativeBrief
     }
   }
   const chosenArc = bestArc!.item;
-  const recommendedPolarity: ColorMode = input.polarity ?? chosenArc.recommendedPolarity;
+  const darkMinimal = darkMinimalPattern.test(seed) && input.polarity !== "light";
+  const recommendedPolarity: ColorMode = input.polarity ?? (darkMinimal ? "dark" : chosenArc.recommendedPolarity);
+  const track: CreativeTrack =
+    matchedDomain === "commercial-product"
+      ? "commercial-product-led"
+      : "technical-studio-editorial";
 
   const { keywords: _vk, ...visualDirection } = chosenVisual;
   const { keywords: _ck, ...copyDirection } = chosenVoice;
   const { domains: _ad, keywords: _ak, ...narrativeArc } = chosenArc;
+  if (darkMinimal) {
+    narrativeArc.recommendedStyleIds = ["obsidian-minimal", "warm-charcoal"];
+    narrativeArc.recommendedTypographyPairing = "Bricolage Grotesque + Inter (obsidian-minimal)";
+  }
 
   const bannedVisualCliches = Array.from(
     new Set([...chosenVisual.bannedGeneric3DRenders, ...data.sharedBannedVisualCliches]),
@@ -1259,17 +1495,19 @@ export function getCreativeBrief(input: GetCreativeBriefInput): GetCreativeBrief
 
   return {
     query: input.query,
+    track,
     matchedDomain,
     recommendedPolarity,
-    recommendedStyleIds: chosenArc.recommendedStyleIds,
+    recommendedStyleIds: narrativeArc.recommendedStyleIds,
     recommendedLayoutId: chosenArc.recommendedLayoutId,
-    recommendedTypographyPairing: chosenArc.recommendedTypographyPairing,
+    recommendedTypographyPairing: narrativeArc.recommendedTypographyPairing,
     visualDirection,
     copyDirection,
     narrativeArc: {
       ...narrativeArc,
       recommendedPolarity,
     },
+    ...(track === "commercial-product-led" ? { platformRealism: data.platformRealism } : {}),
     bannedVisualCliches,
     antiTemplateLaws: data.sharedAntiTemplateLaws,
     rejectionQuestions: data.rejectionQuestions,

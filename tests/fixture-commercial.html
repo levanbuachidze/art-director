@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reelcraft: Commercial AI Video Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%232563EB'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Reelcraft: Commercial AI Video Studio" />
+  <meta property="og:description" content="Turn product briefs into 4K campaign video with multi-model direction and instant format exports." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+    body { background: #FFFFFF; color: #0F172A; font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+    button { font-family: inherit; }
+    .wrap { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 28px; }
+    header { position: sticky; top: 0; z-index: 30; height: 66px; background: rgba(255,255,255,0.90); backdrop-filter: blur(12px); border-bottom: 1px solid #E6E8EF; }
+    .nav-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 18px; font-weight: 700; color: #0F172A; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
+    .nav-item { position: relative; }
+    .nav-btn, .nav-links a { background: transparent; border: none; color: #526071; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; }
+    .nav-dropdown { display: none; position: absolute; top: 44px; left: 0; width: 220px; padding: 8px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E8EF; box-shadow: 0 12px 32px rgba(15,23,42,0.10); }
+    .nav-dropdown.open { display: block; }
+    .nav-dropdown a { display: block; padding: 8px 10px; border-radius: 8px; color: #0F172A; font-size: 13px; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .signin { color: #526071; text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 4px; }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background-color: #2563EB; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: 0 2px 4px rgba(15,23,42,0.12), 0 8px 20px rgba(37,99,235,0.24), inset 0 1px 0 rgba(255,255,255,0.24); transition: transform 160ms ease, filter 160ms ease; }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary.sm { min-height: 38px; padding: 0 18px; font-size: 13.5px; }
+    .mob-btn { display: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #E6E8EF; background: #FFFFFF; color: #0F172A; cursor: pointer; }
+    .hero-wrap { padding: 20px 0 44px; }
+    .photo-hero { position: relative; overflow: hidden; border-radius: 20px; background: #0E1015; color: #FFFFFF; padding: 64px 36px; text-align: center; }
+    .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+    .hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,21,0.45) 0%, rgba(14,16,21,0.82) 100%); }
+    .hero-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+    h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 52px; font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; word-spacing: 0.02em; text-wrap: balance; color: #FFFFFF; }
+    .hero-lead { margin: 14px auto 0; max-width: 48ch; color: #E2E8F0; font-size: 15.5px; }
+    .action-bar { margin: 26px auto 0; max-width: 520px; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 14px 36px rgba(0,0,0,0.28); }
+    .action-input { flex: 1; min-height: 44px; border: none; background: transparent; padding: 0 16px; font-size: 14px; color: #0F172A; }
+    .hero-out { margin-top: 12px; font-size: 13px; color: #E2E8F0; }
+    .steps-sec { padding: 12px 0 56px; }
+    h2 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; color: #0F172A; }
+    .steps-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .micro-card { border-radius: 20px; background: #FFFFFF; border: 1px solid #E6E8EF; padding: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.06); display: flex; flex-direction: column; }
+    .micro-tray { border-radius: 12px; background: #F6F7FA; min-height: 120px; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .chip { padding: 6px 12px; border-radius: 9999px; background: #FFFFFF; border: 1px solid #E6E8EF; font-size: 12px; font-weight: 600; color: #0F172A; }
+    .chip.active { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+    .micro-body { padding: 14px 8px 6px; }
+    .step-badge { display: inline-block; padding: 2px 9px; border-radius: 9999px; background: #C6F135; color: #0F172A; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .micro-body h3 { font-size: 16px; font-weight: 600; color: #0F172A; }
+    .micro-body p { margin-top: 6px; font-size: 13.5px; color: #526071; }
+    .dark-gallery { background: #0E1015; color: #F8FAFC; padding: 56px 0; }
+    .dark-gallery h2 { color: #F8FAFC; }
+    .dark-sub { margin-top: 8px; color: #94A3B8; font-size: 14.5px; }
+    .gallery-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .gallery-card { border-radius: 18px; background: #171A22; border: 1px solid #262B38; padding: 8px; }
+    .gallery-card img { display: block; width: 100%; height: 180px; border-radius: 12px; object-fit: cover; }
+    .faq-sec { padding: 56px 0 64px; background: #FFFFFF; }
+    .faq-grid { display: grid; grid-template-columns: 4.5fr 7.5fr; gap: 40px; align-items: start; }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    details.faq-item { border-radius: 14px; border: 1px solid #E6E8EF; background: #F6F7FA; padding: 14px 18px; }
+    details.faq-item summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: #0F172A; }
+    details.faq-item p { margin-top: 8px; font-size: 14px; color: #526071; }
+    @media (max-width: 768px) {
+      .wrap { padding: 0 16px; }
+      .nav-links, .signin, .btn-primary.sm { display: none; }
+      .mob-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .nav-links.open { display: flex; position: absolute; top: 100%; left: 0; right: 0; padding: 20px; flex-direction: column; background: white; }
+      .photo-hero { padding: 32px 18px; }
+      h1 { font-size: 32px; }
+      .action-bar { flex-direction: column; border-radius: 18px; padding: 8px; }
+      .action-input { width: 100%; }
+      .action-bar .btn-primary { width: 100%; }
+      .steps-grid, .gallery-grid, .faq-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="/">Reelcraft</a>
+      <nav id="navigation" class="nav-links" aria-label="Primary">
+        <div class="nav-item">
+          <button type="button" class="nav-btn" id="prod-dd-btn" aria-haspopup="menu" aria-expanded="false" onclick="const m=document.getElementById('prod-dd');const o=m.classList.toggle('open');this.setAttribute('aria-expanded',String(o))">Product</button>
+          <div id="prod-dd" class="nav-dropdown" role="menu"><a href="#steps" role="menuitem">Video Studio</a><a href="#gallery" role="menuitem">4K Export</a></div>
+        </div>
+        <a href="#steps">Workflows</a>
+        <a href="#gallery">Showcase</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="#faq" class="signin">Sign in</a>
+        <a href="#hero-prompt" class="btn-primary sm">Start free</a>
+        <button type="button" class="mob-btn" id="comm-mob-btn" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', String(document.getElementById('navigation').classList.toggle('open')))">Menu</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="wrap hero-wrap">
+      <div class="photo-hero" data-photo-hero>
+        <img class="hero-img" src="hero.jpg" alt="Hiker on a ridge above sunlit clouds" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <h1>Turn product briefs into 4K campaign video</h1>
+          <p class="hero-lead">Pick a camera angle, select a studio voice, and export social and storefront cuts in minutes.</p>
+          <form class="action-bar" id="hero-prompt" onsubmit="event.preventDefault();document.getElementById('hero-out').textContent='Queued 4K storyboard preview (16:9 + 9:16)'">
+            <input class="action-input" type="text" placeholder="Describe your launch scene..." aria-label="Describe your launch scene" />
+            <button type="submit" class="btn-primary" id="comm-generate-btn">Generate</button>
+          </form>
+          <p class="hero-out" id="hero-out">Rated 4.9 across 14,200 creative teams</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap steps-sec" id="steps">
+      <h2>How creative teams ship faster</h2>
+      <div class="steps-grid">
+        <article class="micro-card">
+          <div class="micro-tray"><span class="chip active">Veo 3</span><span class="chip">Runway</span><span class="chip">Kling</span></div>
+          <div class="micro-body"><span class="step-badge">Step 1</span><h3>Choose a camera model</h3><p>Switch motion engines in one click without re-writing prompts.</p></div>
+        </article>
+        <article class="micro-card">
+          <div class="micro-tray"><span class="chip active">16:9</span><span class="chip">9:16</span><span class="chip">1:1</span></div>
+          <div class="micro-body"><span class="step-badge">Step 2</span><h3>Lock aspect ratios</h3><p>Reframe hero shots cleanly for storefront, YouTube, and vertical ads.</p></div>
+        </article>
+        <article class="micro-card">
+          <div class="micro-tray"><span class="chip active">MP4 4K</span><span class="chip">ProRes</span></div>
+          <div class="micro-body"><span class="step-badge">Step 3</span><h3>Export studio masters</h3><p>Download clean color-graded files ready for immediate publishing.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="dark-gallery" id="gallery" data-contrast-band="dark">
+      <div class="wrap">
+        <h2>Made with Reelcraft</h2>
+        <p class="dark-sub">Recent commercial product launches rendered directly in browser.</p>
+        <div class="gallery-grid">
+          <article class="gallery-card"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect width='400' height='220' fill='%231E293B'/%3E%3Ccircle cx='120' cy='110' r='64' fill='%233B82F6' fill-opacity='0.6'/%3E%3C/svg%3E" alt="Headphones campaign cut" /></article>
+          <article class="gallery-card"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect width='400' height='220' fill='%23172621'/%3E%3Ccircle cx='240' cy='95' r='60' fill='%2310B981' fill-opacity='0.55'/%3E%3C/svg%3E" alt="Skincare bottle daylight reel" /></article>
+          <article class="gallery-card"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect width='400' height='220' fill='%23271F1A'/%3E%3Ccircle cx='200' cy='120' r='58' fill='%23F59E0B' fill-opacity='0.55'/%3E%3C/svg%3E" alt="Espresso machine macro launch film" /></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-sec" id="faq">
+      <div class="wrap faq-grid">
+        <div><h2>Frequently asked questions</h2></div>
+        <div class="faq-list">
+          <details class="faq-item"><summary>Can we use exports in paid ad campaigns?</summary><p>Yes, every paid seat includes full commercial usage rights.</p></details>
+          <details class="faq-item"><summary>Which formats are supported at export?</summary><p>Export 4K H.264 MP4, WebM, or Apple ProRes 422.</p></details>
+          <details class="faq-item"><summary>How fast does a 15-second cut render?</summary><p>Most scenes render in under 45 seconds on dedicated GPUs.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("navigation").classList.remove("open");
+        document.getElementById("comm-mob-btn").setAttribute("aria-expanded", "false");
+        document.getElementById("prod-dd")?.classList.remove("open");
+        document.getElementById("prod-dd-btn")?.setAttribute("aria-expanded", "false");
+      }
+    });
+  </script>
+</body>
+</html>

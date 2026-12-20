@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { buildStackTokenSnippet, detectProjectStack } from "./stack.js";
 import type {
   ColorMode,
+  ExtractedCommercialAnatomy,
   ExtractedGeometry,
   ExtractedPalette,
   ExtractedTypographyRole,
@@ -42,6 +43,7 @@ interface RawExtractedData {
     };
   };
   geometry: ExtractedGeometry;
+  anatomy: ExtractedCommercialAnatomy;
 }
 
 function generateExtractedCssVariables(data: RawExtractedData): string {
@@ -296,6 +298,16 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       const viewportH = window.innerHeight;
       const visibleEls = Array.from(document.querySelectorAll("body *")).filter(isVisible);
 
+      const heading = document.querySelector("h1");
+      const hero = heading?.closest("[data-photo-hero], section, .hero") ?? heading?.parentElement;
+      const heroMedia = visibleEls.find(el => {
+        const r = el.getBoundingClientRect();
+        if (r.top >= viewportH || r.width < Math.min(360, viewportW * 0.7) || r.height < 180) return false;
+        if (hero && !hero.contains(el) && !el.contains(hero) && !el.closest("[data-photo-hero]")) return false;
+        if (el instanceof HTMLImageElement) return el.complete && el.naturalWidth >= 200;
+        return el.matches("video, [data-photo-hero]") || /url\(/i.test(getComputedStyle(el).backgroundImage);
+      });
+
       // Step 1: Visual-area weighted viewport canvas (handles React/Next wrapper divs painting bg)
       const canvasBuckets: Bucket[] = [];
       const bodyBgParsed = parseColor(window.getComputedStyle(document.body).backgroundColor);
@@ -313,6 +325,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
 
       for (const el of visibleEls) {
         const rect = el.getBoundingClientRect();
+        if (el.matches('[data-contrast-band="dark"]') || (heroMedia && (el === hero || el === heroMedia))) continue;
         if (rect.width < viewportW * 0.85 || rect.height < 220) continue;
         const bg = parseColor(window.getComputedStyle(el).backgroundColor);
         if (!bg || bg.a < 0.7) continue;
@@ -337,6 +350,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
 
       let borderCount = 0;
       let shadowCount = 0;
+      let cardShadowCount = 0;
 
       for (const el of visibleEls) {
         const style = window.getComputedStyle(el);
@@ -412,6 +426,9 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
 
         if (style.boxShadow && style.boxShadow !== "none" && rect.width >= 60 && rect.height >= 28) {
           shadowCount += 1;
+          if (rect.width >= 160 && rect.height >= 56 && !isInteractive) {
+            cardShadowCount += 1;
+          }
         }
 
         // Border radius (full-box panels, cards, and styled interactive buttons)
@@ -556,6 +573,92 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         if (topWidth) containerMaxWidth = `${topWidth[0]}px`;
       }
 
+      // v2.1.0: Commercial anatomy signals
+      const hasPhotographicHero = Boolean(heroMedia);
+      const hasDarkContrastBand = mode === "light" && visibleEls.some(el => {
+        if (!el.matches('section, main > div, body > div, [data-contrast-band="dark"]') ||
+            el.closest("header, nav, footer") || el.querySelector("h1") || el.contains(heroMedia ?? null)) return false;
+        const r = el.getBoundingClientRect();
+        if (r.width < viewportW * 0.65 || r.height < 160) return false;
+        const bg = parseColor(getComputedStyle(el).backgroundColor);
+        return !!bg && bg.a >= 0.75 && luminance(compositeOver(bg, bgRgb)) < 0.08;
+      });
+      const hasDropdownNav = visibleEls.some(el =>
+        !!el.closest('nav, header, [role="navigation"], [role="banner"]') &&
+        el.matches('button[aria-expanded], [aria-haspopup="menu"], [aria-haspopup="true"], details > summary')
+      );
+
+      const ctaFill = (el: Element) => {
+        const css = getComputedStyle(el);
+        const stop = css.backgroundImage.match(/gradient\(.*?(rgba?\([^)]+\))/)?.[1];
+        return parseColor(stop ?? css.backgroundColor);
+      };
+      let ctaColorStrategy: "brand-vivid" | "solid-ink" | "ivory-dark" =
+        mode === "dark" ? "ivory-dark" : "solid-ink";
+      const primaryCtaEl = Array.from(
+        document.querySelectorAll('a, button, input[type="submit"], [role="button"]'),
+      )
+        .filter((el) => {
+          if (!isVisible(el)) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 72 || r.height < 30 || r.top + window.scrollY > 960) return false;
+          const bg = ctaFill(el);
+          if (!bg || bg.a < 0.75) return false;
+          return colorDist(compositeOver(bg, bgRgb), bgRgb) >= 35;
+        })
+        .sort((a, b) => {
+          const ar = a.getBoundingClientRect();
+          const br = b.getBoundingClientRect();
+          return br.width * br.height - ar.width * ar.height;
+        })[0];
+
+      if (primaryCtaEl) {
+        const bg = ctaFill(primaryCtaEl);
+        if (bg) {
+          const flatCta = compositeOver(bg, bgRgb);
+          const ctaLum = luminance(flatCta);
+          const ctaSat = saturation(flatCta);
+          if (mode === "dark" && ctaLum >= 0.7) {
+            ctaColorStrategy = "ivory-dark";
+          } else if (ctaLum > 0.025 && ctaSat >= 35) {
+            ctaColorStrategy = "brand-vivid";
+          } else {
+            ctaColorStrategy = "solid-ink";
+          }
+        }
+      } else if (mode === "light" && saturation(accentCandidate) >= 35) {
+        ctaColorStrategy = "brand-vivid";
+      }
+
+      const surfaceElevation: "soft-shadow" | "hairline-flat" =
+        cardShadowCount >= 1 ||
+        (shadowCount >= 2 &&
+          (surfaceTreatment === "elevated-shadows" || shadowCount >= borderCount * 0.35))
+          ? "soft-shadow"
+          : "hairline-flat";
+
+      const displayFontName = h1Role?.fontFamily ?? h2Role?.fontFamily ?? bodyRole.fontFamily;
+      const isSerifDisplay = /(?<!sans-)serif|newsreader|garamond|fraunces|playfair/i.test(displayFontName);
+      let styleId = "tactile-minimal";
+      let layoutId = "product-stage-unified";
+
+      if (mode === "light") {
+        if ((hasPhotographicHero || hasDropdownNav) && (ctaColorStrategy === "brand-vivid" || hasDarkContrastBand)) {
+          styleId = "commercial-product";
+          layoutId = "commercial-action-hero";
+        } else if (hasPhotographicHero) {
+          styleId = "consumer-editorial";
+          layoutId = "consumer-showcase-split";
+        } else if (isSerifDisplay) {
+          styleId = "paper-atelier";
+          layoutId = "editorial-media-split";
+        }
+      } else {
+        const isWarmDark = bgRgb.r >= 14 && bgRgb.r >= bgRgb.b && Math.abs(bgRgb.r - bgRgb.b) <= 5;
+        styleId = isWarmDark ? "warm-charcoal" : "obsidian-minimal";
+        layoutId = "visual-cinema-hero";
+      }
+
       return {
         mode,
         palette: {
@@ -567,7 +670,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
           accent: toHex(accentCandidate),
         },
         typography: {
-          displayFont: h1Role?.fontFamily ?? h2Role?.fontFamily ?? bodyRole.fontFamily,
+          displayFont: displayFontName,
           bodyFont: bodyRole.fontFamily,
           monoFont: monoRole?.fontFamily ?? null,
           loadedFonts,
@@ -582,6 +685,15 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
           dominantRadius,
           surfaceTreatment,
           containerMaxWidth,
+        },
+        anatomy: {
+          hasPhotographicHero,
+          hasDarkContrastBand,
+          hasDropdownNav,
+          ctaColorStrategy,
+          surfaceElevation,
+          styleId,
+          layoutId,
         },
       };
     });
@@ -611,6 +723,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       palette: extracted.palette,
       typography: extracted.typography,
       geometry: extracted.geometry,
+      anatomy: extracted.anatomy,
       detectedStack,
       tokenSnippet,
       cssVariables,

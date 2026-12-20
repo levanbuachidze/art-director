@@ -796,5 +796,187 @@
       "Unaligned numeric columns without font-variant-numeric: tabular-nums"
     ],
     "tailwindSkeleton": "<div class=\"grid min-h-screen grid-cols-1 bg-[var(--bg)] text-[var(--ink)] lg:grid-cols-[220px_minmax(0,1fr)]\">\n  <aside class=\"border-r border-[var(--border)] bg-[var(--surface)] p-4\">\n    <div class=\"px-2.5 py-2 font-mono text-xs font-semibold\">Workspace</div>\n    <nav class=\"mt-4 space-y-1 text-sm\">\n      <a href=\"#overview\" class=\"block rounded bg-[var(--bg)] px-2.5 py-2 font-medium\">Overview</a>\n      <a href=\"#usage\" class=\"block px-2.5 py-2 text-[var(--muted)] hover:text-[var(--ink)]\">Usage &amp; Quotas</a>\n    </nav>\n  </aside>\n  <main class=\"p-6 lg:p-10\">\n    <header class=\"flex items-center justify-between border-b border-[var(--border)] pb-5\">\n      <h1 class=\"text-4xl font-semibold tracking-tight\">Operational Telemetry</h1>\n      <div class=\"flex gap-2\"><button type=\"button\" class=\"min-h-[36px] rounded-full border border-[var(--border)] px-3.5 text-xs transition-colors hover:border-[var(--ink)]\">Last 24h</button><button type=\"button\" class=\"min-h-[36px] rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)] transition-all hover:-translate-y-0.5 active:scale-[0.97]\">Export CSV</button></div>\n    </header>\n    <section class=\"mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12\">\n      <div class=\"overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-8\"><canvas class=\"block h-[260px] w-full\" width=\"720\" height=\"260\"></canvas></div>\n      <div class=\"space-y-4 lg:col-span-4\">\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">Events / min</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">842,190</div></div>\n        <div class=\"border-b border-[var(--border)] pb-3\"><div class=\"text-xs text-[var(--muted)]\">p99 Latency</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">0.41ms</div></div>\n        <div><div class=\"text-xs text-[var(--muted)]\">Billable MRR</div><div class=\"mt-1 font-mono text-2xl tabular-nums\">$128,400</div></div>\n      </div>\n    </section>\n  </main>\n</div>"
+  },
+  {
+    "id": "commercial-action-hero",
+    "name": "Commercial Action Hero (Photo Hero + Micro-UI Steps + Dark Gallery Band)",
+    "pageType": "landing",
+    "keywords": ["commercial", "video", "generator", "creator", "creators", "platform", "marketing", "product-led", "builder", "opengen", "framer", "render", "digitalocean", "figma", "saas-commercial", "ai-video"],
+    "summary": "Real commercial product-led web architecture on crisp #FFFFFF: multi-item dropdown header, full-bleed rounded photographic/media hero with a direct interactive input-plus-CTA bar, airy 3-step micro-UI cards, photo + corner micro-UI split, ONE intentional mid-page #0E1015 dark visual gallery band, grounded reviews, and a 2-column FAQ.",
+    "gridSystem": "12-column commercial grid (max-width 1240px, 24px gutter) on pure #FFFFFF with a full-bleed #0E1015 dark spotlight gallery band mid-page.",
+    "aboveTheFoldRule": "Real multi-item platform header above a rounded photographic/atmospheric hero holding a balanced headline, concise human value line, and direct interactive input bar + bold brand pill CTA visibly above the fold on 1440x900 and y < 560px on 390x844.",
+    "contextGates": [
+      "Ban developer code blocks, TOML config diffs, and monospace log consoles unless the product is literally a CLI/code tool.",
+      "Include realistic multi-item platform navigation (product dropdown menus + Pricing + Sign in + bold primary CTA) instead of a bare 3-anchor demo header.",
+      "Keep feature cards airy: 2 concise lines of human copy paired with a simplified UI miniature inside a #F6F7FA preview stage.",
+      "Use ONE intentional mid-page dark spotlight band (data-contrast-band='dark', #0E1015) for rich visual gallery outputs before returning to #FFFFFF.",
+      "Never allow sticky bottom bars to overlap FAQ accordions or clickable footer controls."
+    ],
+    "visualMediaPlan": [
+      "Hero visual: Full-bleed rounded photographic or atmospheric visual scene with soft scrim framing the direct interactive prompt/action bar + bold brand CTA.",
+      "3-step micro-UI cards: Clean #FFFFFF elevated cards with #F6F7FA simplified UI miniatures (3-option model picker, format chips, quick export preview) and tiny #C6F135 step badges.",
+      "Dark gallery band (#0E1015): 3 to 4 vibrant visual outputs or customer examples creating high-contrast commercial pacing."
+    ],
+    "interactiveCenterpiece": {
+      "id": "photo-action-bar-hero",
+      "name": "Photographic Action Hero + Interactive Micro-UI Step Showcase",
+      "libraryHint": "Compose <PlatformDropdownNav />, <PhotoActionHero />, <MicroUICard />, and <DarkGalleryBand /> from get_craft_kit.",
+      "polarity": "light-band",
+      "interactionModel": "Users type directly into the hero action bar or switch simplified micro-UI model/format chips and preview live output cards without leaving the landing flow.",
+      "fallbackRule": "Honor prefers-reduced-motion, close header dropdowns on Escape, and keep mobile hero framing above y=560px."
+    },
+    "experiencePatterns": [
+      {
+        "id": "direct-action-hero",
+        "name": "Direct Interactive Action Bar Inside Photographic Hero",
+        "summary": "Let visitors try the product value proposition immediately inside the hero rather than reading 4 paragraphs of abstract claims.",
+        "implementationHint": "Combine a clean white pill input shell + bold #2563EB (or brand accent) CTA button over a high-craft dark-scrimmed photographic backdrop."
+      },
+      {
+        "id": "mid-page-dark-gallery",
+        "name": "Intentional Mid-Page #0E1015 Dark Spotlight Gallery Band",
+        "summary": "Break crisp #FFFFFF scrolling with one rich dark gallery section showcasing real outputs before returning to white for reviews and FAQ.",
+        "implementationHint": "Mark the section with data-contrast-band='dark' and use #0E1015 canvas + #171A22 media frames."
+      }
+    ],
+    "sections": [
+      {
+        "id": "platform-nav",
+        "name": "Multi-Item Platform Dropdown Header",
+        "grid": "68px white translucent sticky header: standalone wordmark, interactive Product/Solutions dropdowns, Pricing, Sign in, solid brand CTA pill, mobile drawer trigger",
+        "purpose": "Signal an operating commercial platform rather than a 3-link demo",
+        "antiClicheRule": "Dropdown menus must toggle cleanly and close on Escape; never ship a bare 3-anchor demo nav.",
+        "elements": ["Standalone brand mark", "Interactive dropdown menu triggers", "Pricing + Sign in", "Bold brand CTA pill", "Mobile menu button"]
+      },
+      {
+        "id": "photo-action-hero",
+        "name": "Rounded Photographic Hero + Interactive Action Bar",
+        "grid": "Full-width rounded 24px media container inside 1240px wrap with centered headline, 1-line human promise, and integrated input + brand CTA pill bar",
+        "purpose": "Communicate product value and invite instant action in under 5 seconds",
+        "antiClicheRule": "No code editors, TOML diffs, or 3+ noisy badges scattered over the photograph.",
+        "elements": ["Editorial photographic/media backdrop", "Balanced headline (-0.02em)", "Interactive input + brand CTA pill bar", "Grounded rating/trust line"]
+      },
+      {
+        "id": "micro-ui-steps",
+        "name": "Airy 3-Step Micro-UI Feature Row",
+        "grid": "3 equal #FFFFFF elevated cards (rounded 20px, soft shadow) pairing #F6F7FA simplified UI miniatures with 2-line human copy",
+        "purpose": "Explain the workflow visually in seconds instead of writing text walls",
+        "antiClicheRule": "Keep copy to 2 concise lines per card; avoid dense monospace blocks.",
+        "elements": ["3 MicroUICard blocks", "Simplified interactive model/format miniature", "Optional compact step badge"]
+      },
+      {
+        "id": "capabilities",
+        "name": "Capabilities and integrations",
+        "grid": "One horizontal capability strip or a split photo with a frosted corner widget",
+        "purpose": "Connect each output format to a real destination",
+        "antiClicheRule": "Show supported integrations only.",
+        "elements": ["Export destinations", "Format labels", "Integration marks"]
+      },
+      {
+        "id": "dark-gallery",
+        "name": "Mid-Page #0E1015 Dark Showcase Gallery Band",
+        "grid": "Full-bleed #0E1015 dark spotlight band (data-contrast-band='dark') displaying vibrant visual output cards with subtle filter pills",
+        "purpose": "Provide dramatic light-to-dark commercial contrast and visual output proof",
+        "antiClicheRule": "Use unique visual outputs; never repeat the hero photograph.",
+        "elements": ["Dark spotlight header", "Category filter pills", "Vibrant visual output gallery cards"]
+      },
+      {
+        "id": "reviews-faq-footer",
+        "name": "Grounded Reviews + 2-Column FAQ + Multi-Column Footer",
+        "grid": "Return to #FFFFFF for grounded user review cards, 2-column FAQ (heading left, rounded expandable cards right), and structured multi-column commercial footer",
+        "purpose": "Build commercial trust and answer buyer objections cleanly",
+        "antiClicheRule": "Keep FAQ spacious in a 2-column split and ensure no sticky overlay covers bottom interactive items.",
+        "elements": ["User review cards", "2-column expandable FAQ", "Multi-column commercial footer"]
+      }
+    ],
+    "avoid": [
+      "Developer code terminals, TOML diffs, or monospace log consoles on non-CLI commercial products",
+      "Bare 3-anchor single-page demo headers without dropdown navigation, Sign in, or real CTA",
+      "Dense walls of text inside feature cards instead of airy 2-line copy + simplified UI miniatures",
+      "Sticky bottom bars overlapping FAQ triggers or clickable footer links"
+    ],
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <!-- Use PlatformDropdownNav for the responsive drawer and Escape handling. -->\n  <header class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 border-b bg-white px-6 py-4\">\n    <a href=\"/\" class=\"text-lg font-bold\">Studio</a>\n    <nav aria-label=\"Primary\" class=\"flex flex-wrap items-center gap-5\">\n      <details class=\"relative\"><summary>Product</summary><div class=\"absolute z-10 grid gap-3 rounded-xl border bg-white p-4 shadow-lg\"><a href=\"#workflows\">Workflows</a><a href=\"#benefits\">Features</a></div></details>\n      <a href=\"#reviews\">Reviews</a><a href=\"/pricing\">Pricing</a><a href=\"/login\">Sign in</a>\n      <a href=\"/start\" class=\"rounded-full bg-[var(--accent)] px-5 py-3 text-[color:var(--accent-fg)]\">Start free</a>\n    </nav>\n  </header>\n  <main>\n    <section class=\"mx-auto max-w-[1240px] px-6 pt-6 pb-14\">\n      <div data-photo-hero class=\"relative overflow-hidden rounded-[20px] bg-[#0E1015] px-6 py-16 text-center text-white lg:py-24\">\n        <img src=\"/images/commercial-hero.jpg\" alt=\"Product visual studio scene\" class=\"absolute inset-0 h-full w-full object-cover opacity-45\" />\n        <div class=\"relative z-10 mx-auto max-w-[700px]\">\n          <h1 class=\"font-[var(--font-display)] text-4xl sm:text-5xl font-bold leading-[1.04] tracking-[-0.02em] [word-spacing:0.02em] [text-wrap:balance] lg:text-6xl\">Turn product briefs into launch-ready video in minutes</h1>\n          <p class=\"mx-auto mt-4 max-w-[48ch] text-base text-white/85\">Pick a scene, choose a voice, and export crisp 4K cuts ready for campaigns and storefronts.</p>\n          <form action=\"/create\" class=\"mx-auto mt-7 flex max-w-[540px] flex-col gap-2 rounded-2xl sm:flex-row sm:items-center sm:rounded-full bg-white p-1.5 shadow-xl\">\n            <input type=\"text\" name=\"prompt\" required aria-label=\"Scene description\" placeholder=\"Describe the scene you want to create...\" class=\"min-h-[44px] min-w-0 flex-1 bg-transparent px-4 text-sm text-[#0F172A] focus-visible:outline-2\" />\n            <button type=\"submit\" class=\"min-h-[44px] rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[color:var(--accent-fg)]\">Generate</button>\n          </form>\n        </div>\n      </div>\n    </section>\n    <section id=\"benefits\" class=\"mx-auto grid max-w-[1240px] gap-6 px-6 py-16 md:grid-cols-3\">\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">Wide</span></div>\n        <h3 class=\"mt-4 font-semibold\">Lens</h3><p class=\"text-sm text-[var(--muted)]\">Set the field of view</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">16:9</span></div>\n        <h3 class=\"mt-4 font-semibold\">Frame</h3><p class=\"text-sm text-[var(--muted)]\">Crop for each screen</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">4K</span></div>\n        <h3 class=\"mt-4 font-semibold\">Export</h3><p class=\"text-sm text-[var(--muted)]\">Save your final cut</p>\n      </article>\n    </section>\n    <section id=\"workflows\" class=\"mx-auto flex max-w-[1240px] flex-wrap justify-between gap-6 px-6 pb-16\"><h2>Export formats</h2><span>MP4</span><span>WebM</span><span>ProRes</span></section>\n    <section id=\"gallery\" data-contrast-band=\"dark\" class=\"bg-[var(--band-dark-bg,#0E1015)] py-16 text-[var(--band-dark-fg,#F8FAFC)]\">\n      <div class=\"mx-auto max-w-[1240px] px-6\">\n        <h2 class=\"font-[var(--font-display)] text-3xl font-bold tracking-[-0.02em]\">Made with the studio</h2>\n        <div class=\"mt-8 grid grid-cols-1 gap-6 md:grid-cols-3\">\n          <article class=\"overflow-hidden rounded-[20px] bg-[#171A22] p-2\"><img src=\"/images/output-1.jpg\" alt=\"Commercial campaign sample\" class=\"aspect-[16/10] w-full rounded-[12px] object-cover\" /></article>\n        </div>\n      </div>\n    </section>\n    <section id=\"reviews\" aria-label=\"Customer reviews\" class=\"mx-auto flex max-w-[1240px] gap-6 overflow-x-auto px-6 py-16\">\n      <!-- Render one figure per verified review, with a quote, author and source link. -->\n    </section>\n    <section id=\"faq\" class=\"mx-auto grid max-w-[1240px] gap-10 px-6 py-16 md:grid-cols-2\">\n      <h2 class=\"text-3xl font-bold\">Frequently asked questions</h2>\n      <div><details class=\"border-b py-5\"><summary>Which formats can I export?</summary><p>MP4, WebM and ProRes</p></details></div>\n    </section>\n  </main>\n  <footer class=\"mx-auto grid max-w-[1240px] gap-8 px-6 py-12 sm:grid-cols-3\">\n    <a href=\"/\">Studio</a><nav class=\"grid\"><a href=\"#benefits\">Features</a><a href=\"/pricing\">Pricing</a></nav>\n    <nav class=\"grid\"><a href=\"#faq\">FAQ</a><a href=\"/support\">Support</a></nav>\n  </footer>\n</div>"
+  },
+  {
+    "id": "consumer-showcase-split",
+    "name": "Consumer Visual Platform (Photo Hero + Interactive Tab Split + Micro-UI Benefits)",
+    "pageType": "landing",
+    "keywords": ["photo", "photography", "editing", "image", "retouch", "consumer-app", "mobile-app", "camera-app", "liftapp", "visual-platform", "creator-app", "social-app"],
+    "summary": "Photography-first consumer platform layout on #FFFFFF and #F8F9FB: crisp white dropdown header, cinematic photographic hero with trust rating, interactive vertical tab showcase (left tab list + right rich photo with 1 docked frosted micro-UI widget), 4-column light micro-UI benefit cards, horizontal pastel-washed review cards, and spacious 2-column FAQ.",
+    "gridSystem": "12-column airy consumer grid (max-width 1240px, 24px gutter) alternating #FFFFFF and #F8F9FB surfaces with frosted glass photo widgets.",
+    "aboveTheFoldRule": "Crisp white dropdown header above a full-bleed or rounded cinematic photographic hero with balanced DM Sans headline, solid #0F1117 or accent pill CTA, and grounded trust rating line visibly above y=560px on mobile.",
+    "contextGates": [
+      "Ban developer code blocks, TOML configs, and dark monospace terminal boxes completely.",
+      "Dock at most ONE clean frosted translucent micro-UI widget (e.g. Replace / Remove / Add pill bar) in a corner of a real photograph; never pile 3+ noisy badges over imagery.",
+      "Use real multi-item dropdown navigation with Sign in and solid primary CTA.",
+      "Keep review cards grounded and uncluttered with subtle top pastel washes and a spacious 2-column FAQ below."
+    ],
+    "visualMediaPlan": [
+      "Hero visual: Full-bleed high-resolution editorial photograph with clean readability scrim and grounded user trust score.",
+      "Interactive tab showcase: Left vertical tabs swapping distinct high-res photographs on the right, each paired with ONE compact frosted glass micro-UI action overlay.",
+      "4-column micro-UI benefits: Lightweight #FFFFFF cards with #F8F9FB simplified visual miniatures (export chips, toggle preview, resolution badges) + 2 short human lines."
+    ],
+    "interactiveCenterpiece": {
+      "id": "vertical-tab-photo-overlay",
+      "name": "Interactive Vertical Tab Showcase + Frosted Corner Micro-UI Widget",
+      "libraryHint": "Pair <PlatformDropdownNav />, <PhotoActionHero />, and <MicroUICard /> with real photography and a single frosted glass action pill overlay.",
+      "polarity": "light-band",
+      "interactionModel": "Clicking left capability tabs swaps the right photograph and docked translucent micro-UI control state cleanly.",
+      "fallbackRule": "Honor prefers-reduced-motion, close header dropdowns on Escape, and preserve mobile tab usability."
+    },
+    "experiencePatterns": [
+      {
+        "id": "photo-corner-micro-ui",
+        "name": "Real Photograph + Single Docked Frosted Micro-UI Overlay",
+        "summary": "Demonstrate an editing or visual capability in 1 second by floating one crisp translucent control widget over a real photograph.",
+        "implementationHint": "Use rgba(255,255,255,0.88) + backdrop-filter: blur(12px) docked cleanly in the bottom-left or bottom-center without obscuring the subject."
+      },
+      {
+        "id": "two-col-spacious-faq",
+        "name": "Spacious 2-Column Commercial FAQ",
+        "summary": "Keep buyer questions calm and scannable with a left sticky heading and right rounded expandable answer cards.",
+        "implementationHint": "Use native <details>/<summary> or accessible aria-expanded buttons with generous 16px-20px padding."
+      }
+    ],
+    "sections": [
+      {
+        "id": "platform-nav",
+        "name": "White Bordered Dropdown Navigation",
+        "grid": "68px crisp #FFFFFF sticky bar with brand mark, interactive dropdown menus, Pricing, Sign in, solid #0F1117 pill CTA, and mobile drawer trigger",
+        "purpose": "High-trust commercial navigation",
+        "antiClicheRule": "Escape closes open menus; never collapse into a 3-anchor demo header.",
+        "elements": ["Brand wordmark", "Dropdown menus", "Pricing + Sign in", "Solid CTA pill", "Mobile menu trigger"]
+      },
+      {
+        "id": "cinematic-photo-hero",
+        "name": "Full-Bleed Photographic Hero + Trust Rating",
+        "grid": "Rounded 24px or full-bleed photographic canvas with clean contrast scrim, balanced DM Sans H1, single primary pill CTA, and grounded trust rating",
+        "purpose": "Immediate visual proof and consumer trust",
+        "antiClicheRule": "No code blocks, no stacked dual boxes, no buried mobile hero photography.",
+        "elements": ["Editorial hero photograph", "Balanced DM Sans H1", "Solid primary CTA pill", "Grounded rating summary"]
+      },
+      {
+        "id": "vertical-tab-showcase",
+        "name": "Interactive Vertical Tab + Photo Micro-UI Split",
+        "grid": "4.5fr vertical capability tab list left + 7.5fr rounded photograph with 1 frosted floating micro-UI control right",
+        "purpose": "Show core editing workflows live in one glance",
+        "antiClicheRule": "Dock at most ONE compact frosted micro-UI bar per photo.",
+        "elements": ["Vertical tab list", "Unique high-res photograph", "Docked frosted micro-UI bar (Replace / Remove / Enhance)"]
+      },
+      {
+        "id": "micro-ui-benefits-and-reviews",
+        "name": "4-Column Micro-UI Benefits + Pastel-Wash Reviews + 2-Col FAQ",
+        "grid": "4-col #FFFFFF micro-UI cards, horizontal review strip on #F8F9FB, and 2-col FAQ split above multi-column commercial footer",
+        "purpose": "Deliver scannable clarity and buyer reassurance",
+        "antiClicheRule": "Keep benefit cards to 2 crisp lines + airy miniature; never let sticky bars overlap FAQ items.",
+        "elements": ["4 MicroUICard benefits", "Horizontal review cards", "2-column FAQ", "Multi-column footer"]
+      }
+    ],
+    "avoid": [
+      "Developer terminals, TOML configs, or dark monospace boxes on consumer visual platforms",
+      "Scattering 3+ badges or unlabeled '+' dots over photography",
+      "Dense text walls inside feature cards or bare 3-anchor demo headers"
+    ],
+    "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <!-- Use PlatformDropdownNav for the responsive drawer and Escape handling. -->\n  <header class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 border-b bg-white px-6 py-4\">\n    <a href=\"/\" class=\"text-lg font-bold\">Studio</a>\n    <nav aria-label=\"Primary\" class=\"flex flex-wrap items-center gap-5\">\n      <details class=\"relative\"><summary>Product</summary><div class=\"absolute z-10 grid gap-3 rounded-xl border bg-white p-4 shadow-lg\"><a href=\"#workflows\">Workflows</a><a href=\"#benefits\">Features</a></div></details>\n      <a href=\"#reviews\">Reviews</a><a href=\"/pricing\">Pricing</a><a href=\"/login\">Sign in</a>\n      <a href=\"/start\" class=\"rounded-full bg-[var(--accent)] px-5 py-3 text-[color:var(--accent-fg)]\">Start free</a>\n    </nav>\n  </header>\n  <main>\n    <section class=\"pb-14\">\n      <div data-photo-hero class=\"relative overflow-hidden bg-[#0F1117] px-8 py-16 text-white lg:py-24\">\n        <img src=\"/images/consumer-hero.jpg\" alt=\"Studio portrait edit showcase\" class=\"absolute inset-0 h-full w-full object-cover opacity-45\" />\n        <div class=\"relative z-10 max-w-[560px]\">\n          <h1 class=\"font-[var(--font-display)] text-4xl sm:text-5xl font-bold leading-[1.04] tracking-[-0.02em] [word-spacing:0.02em] [text-wrap:balance] lg:text-6xl\">Clean studio photo edits without opening layers</h1>\n          <p class=\"mt-4 max-w-[44ch] text-base text-white/85\">Remove distractions, match studio lighting, and export print-ready shots in seconds.</p>\n          <div class=\"mt-7 flex flex-wrap items-center gap-4\">\n            <a href=\"/start\" class=\"inline-flex min-h-[44px] items-center rounded-full bg-white px-6 text-sm font-semibold text-[#0F1117] shadow-lg\">Start editing free</a>\n            <span class=\"text-sm text-white/85\"><!-- Insert verified rating and source here --></span>\n          </div>\n        </div>\n      </div>\n    </section>\n    <section id=\"workflows\" class=\"mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-12\">\n      <div class=\"space-y-3 lg:col-span-5\" role=\"tablist\" aria-label=\"Photo tools\" aria-orientation=\"vertical\">\n        <button type=\"button\" role=\"tab\" id=\"replace\" aria-controls=\"edit-preview\" aria-selected=\"true\" class=\"w-full rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 text-left\"><strong class=\"block text-base\">Replace backgrounds</strong><span class=\"mt-1 block text-sm text-[var(--muted)]\">Swap cluttered rooms for clean daylight backdrops while preserving hair edges.</span></button>\n        <button type=\"button\" id=\"remove\" role=\"tab\" tabindex=\"-1\" aria-selected=\"false\" aria-controls=\"edit-preview\" class=\"w-full p-5 text-left\">Remove objects</button>\n        <button type=\"button\" id=\"add\" role=\"tab\" tabindex=\"-1\" aria-selected=\"false\" aria-controls=\"edit-preview\" class=\"w-full p-5 text-left\">Add lighting</button>\n      </div>\n      <div role=\"tabpanel\" id=\"edit-preview\" aria-labelledby=\"replace\" class=\"relative overflow-hidden rounded-[22px] lg:col-span-7\">\n        <img src=\"/images/edit-preview.jpg\" alt=\"Interactive background cleanup preview\" class=\"aspect-[16/10] w-full object-cover\" />\n        <div class=\"absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 p-1.5 text-xs font-medium text-[#0F1117] shadow-lg backdrop-blur-md\">\n          <button type=\"button\" class=\"rounded-full bg-[#0F1117] px-3 py-1.5 text-white\">Replace</button>\n          <button type=\"button\" class=\"rounded-full px-3 py-1.5\">Remove</button>\n          <button type=\"button\" class=\"rounded-full px-3 py-1.5\">Add</button>\n        </div>\n      </div>\n    </section>\n    <section id=\"benefits\" class=\"mx-auto grid max-w-[1240px] gap-6 px-6 py-16 md:grid-cols-4\">\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">Daylight</span></div>\n        <h3 class=\"mt-4 font-semibold\">Lighting</h3><p class=\"text-sm text-[var(--muted)]\">Balance the exposure</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">4:5</span></div>\n        <h3 class=\"mt-4 font-semibold\">Crop</h3><p class=\"text-sm text-[var(--muted)]\">Frame a portrait</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">Ivory</span></div>\n        <h3 class=\"mt-4 font-semibold\">Backdrop</h3><p class=\"text-sm text-[var(--muted)]\">Replace the background</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">PNG</span></div>\n        <h3 class=\"mt-4 font-semibold\">Export</h3><p class=\"text-sm text-[var(--muted)]\">Keep transparent edges</p>\n      </article>\n    </section>\n    <section id=\"reviews\" aria-label=\"Customer reviews\" class=\"mx-auto flex max-w-[1240px] gap-6 overflow-x-auto px-6 py-16\">\n      <!-- Render one figure per verified review, with a quote, author and source link. -->\n    </section>\n    <section id=\"faq\" class=\"mx-auto grid max-w-[1240px] gap-10 px-6 py-16 md:grid-cols-2\">\n      <h2 class=\"text-3xl font-bold\">Frequently asked questions</h2>\n      <div><details class=\"border-b py-5\"><summary>Which formats can I export?</summary><p>PNG and JPEG</p></details></div>\n    </section>\n  </main>\n  <footer class=\"mx-auto grid max-w-[1240px] gap-8 px-6 py-12 sm:grid-cols-3\">\n    <a href=\"/\">Studio</a><nav class=\"grid\"><a href=\"#benefits\">Features</a><a href=\"/pricing\">Pricing</a></nav>\n    <nav class=\"grid\"><a href=\"#faq\">FAQ</a><a href=\"/support\">Support</a></nav>\n  </footer>\n</div>"
   }
 ]

@@ -1,6 +1,33 @@
 {
   "visualDirections": [
     {
+      "id": "commercial-photography-and-micro-ui",
+      "domain": "commercial-product",
+      "mediumName": "Commercial Photography, Direct Action Hero & Airy Micro-UI Miniatures",
+      "summary": "Build a high-converting commercial web platform on crisp pure white (#FFFFFF) with real photography or cinematic media, a direct interactive hero input/CTA bar, airy simplified UI miniatures paired with 2-line human copy, and ONE intentional mid-page #0E1015 dark gallery spotlight band.",
+      "authenticVisuals": [
+        "Full-bleed rounded or edge-to-edge photographic/cinematic hero framing a centered or editorial headline plus a direct interactive product input bar + bold colored CTA pill (or single CTA + grounded trust rating)",
+        "Real photograph paired with ONE compact, translucent frosted micro-UI overlay docked in a corner (e.g. Replace / Remove / Add pill bar) showing product value in 1 second",
+        "Airy 3-step or 4-card rows (<MicroUICard />) pairing 2 short lines of plain human copy with an ultra-simplified UI miniature (3-option model picker, format chips, quick preview toggle) on a #F6F7FA preview stage",
+        "Intentional mid-page #0E1015 dark showcase gallery band (<DarkGalleryBand />, data-contrast-band='dark') highlighting real outputs or customer examples before returning to #FFFFFF"
+      ],
+      "bannedGeneric3DRenders": [
+        "Developer code blocks, TOML config diffs, and monospace log consoles on non-CLI commercial products",
+        "Floating translucent glass cubes, dark server monoliths, glowing titanium pucks, or stock AI 3D renders",
+        "Bare 3-anchor single-page demo headers missing product dropdowns, Pricing, Sign in, and a solid brand CTA",
+        "Dense walls of monospace text inside feature cards instead of airy 2-line copy + simplified UI miniatures"
+      ],
+      "seamAndBlendingRule": "Use crisp #FFFFFF breathing room, soft card elevation shadows, clean photographic contrast scrims, and one intentional full-bleed #0E1015 dark gallery band; never let sticky bottom prompt bars collide with FAQ or footer buttons.",
+      "keywords": [
+        "commercial-product", "consumer-editorial", "saas", "agencies", "agency", "ecommerce", "e-commerce", "marketplaces", "consumer", "hosting", "cloud", "creative", "commerce",
+        "video", "generator", "photo", "photography", "editing", "image", "retouch", "creator",
+        "creators", "commercial", "platform", "marketplace", "builder", "marketing", "campaign",
+        "campaigns", "storefront", "booking", "templates", "social", "consumer-app", "mobile-app",
+        "visual-platform", "opengen", "liftapp", "figma", "framer", "render", "digitalocean",
+        "mainstream", "product-led", "ai-video", "ai-photo", "design-tool", "website"
+      ]
+    },
+    {
       "id": "dev-infra-artifacts",
       "domain": "dev-infra",
       "mediumName": "Real Domain Artifacts & Interactive Mechanics",
@@ -105,6 +132,32 @@
     }
   ],
   "copyVoices": [
+    {
+      "id": "clear-commercial-product",
+      "domain": "commercial-product",
+      "voiceArchetype": "Clear Commercial Product",
+      "summary": "Plain, human, conversion-clear web copy that tells everyday buyers and broad teams what they get in 5 seconds. Zero pretentious developer jargon, zero synthetic AI slogan cadence.",
+      "headlineCadenceRule": "NEVER end every section headline in a period. Mix direct outcome headlines ('Turn rough scripts into crisp 4K video in minutes'), clean section labels ('How it works', 'Made with the studio'), and conversational questions ('Ready to edit faster?').",
+      "specificityRule": "Explain concrete user outcomes, export formats, turnaround speed, and real capabilities in 1 to 2 crisp human lines rather than abstract hype or engineering internals.",
+      "exampleGoodHeadlines": [
+        "Turn product briefs into launch-ready video in minutes",
+        "Clean studio photo edits without opening layers",
+        "Pick a model, drop a prompt, export in 4K",
+        "Frequently asked questions"
+      ],
+      "bannedPhrases": [
+        "No surprise bills",
+        "Built to keep",
+        "Everything you need to",
+        "Start building today",
+        "Scale effortlessly",
+        "Zero friction",
+        "Unleash next-gen AI",
+        "Revolutionize your workflow",
+        "commit 8a4f2c1"
+      ],
+      "keywords": ["video", "photo", "editing", "creator", "creators", "commercial", "platform", "marketplace", "marketing", "builder", "consumer-app", "product-led", "generator", "mainstream"]
+    },
     {
       "id": "blunt-systems-engineer",
       "domain": "dev-infra",
@@ -213,6 +266,55 @@
     }
   ],
   "narrativeArcs": [
+    {
+      "id": "commercial-product-led",
+      "name": "Commercial Product-Led Web (Action Hero + Micro-UI Steps + Dark Gallery)",
+      "summary": "Real commercial platform arc on pure #FFFFFF: multi-item dropdown nav, rounded photographic hero with direct interactive input-plus-CTA bar, airy 3-step micro-UI cards, ONE intentional mid-page #0E1015 dark output gallery band, grounded reviews, and a spacious 2-column FAQ + multi-column footer.",
+      "domains": ["commercial-product"],
+      "keywords": ["video", "generator", "creator", "creators", "commercial", "platform", "marketplace", "builder", "marketing", "product-led", "opengen", "framer", "render", "digitalocean", "figma", "mainstream", "saas-commercial"],
+      "recommendedPolarity": "light",
+      "recommendedStyleIds": ["commercial-product", "consumer-editorial"],
+      "recommendedLayoutId": "commercial-action-hero",
+      "recommendedTypographyPairing": "Plus Jakarta Sans + Inter (commercial-product) or DM Sans + Inter (consumer-editorial)",
+      "sectionSequence": [
+        "Multi-item platform dropdown header (brand mark + Product/Solutions dropdowns + Pricing + Sign in + bold brand CTA pill)",
+        "Rounded photographic/cinematic hero with balanced headline, 1-line human promise, and direct interactive input + bold CTA pill bar",
+        "Airy 3-step micro-UI cards (#FFFFFF soft shadow + #F6F7FA simplified UI miniatures + 2-line human copy)",
+        "Show supported formats or integrations in a capability strip, or pair a distinct photo with a frosted corner control",
+        "Intentional mid-page #0E1015 dark spotlight gallery band (data-contrast-band='dark') showcasing visual outputs",
+        "Return to #FFFFFF for grounded user review cards, spacious 2-column FAQ, and multi-column commercial footer"
+      ],
+      "explicitlyOmittedCliches": [
+        "Developer code terminals, TOML config diffs, and dark monospace log boxes",
+        "Bare 3-anchor single-page demo header with zero product navigation",
+        "Floating abstract AI 3D glass cubes or dark server monoliths",
+        "Sticky bottom bars overlapping FAQ triggers or clickable footer links"
+      ]
+    },
+    {
+      "id": "visual-platform-showcase",
+      "name": "Visual Platform Showcase (Photo Hero + Tab-to-Photo Micro-UI + Reviews)",
+      "summary": "Photography-first consumer platform arc on #FFFFFF and #F8F9FB: white bordered dropdown nav, full-bleed photographic hero with trust score, interactive vertical tab showcase pairing real photos with 1 docked frosted micro-UI overlay, 4-column micro-UI benefit cards, pastel-wash review cards, and 2-column FAQ.",
+      "domains": ["commercial-product"],
+      "keywords": ["photo", "photography", "editing", "image", "retouch", "camera", "mobile-app", "consumer-app", "liftapp", "visual", "social-app", "portraits", "design-tool"],
+      "recommendedPolarity": "light",
+      "recommendedStyleIds": ["consumer-editorial", "commercial-product"],
+      "recommendedLayoutId": "consumer-showcase-split",
+      "recommendedTypographyPairing": "DM Sans + Inter (consumer-editorial) or Plus Jakarta Sans + Inter (commercial-product)",
+      "sectionSequence": [
+        "Crisp white dropdown navigation (brand mark + Tools/Workflows menus + Pricing + Sign in + solid #0F1117 CTA pill)",
+        "Cinematic full-bleed photographic hero with readability scrim, DM Sans headline, single CTA, and grounded trust rating",
+        "Interactive vertical tab showcase (left tab list + right high-res photograph with 1 corner frosted micro-UI control)",
+        "4-column airy micro-UI benefit row on #FFFFFF + horizontal pastel-wash user review cards on #F8F9FB",
+        "Spacious 2-column FAQ split + structured multi-column commercial footer"
+      ],
+      "explicitlyOmittedCliches": [
+        "Developer code blocks, TOML diffs, or dark indie-console aesthetics",
+        "Cluttered 3+ floating badges or unlabeled '+' dots over photography",
+        "Dense text walls inside feature cards",
+        "Bare 3-link demo header"
+      ]
+    },
     {
       "id": "interactive-proof-first",
       "name": "Interactive Proof First (Old-Way vs New-Way Playground)",
@@ -334,6 +436,13 @@
       ]
     }
   ],
+  "platformRealism": {
+    "navigationRule": "Ship a realistic multi-item commercial header: standalone brand mark, interactive product/solutions dropdown menus (Escape-dismissible, aria-expanded), Pricing, Sign in, bold primary brand CTA pill, and accessible mobile drawer trigger — never a bare 3-anchor demo header.",
+    "socialProofRule": "Use only verified, attributed proof. If unavailable, show a real sample output. Ground buyer trust with a crisp rating summary, dated human user review cards (subtle pastel top wash or clean elevation), or recognizable model/ecosystem badges without stiff boxed borders.",
+    "faqAndFooterRule": "Pair a spacious 2-column FAQ (heading left, rounded expandable cards right) with a structured multi-column commercial footer, and verify zero sticky bottom overlays collide with FAQ or footer controls.",
+    "copyClarityRule": "Explain what the buyer gets in under 5 seconds using plain, human, conversion-clear language; pair 2 short lines per card with airy simplified UI miniatures rather than dense technical paragraphs.",
+    "darkContrastBandRule": "On pure #FFFFFF commercial pages, drop ONE intentional mid-page dark spotlight/gallery band (#0E1015, data-contrast-band='dark') to make visual outputs pop before returning cleanly to #FFFFFF."
+  },
   "sharedBannedVisualCliches": [
     "Floating glass cubes, translucent prisms, or glossy crystalline shapes on black",
     "Abstract dark server monoliths or glowing titanium pucks that could belong to any startup",
@@ -343,7 +452,7 @@
   "sharedAntiTemplateLaws": [
     "NEVER default to the 6-section AI SaaS skeleton (Header -> 2-col Hero -> Logo Bar -> 2x2 Bento -> 3-col Pricing with 'Most popular' -> 5-item FAQ -> Footer).",
     "NEVER end every section headline with a period in the same 2-line cadence; vary structure across sections (statement, contrast, question, concrete spec).",
-    "NEVER default every tech/AI/SaaS query to pitch-black #090A0D + Plus Jakarta Sans + DM Sans; pick from the 6 curated studio typography pairings and consider warm archival paper (#F7F5F0), cool architectural stone (#F4F5F7), or warm charcoal (#111110).",
+    "NEVER default every tech/AI/SaaS query to pitch-black #090A0D + Plus Jakarta Sans + DM Sans; use the type pairing and canvas recommended for the buyer and product.",
     "Cap display letter-spacing at -0.02em to -0.025em and add word-spacing: 0.02em on tight display fonts so adjacent headline words never crush together.",
     "Never use em-dashes, en-dashes, synthetic placeholder personas (Maya Chen, Northstar Logistics), or boilerplate SaaS copy ('No surprise bills', 'Built to keep', 'Everything you need to', 'Start building today', 'Scale effortlessly', 'Zero friction')."
   ],

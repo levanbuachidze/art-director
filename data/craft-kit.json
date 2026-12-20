@@ -221,6 +221,15 @@
       "installHint": "Use at most ONE directional spotlight on dark canvases; never combine spotlights + beams + 3D tilt cards."
     }
   ],
+  "commercialMedia": {
+    "heroVisualTiers": [
+      "Use PhotoActionHero with a real photograph or atmospheric scene, contrast scrim and one working prompt or primary action. Use PlatformDropdownNav for product menus and account access.",
+      "Pair one photo with a single frosted Replace / Remove / Add widget. Use three or four MicroUICard previews for format choices, selectors or output samples.",
+      "Keep code blocks, TOML diffs and terminal consoles off non-code products. Use a high-contrast solid brand CTA with its matching foreground."
+    ],
+    "brandEcosystemIcons": "Use recognizable SVGs for verified integrations only. Pair reviews with a real source or show a sample output.",
+    "sectionMediaRule": "Place one DarkGalleryBand between white sections. Follow with attributed reviews and a spacious two-column FAQ."
+  },
   "craftBudget": {
     "maxAmbientEffects": 1,
     "maxInteractiveShowcases": 1,

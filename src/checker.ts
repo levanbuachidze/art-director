@@ -169,6 +169,7 @@ function buildVisualCritiqueChecklist(
 
 interface ResolvedCompliance {
   styleName: string;
+  isCommercialLightPreset: boolean;
   allowedColors: string[];
   allowedFonts: string[];
   maxRadiusPx: number;
@@ -221,6 +222,8 @@ function resolveCompliance(
 
   return {
     styleName: style?.name ?? "custom-tokens",
+    isCommercialLightPreset:
+      style?.id === "commercial-product" || style?.id === "consumer-editorial",
     allowedColors: Array.from(
       new Set([...styleColors, ...(expectedTokens?.allowedColors ?? [])].map((c) => c.toUpperCase())),
     ),
@@ -1232,6 +1235,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
         // 5d. Boxitis / Border Clutter (> 6 uniform bordered boxes or nested bordered boxes)
         const mainFlowBoxes = allElements.filter((el) => {
+          if (complianceSpec?.isCommercialLightPreset && el.matches("details:has(summary), article:has(img, video)")) return false;
           if (el.closest("header, nav, footer")) return false;
           const tag = el.tagName.toLowerCase();
           if (["button", "a", "input", "select", "table", "thead", "tbody", "tr", "td", "th"].includes(tag)) {
@@ -1871,7 +1875,35 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         }
 
         // 9. Style Compliance / Token Drift Mode
+        const hasLargeVisual = (root: Element, minWidth: number, minHeight: number) =>
+          Array.from(root.querySelectorAll("img, video, canvas, svg, figure, div, [style*=background]")).some(media => {
+            const r = media.getBoundingClientRect();
+            return r.width >= minWidth && r.height >= minHeight && isVisible(media) &&
+              (media.matches("img, video, canvas, svg") || getComputedStyle(media).backgroundImage.includes("url("));
+          });
+        const darkSections = allElements.filter(el => {
+          if (!el.matches('section, [data-contrast-band="dark"]') || el.closest("header, footer") ||
+              el.querySelector("h1") || el.parentElement?.closest('[data-contrast-band="dark"]')) return false;
+          const r = el.getBoundingClientRect();
+          const bg = getEffectiveBg(el);
+          return r.width >= viewportW * 0.55 && r.height >= 100 && bg && relativeLuminance(bg) < 0.08;
+        });
+        const spotlight = darkSections.find(el => el.matches('[data-contrast-band="dark"]')) ??
+          darkSections.find(el => hasLargeVisual(el, 120, 80));
         if (complianceSpec) {
+          if (complianceSpec.isCommercialLightPreset) {
+            const extra = darkSections.find(el => el !== spotlight && !spotlight?.contains(el));
+            if (extra) issues.push({
+              id: nextId("drift"),
+              severity: "warning",
+              category: "style-drift",
+              selector: buildSelector(extra),
+              message: "Dark section breaks light commercial polarity",
+              details: "Reserve one dark section for a visual showcase.",
+              suggestedFix: "Return to the light canvas outside the gallery or mark the intended gallery with data-contrast-band=dark.",
+              rect: toRect(extra.getBoundingClientRect()),
+            });
+          }
           const allowedRgbs = complianceSpec.allowedColors
             .map((hex) => ({ hex, rgb: parseHex(hex) }))
             .filter(
@@ -1909,6 +1941,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               const nearestFlat = nearestAllowedColor(flat);
               const nearestRaw = nearestAllowedColor(bg);
               const minDist = Math.min(nearestFlat.dist, nearestRaw.dist);
+
+              if (complianceSpec.isCommercialLightPreset &&
+                  (spotlight?.contains(el) || el.closest("[data-photo-hero]"))) {
+                const [, sat] = rgbToHsl(flat.r, flat.g, flat.b);
+                const lum = relativeLuminance(flat);
+                if ((lum < 0.14 && sat < 28) || (lum > 0.72 && sat < 22)) continue;
+              }
 
               if (minDist > 28) {
                 colorDriftReported += 1;
@@ -2092,11 +2131,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
             const isPillControl =
               radPx >= 999 &&
-              r.height <= 56 &&
-              (/^(a|button)$/i.test(el.tagName) ||
-                el.getAttribute("role") === "tablist" ||
-                el.classList.contains("segmented-track") ||
-                el.classList.contains("trust-pill"));
+              ((r.height <= 56 &&
+                (/^(a|button)$/i.test(el.tagName) ||
+                  el.getAttribute("role") === "tablist" ||
+                  el.classList.contains("segmented-track") ||
+                  el.classList.contains("trust-pill"))) ||
+                (r.height <= 72 &&
+                  el.querySelector("input") !== null && el.querySelector("button") !== null));
             if (radPx > complianceSpec.maxRadiusPx + 1 && !isPillControl) {
               radiusDriftReported += 1;
               issues.push({
@@ -2572,7 +2613,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             }
           }
 
+          let hasPhotoAndGallery = false;
           if (hasLogoStrip && hasMostPopularThreeColPricing && hasFaqAccordion) {
+            const hero = document.querySelector("h1")?.closest("section, [data-photo-hero], .hero");
+            hasPhotoAndGallery = !!hero && !!spotlight &&
+              (hasLargeVisual(hero, Math.min(320, viewportW * 0.7), 180) ||
+                getComputedStyle(hero).backgroundImage.includes("url(")) && hasLargeVisual(spotlight, 120, 80);
+
             const bentoContainers = Array.from(document.querySelectorAll("main div, section div, section, ul")).filter(
               (el) => {
                 if (!isVisible(el) || el.closest("header, nav, footer, table")) return false;
@@ -2596,6 +2643,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
                 const tops = kids.map((k) => Math.round(k.getBoundingClientRect().top / 20));
                 const distinctRows = new Set(tops).size;
                 if (distinctRows >= 2) {
+                  if (kids.filter(k => hasLargeVisual(k, 100, 60)).length >= 2) continue;
                   hasFourCardBento = true;
                   break;
                 }
@@ -2604,6 +2652,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
 
           if (
+            !hasPhotoAndGallery &&
             hasLogoStrip &&
             hasFourCardBento &&
             hasMostPopularThreeColPricing &&
@@ -2761,6 +2810,12 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             return t.length === 0 || /^[+•·i×x?]$/i.test(t);
           });
 
+          const isPhotoHeroBackdrop =
+            media.closest("[data-photo-hero]") !== null ||
+            (mr.width >= viewportW * 0.65 &&
+              mr.height >= 320 &&
+              (!!media.parentElement?.querySelector("h1") || !!media.closest("section")?.querySelector("h1")));
+
           if (symbolOnlyPins.length >= 2) {
             overlayClutterReported += 1;
             issues.push({
@@ -2773,7 +2828,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               suggestedFix: `Remove unnecessary hotspots or keep at most 1 crisp labeled pill directly over a focal subject (expand touch hit-area invisibly via ::after { inset: -8px }).`,
               rect: toRect(mr),
             });
-          } else if (overlappingBtns.length > 0) {
+          } else if (overlappingBtns.length > 0 && !isPhotoHeroBackdrop) {
             const totalOverlayArea = overlappingBtns.reduce((acc, btn) => {
               const br = btn.getBoundingClientRect();
               return acc + br.width * br.height;
@@ -2806,16 +2861,16 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             (el) => !rawOverlaidTexts.some((other) => other !== el && el.contains(other)),
           );
           const isFullBleedHeroMedia =
-            mr.width >= viewportW * 0.85 && mr.height >= viewportH * 0.55;
+            isPhotoHeroBackdrop || (mr.width >= viewportW * 0.85 && mr.height >= viewportH * 0.55);
           const smallOverlayChips = leafOverlaidTexts.filter((el) => {
             const er = el.getBoundingClientRect();
             const tag = el.tagName.toLowerCase();
-            return !["h1", "h2", "p"].includes(tag) && er.height <= 44 && er.width <= 280;
+            return !["h1", "h2", "p", "button", "a"].includes(tag) && er.height <= 44 && er.width <= 280;
           });
 
           if (
             (!isFullBleedHeroMedia && leafOverlaidTexts.length >= 3) ||
-            (isFullBleedHeroMedia && (smallOverlayChips.length >= 3 || leafOverlaidTexts.length >= 5))
+            (isFullBleedHeroMedia && (smallOverlayChips.length >= 3 || leafOverlaidTexts.length >= (isPhotoHeroBackdrop ? 7 : 5)))
           ) {
             overlayClutterReported += 1;
             issues.push({
@@ -3406,6 +3461,61 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               suggestedFix: `Set border-radius: ${recommended}px; on ${childSel} (or increase ${parentSel} border-radius to >= ${Math.round(cRad + 8)}px).`,
               rect: toRect(cr),
             });
+          }
+        }
+
+        // Probe both scroll endpoints. A rectangle alone cannot tell which layer receives the click.
+        const bottomBars = allElements.filter(el => {
+          const css = getComputedStyle(el);
+          return (css.position === "fixed" || css.position === "sticky") &&
+            css.bottom !== "auto" && !el.closest('dialog, [role="dialog"]');
+        });
+        if (bottomBars.length) {
+          const controls = allElements.filter(el =>
+            el.matches('a[href], button, summary, input, select, textarea, [role="button"], [role="switch"]') &&
+            !el.matches(':disabled, [aria-disabled="true"]')
+          );
+          const reported = new Set<Element>();
+          const probe = () => {
+            for (const bar of bottomBars) {
+              if (reported.has(bar) || reported.size >= 2) continue;
+              const br = bar.getBoundingClientRect();
+              if (br.top < viewportH * 0.5 || br.bottom < viewportH - 80 ||
+                  br.width < 120 || br.height < 32 || br.height > 240) continue;
+              for (const control of controls) {
+                if (bar.contains(control) || control.contains(bar)) continue;
+                const cr = control.getBoundingClientRect();
+                const left = Math.max(0, br.left, cr.left);
+                const top = Math.max(0, br.top, cr.top);
+                const w = Math.min(viewportW, br.right, cr.right) - left;
+                const h = Math.min(viewportH, br.bottom, cr.bottom) - top;
+                if (w < 12 || h < 8 || w * h < cr.width * cr.height * 0.15) continue;
+                const hits = document.elementsFromPoint(left + w / 2, top + h / 2);
+                if (!bar.contains(hits[0]) || !hits.includes(control)) continue;
+                reported.add(bar);
+                issues.push({
+                  id: nextId("overlap"),
+                  severity: "error",
+                  category: "overlap",
+                  selector: `${buildSelector(bar)} <> ${buildSelector(control)}`,
+                  message: `Sticky bottom overlay obscures clickable control (${Math.round(w)}x${Math.round(h)}px collision)`,
+                  details: `${buildSelector(bar)} intercepts clicks on ${buildSelector(control)} at scrollY=${Math.round(window.scrollY)}.`,
+                  suggestedFix: "Reserve bottom space for the bar or dock it in normal flow.",
+                  rect: toRect(br),
+                });
+                break;
+              }
+            }
+          };
+          probe();
+          const start = window.scrollY;
+          if (document.documentElement.scrollHeight > viewportH) {
+            try {
+              window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+              probe();
+            } finally {
+              window.scrollTo({ top: start, behavior: "instant" });
+            }
           }
         }
 
