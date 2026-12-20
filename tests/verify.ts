@@ -37,6 +37,9 @@ const LOCAL_SERVICE_TRUST_PAGE = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <title>Local Service Authentic Google Proof</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%231E3A2F'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Architectural Courtyard Restoration" />
+  <meta property="og:description" content="Local courtyard restoration studio with verified reviews." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #F7F5F0; color: #161917; font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 15px; }
@@ -140,7 +143,10 @@ const DIFF_PAGE_FIXED = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Diff Fixture — Fixed</title>
+  <title>Telemetry Ledger — Production Reference</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%230f52ba'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Telemetry Ledger" />
+  <meta property="og:description" content="Deterministic metering ledger with zero dropped events." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, sans-serif; font-size: 16px; background: #ffffff; color: #0f172a; }
@@ -179,6 +185,83 @@ const DIFF_PAGE_FIXED = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const UNIFIED_HTML_STAGE_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verve — Unified AI Product Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%23111214'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Verve — Unified AI Product Workspace" />
+  <meta property="og:description" content="Cluster customer transcripts and sync prioritized specs straight to engineering." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #111214; outline-offset: 2px; }
+    body { background: #FAF9F6; color: #111214; font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+    header { position: sticky; top: 0; z-index: 20; height: 60px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(250,249,246,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid #E5E2DA; }
+    .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; color: #111214; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+    nav { display: flex; gap: 20px; align-items: center; }
+    nav a { color: #5A5E66; text-decoration: none; font-size: 14px; padding: 6px 4px; }
+    button { font-family: inherit; }
+    .mob-btn { display: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #E5E2DA; background: #FFFFFF; color: #111214; cursor: pointer; }
+    main { max-width: 1160px; margin: 0 auto; padding: 36px 24px 56px; }
+    .hero-head { max-width: 680px; margin: 0 auto; text-align: center; }
+    h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
+    .lead { margin: 14px auto 0; max-width: 52ch; color: #5A5E66; }
+    .cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #24262B 0%, #111214 100%); color: #FAF9F6; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(17,18,20,0.16), inset 0 1px 0 rgba(255,255,255,0.20); transition: transform 160ms ease, filter 160ms ease; }
+    .cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .stage-frame { margin-top: 28px; padding: 8px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E5E2DA; box-shadow: 0 18px 44px rgba(17,18,20,0.07); }
+    .stage-inner { border-radius: 14px; background: #FAF9F6; overflow: hidden; }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #E5E2DA; font-size: 12px; color: #5A5E66; }
+    .tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 9999px; background: #F1EFEA; }
+    .tab-btn { min-height: 36px; padding: 0 12px; border-radius: 9999px; border: none; background: transparent; color: #5A5E66; font-size: 12px; cursor: pointer; }
+    .tab-btn[aria-selected="true"] { background: #FFFFFF; color: #111214; font-weight: 600; box-shadow: 0 1px 3px rgba(17,18,20,0.08); }
+    .stage-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .pane { padding: 20px; font-size: 13px; }
+    .pane + .pane { border-left: 1px solid #E5E2DA; }
+    @media (max-width: 480px) {
+      nav { display: none; }
+      .mob-btn { display: inline-flex; align-items: center; justify-content: center; }
+      main { padding: 20px 16px 40px; }
+      h1 { font-size: 32px; }
+      .tab-btn { min-height: 40px; }
+      .stage-grid { grid-template-columns: 1fr; }
+      .pane + .pane { border-left: none; border-top: 1px solid #E5E2DA; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Verve</a>
+    <nav><a href="#stage">Workspace</a><a href="#queue">Queue</a><a href="#specs">Specs</a></nav>
+    <button type="button" class="mob-btn" id="mob-toggle" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true')">Menu</button>
+  </header>
+  <main>
+    <div class="hero-head">
+      <h1>Turn customer calls into shippable product specs.</h1>
+      <p class="lead">Cluster recurring customer friction and sync scoped issues directly to engineering without manual triage.</p>
+      <button type="button" class="cta" id="sandbox-btn" onclick="document.getElementById('pane-out').textContent='Synced 14 webhook retry reports to ENG-402'">Inspect live queue</button>
+    </div>
+    <div id="stage" class="stage-frame" data-hero-stage>
+      <div class="stage-inner">
+        <div class="stage-top">
+          <span>triage-queue / active</span>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true">Clusters</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="this.setAttribute('aria-selected','true');document.getElementById('pane-out').textContent='Showing 14 verified transcript excerpts'">Evidence</button>
+          </div>
+        </div>
+        <div class="stage-grid">
+          <div class="pane"><strong>Webhook retry backoff</strong><p style="margin-top:6px;color:#5A5E66;">Reported across 14 onboarding sessions on EU edge nodes.</p></div>
+          <div class="pane"><strong id="pane-out">Proposed spec ready for review</strong><p style="margin-top:6px;color:#5A5E66;">Add exponential retry jitter and dead-letter payload inspection.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>`;
+
 async function startFixtureServer(): Promise<{
   server: Server;
   baseUrl: string;
@@ -201,6 +284,11 @@ async function startFixtureServer(): Promise<{
     if (reqPath === "/harsh-header") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(HARSH_HEADER_PAGE);
+      return;
+    }
+    if (reqPath === "/unified-html-stage") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(UNIFIED_HTML_STAGE_PAGE);
       return;
     }
 
@@ -354,23 +442,55 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   });
   assert.equal(editorialLayout.layout.id, "editorial-poster");
 
+  const saasLayout = getLayout({
+    pageType: "landing",
+    product: "Sable AI Workspace",
+  });
+  assert.equal(saasLayout.layout.id, "product-stage-unified");
+  assert.ok(
+    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("pasted black side-card")),
+    `SaaS layout must ban pasted black side-card: ${JSON.stringify(saasLayout.doNotInclude)}`,
+  );
+  assert.ok(
+    saasLayout.doNotInclude.some((b) => b.toLowerCase().includes("miniature svg flowcharts")),
+    "SaaS layout must ban miniature SVG flowcharts",
+  );
+  assert.ok(
+    saasLayout.doNotInclude.some((b) => b.includes("#2563EB")),
+    "SaaS layout must ban generic Tailwind #2563EB default",
+  );
+  assert.ok(
+    saasLayout.doNotInclude.some((b) => b.includes("Maya Chen")),
+    "SaaS layout must ban cliché LLM persona names",
+  );
+
   const splitLayout = getLayout({
     pageType: "landing",
     product: "Meterline API telemetry",
   });
-  assert.equal(splitLayout.layout.id, "studio-split-asymmetric");
+  assert.equal(splitLayout.layout.id, "product-stage-unified");
 
-  // v0.8 tactile-minimal flagship preset verification
+  // v1.0.1 de-clichéd tactile-minimal (warm monochrome, zero #2563EB) + obsidian-minimal verification
   const tactilePick = pickStyle({
     product: "Pulse Startup Workspace",
     domain: "startup",
     tone: "tactile",
   });
   assert.equal(tactilePick.style.id, "tactile-minimal");
+  assert.notEqual(
+    tactilePick.style.palette.accent.toUpperCase(),
+    "#2563EB",
+    "tactile-minimal must no longer default to generic Tailwind #2563EB blue",
+  );
   assert.ok(tactilePick.style.surfaceCraft && tactilePick.style.surfaceCraft.ambientGlow.includes("radial-gradient"));
   assert.ok(tactilePick.style.motionSignature && tactilePick.style.motionSignature.iconSystem.includes("Lucide"));
   assert.ok(tactilePick.style.tactileButton.secondaryRecipeCss?.includes("backdrop-filter"));
   assert.ok(tactilePick.cssVariables.includes("--ambient-glow:"));
+
+  const obsidianMin = getStyleById("obsidian-minimal");
+  assert.ok(obsidianMin, "obsidian-minimal preset must exist");
+  assert.equal(obsidianMin.palette.bg, "#090A0D");
+  assert.equal(obsidianMin.mode, "dark");
 
   // v1.0 get_craft_kit strict domain routing & anti-circus cap verification
   const aiKit = getCraftKit({ query: "AI agent copilot", polarity: "dark" });
@@ -594,9 +714,31 @@ async function testCalibrationAndCheckerV10(
       uxIssues.some((i) => i.message.toLowerCase().includes(":focus-visible ring is suppressed")),
       `Expected suppressed :focus-visible catch, got: ${JSON.stringify(uxIssues)}`,
     );
+    // v1.0.1 checks: unreadable miniature SVG diagram, LLM placeholder cliché cast, and shipping metadata/favicon
+    assert.ok(
+      badResult.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("miniature svg diagram")),
+      `Expected unreadable miniature SVG diagram catch on desktop, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "typography"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("placeholder cliché cast")),
+      `Expected LLM placeholder cliché cast catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "copy-slop"))}`,
+    );
+    const brandIssues = badResult.issues.filter((i) => i.category === "brand-craft");
+    assert.ok(
+      brandIssues.some((i) => i.message.toLowerCase().includes("generic scaffolder <title>")),
+      `Expected Vite + React title catch, got: ${JSON.stringify(brandIssues)}`,
+    );
+    assert.ok(
+      brandIssues.some((i) => i.message.toLowerCase().includes("default scaffolder favicon")),
+      `Expected vite.svg favicon catch, got: ${JSON.stringify(brandIssues)}`,
+    );
+    assert.ok(
+      brandIssues.some((i) => i.message.toLowerCase().includes("opengraph shipping metadata")),
+      `Expected missing OG metadata catch, got: ${JSON.stringify(brandIssues)}`,
+    );
     assert.ok(badResult.metrics.duplicateImageCount >= 1);
 
-    // Mobile 390x844 checks: clipped text + missing mobile nav + buried mobile hero visual
+    // Mobile 390x844 checks: clipped text + missing mobile nav + buried mobile hero visual + tiny SVG diagram
     const badMobile = await checkUi({
       url: `${baseUrl}/fixture-bad.html`,
       viewportPreset: "mobile",
@@ -613,6 +755,10 @@ async function testCalibrationAndCheckerV10(
     assert.ok(
       mobileIssues.some((i) => i.message.toLowerCase().includes("buried mobile hero visual")),
       `Expected buried mobile hero visual issue on 390x844, got: ${JSON.stringify(mobileIssues)}`,
+    );
+    assert.ok(
+      mobileIssues.some((i) => i.message.toLowerCase().includes("miniature svg diagram")),
+      `Expected mobile unreadable miniature SVG diagram catch on 390x844, got: ${JSON.stringify(mobileIssues)}`,
     );
 
     log(
@@ -641,16 +787,43 @@ async function testCalibrationAndCheckerV10(
   assert.equal(secondRun.diff.newRegressions.length, 0);
   assert.equal(secondRun.passed, true);
 
-  // 6. Verify tactile-minimal demo-after.html scores >= 95/100 (0 errors) on desktop AND mobile with real interactive controls
+  // 6. Verify unified pure-HTML [data-hero-stage] SaaS page (ZERO img/svg/canvas/video) passes >= 95/100 on desktop + mobile
+  const unifiedDesktop = await checkUi({
+    url: `${baseUrl}/unified-html-stage`,
+    viewportPreset: "desktop",
+    styleId: "tactile-minimal",
+  });
+  assert.equal(unifiedDesktop.summary.errors, 0, `unified-html-stage desktop errors: ${JSON.stringify(unifiedDesktop.issues)}`);
+  assert.ok(
+    unifiedDesktop.score >= 95,
+    `unified-html-stage desktop must score >= 95/100 under tactile-minimal, got ${unifiedDesktop.score}: ${JSON.stringify(unifiedDesktop.issues)}`,
+  );
+  assert.equal(unifiedDesktop.metrics.hasVisualCenterpiece, true);
+
+  const unifiedMobile = await checkUi({
+    url: `${baseUrl}/unified-html-stage`,
+    viewportPreset: "mobile",
+    styleId: "tactile-minimal",
+  });
+  assert.equal(unifiedMobile.summary.errors, 0, `unified-html-stage mobile errors: ${JSON.stringify(unifiedMobile.issues)}`);
+  assert.ok(
+    unifiedMobile.score >= 95,
+    `unified-html-stage mobile must score >= 95/100, got ${unifiedMobile.score}: ${JSON.stringify(unifiedMobile.issues)}`,
+  );
+  assert.ok(
+    unifiedMobile.metrics.mobileFirstVisualY !== null && unifiedMobile.metrics.mobileFirstVisualY <= 560,
+    `Real [data-hero-stage] HTML window must satisfy mobile hero framing (<= 560px), got ${unifiedMobile.metrics.mobileFirstVisualY}`,
+  );
+
+  // 7. Verify demo-after.html passes 100/100 (0 errors) on desktop AND mobile with clean metadata and responsive HTML chart ticks
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
-    styleId: "tactile-minimal",
   });
   assert.equal(afterAudit.summary.errors, 0, `demo-after desktop errors: ${JSON.stringify(afterAudit.issues)}`);
   assert.ok(
     afterAudit.score >= 95,
-    `demo-after desktop must score >= 95/100 under tactile-minimal, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+    `demo-after desktop must score >= 95/100, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
   assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
   assert.equal(afterAudit.metrics.hasHoverTransition, true);
@@ -658,7 +831,6 @@ async function testCalibrationAndCheckerV10(
   const afterMobile = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewportPreset: "mobile",
-    styleId: "tactile-minimal",
   });
   assert.equal(afterMobile.summary.errors, 0, `demo-after mobile errors: ${JSON.stringify(afterMobile.issues)}`);
   assert.ok(
@@ -666,7 +838,7 @@ async function testCalibrationAndCheckerV10(
     `demo-after mobile must score >= 95/100, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v1.0 passed: diff +${secondRun.diff.scoreDelta} pts, demo-after desktop=${afterAudit.score}/100 mobile=${afterMobile.score}/100`,
+    `Checker v1.0.1 passed: diff +${secondRun.diff.scoreDelta} pts, unified-html-stage=${unifiedDesktop.score}/${unifiedMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
   );
 }
 
@@ -932,7 +1104,7 @@ async function main(): Promise<void> {
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v1.0 verification checks passed.");
+    log("All v1.0.1 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

@@ -1,6 +1,6 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Minimalist tactile design systems, domain-routed UI craft kit, live URL token extraction, anti-cliche layout archetypes, and Playwright visual + functional UX auditing for coding agents.",
   "type": "module",
   "main": "dist/index.js",

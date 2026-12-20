@@ -1064,6 +1064,52 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        // 5b3. LLM Placeholder Persona & Company Cliché Cast (v1.0.1)
+        const personaCliches = [
+          "Maya Chen",
+          "Elena Rostova",
+          "Marcus Vance",
+          "Sarah Jenkins",
+          "Alex Rivera",
+          "Northstar Logistics",
+          "Acme Corp",
+        ];
+        const visibleProseSample = allElements
+          .filter((el) => !el.closest("code, pre, script, style") && hasDirectText(el))
+          .map((el) => (el.textContent ?? "").trim())
+          .join(" ");
+        const matchedPersonas = personaCliches.filter((name) =>
+          new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(
+            visibleProseSample,
+          ),
+        );
+        const hasSyntheticDemoMetric = /\$\d{2,4}k\s*ARR\b|\bSpec\s*\d{3,4}\b/i.test(
+          visibleProseSample,
+        );
+        if (
+          matchedPersonas.length >= 2 ||
+          (matchedPersonas.length >= 1 && hasSyntheticDemoMetric)
+        ) {
+          const matchedEl = allElements.find(
+            (el) =>
+              !el.closest("code, pre, script, style") &&
+              hasDirectText(el) &&
+              matchedPersonas.some((name) =>
+                (el.textContent ?? "").toLowerCase().includes(name.toLowerCase()),
+              ),
+          );
+          issues.push({
+            id: nextId("copy"),
+            severity: "warning",
+            category: "copy-slop",
+            selector: matchedEl ? buildSelector(matchedEl) : "main",
+            message: `LLM placeholder cliché cast detected (${matchedPersonas.slice(0, 3).join(", ")})`,
+            details: `Overused AI mock names ("Maya Chen", "Northstar Logistics", "Acme Corp") make product previews look synthetic.`,
+            suggestedFix: `Replace generic LLM placeholder names (${matchedPersonas.slice(0, 3).join(", ")}) with grounded, domain-specific realistic entities and real workflow copy.`,
+            rect: matchedEl ? toRect(matchedEl.getBoundingClientRect()) : undefined,
+          });
+        }
+
         // 5c. Eyebrow Spam Detector (> 3 small uppercase tracked labels in main content)
         const eyebrowEls: Element[] = [];
         for (const el of allElements) {
@@ -1973,8 +2019,42 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           if (r.width < 200 || r.height < 160) return false;
           return svg.querySelectorAll("path, circle, rect, polygon, line, polyline, ellipse").length >= 6;
         });
+
+        // v1.0.1: Recognize genuine full-width / elevated HTML/CSS product stages so SaaS apps never hack fake SVGs
+        const htmlProductStages = Array.from(
+          document.querySelectorAll('[data-hero-stage], [data-product-stage], main div, main section'),
+        ).filter((el) => {
+          if (!isVisible(el) || el.closest("header, nav, footer")) return false;
+          if (primaryH1 && el.contains(primaryH1)) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 260 || r.height < 160) return false;
+          if (el.hasAttribute("data-hero-stage") || el.hasAttribute("data-product-stage")) {
+            return true;
+          }
+          if (r.height > 920 || el.tagName.toLowerCase() === "article") return false;
+          const s = window.getComputedStyle(el);
+          const bg = parseColor(s.backgroundColor);
+          const hasSurfaceContrast =
+            (s.boxShadow !== "none" && s.boxShadow.trim().length > 0) ||
+            (bg !== null &&
+              bg.a >= 0.5 &&
+              Math.hypot(bg.r - pageBaseBg.r, bg.g - pageBaseBg.g, bg.b - pageBaseBg.b) >= 12);
+          if (!hasSurfaceContrast) return false;
+          const interactiveControls = el.querySelectorAll(
+            'button, [role="tab"], [role="switch"], input, select',
+          ).length;
+          const structuredLeaves = Array.from(el.querySelectorAll("div, span, p, td, th, li")).filter(
+            (n) => hasDirectText(n),
+          ).length;
+          return interactiveControls >= 2 && structuredLeaves >= 4;
+        });
+
         const hasVisualCenterpiece =
-          hasLoadedHeroImg || hasActiveCanvas || hasHeroVideo || hasComplexSvg;
+          hasLoadedHeroImg ||
+          hasActiveCanvas ||
+          hasHeroVideo ||
+          hasComplexSvg ||
+          htmlProductStages.length > 0;
 
         if (!isCompactAppShell && !hasVisualCenterpiece) {
           issues.push({
@@ -1983,9 +2063,54 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             category: "media-richness",
             selector: "main",
             message: `No visual centerpiece detected: page relies purely on text and CSS boxes`,
-            details: `No loaded <img> (>=240x160), <canvas>/WebGL stage, <video>, or complex <svg> illustration was found.`,
-            suggestedFix: `Add a real photography centerpiece, interactive <canvas>/Three.js 3D diorama (>=240x160), video, or bespoke multi-primitive SVG visual.`,
+            details: `No loaded <img> (>=240x160), <canvas>/WebGL stage, <video>, complex <svg>, or [data-hero-stage] interactive HTML product window was found.`,
+            suggestedFix: `Add a real photography centerpiece, interactive <canvas>/3D stage, or full-width [data-hero-stage] interactive HTML/CSS application window.`,
           });
+        }
+
+        // v1.0.1: Unreadable Miniature Inline SVG Diagrams (< 9px effective rendered <text>)
+        let tinySvgReported = 0;
+        const diagramSvgs = Array.from(document.querySelectorAll("svg")).filter((svg) => {
+          if (!isVisible(svg) || svg.closest("header, nav, footer")) return false;
+          if (svg.getAttribute("aria-hidden") === "true") return false;
+          const r = svg.getBoundingClientRect();
+          return r.width >= 140 && r.height >= 80;
+        });
+        for (const svg of diagramSvgs) {
+          if (tinySvgReported >= 2) break;
+          const textNodes = Array.from(svg.querySelectorAll("text")).filter(
+            (t) => isVisible(t) && (t.textContent ?? "").trim().length > 0,
+          );
+          if (textNodes.length < 3) continue;
+
+          const sr = svg.getBoundingClientRect();
+          const vb = svg.viewBox?.baseVal;
+          const scaleX = vb && vb.width > 0 ? sr.width / vb.width : 1;
+          const scaleY = vb && vb.height > 0 ? sr.height / vb.height : scaleX;
+          const scale = Math.min(scaleX, scaleY);
+
+          let tinyCount = 0;
+          let minEffectivePx = Infinity;
+          for (const t of textNodes) {
+            const rawFs = parseFloat(window.getComputedStyle(t).fontSize || "12") || 12;
+            const effectivePx = rawFs * scale;
+            if (effectivePx < minEffectivePx) minEffectivePx = effectivePx;
+            if (effectivePx < 9) tinyCount += 1;
+          }
+
+          if (tinyCount >= 2) {
+            tinySvgReported += 1;
+            issues.push({
+              id: nextId("svgtext"),
+              severity: "warning",
+              category: viewportW <= 480 ? "mobile-craft" : "typography",
+              selector: buildSelector(svg),
+              message: `Unreadable miniature SVG diagram: ${tinyCount} labels in ${buildSelector(svg)} render below 9px (${minEffectivePx.toFixed(1)}px effective)`,
+              details: `Cramped hand-coded inline SVG flowcharts shrink into unreadable microscopic dust.`,
+              suggestedFix: `Replace the inline SVG diagram in ${buildSelector(svg)} with real, responsive HTML/CSS product UI (>= 12px font-size) inside a full-width [data-hero-stage] container.`,
+              rect: toRect(sr),
+            });
+          }
         }
 
         // Section Polarity / Visual Rhythm Check on tall pages (> 1600px)
@@ -2093,6 +2218,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         let heroMediaCoveragePct = 0;
         const heroVisualCandidates = [
           ...mediaEls,
+          ...htmlProductStages,
           ...Array.from(document.querySelectorAll("svg")).filter((svg) => {
             if (!isVisible(svg) || svg.closest("header, nav, footer")) return false;
             const r = svg.getBoundingClientRect();
@@ -2327,6 +2453,86 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        // v1.0.1: Shipping Metadata & Favicon Check (brand-craft)
+        const docTitle = (document.title ?? "").trim();
+        const isGenericTitle =
+          docTitle.length === 0 ||
+          /^(vite \+ react(?:\s*\+\s*ts)?|vite app|react app|create next app|next\.js app|document|untitled|sveltekit|astro)$/i.test(
+            docTitle,
+          );
+        if (isGenericTitle) {
+          issues.push({
+            id: nextId("brand"),
+            severity: "warning",
+            category: "brand-craft",
+            selector: "head > title",
+            message: `Generic scaffolder <title> ("${docTitle || "(empty)"}")`,
+            details: `Default starter titles expose unfinished boilerplate in browser tabs and search results.`,
+            suggestedFix: `Set a specific product <title> in <head> (e.g. "Product — Clear Value Summary").`,
+          });
+        }
+
+        const iconLinks = Array.from(
+          document.querySelectorAll(
+            'link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]',
+          ),
+        );
+        const scaffolderIcon = iconLinks.find((lnk) =>
+          /(?:^|\/)(vite|next|react|svelte|nuxt|angular|vue)\.svg(?:\?|$)/i.test(
+            (lnk.getAttribute("href") ?? "").trim(),
+          ),
+        );
+        if (scaffolderIcon) {
+          const badHref = (scaffolderIcon.getAttribute("href") ?? "").trim();
+          issues.push({
+            id: nextId("brand"),
+            severity: "warning",
+            category: "brand-craft",
+            selector: 'link[rel="icon"]',
+            message: `Default scaffolder favicon (${badHref}) detected instead of custom brand icon`,
+            details: `Shipping starter icons like vite.svg signals an unpolished AI template.`,
+            suggestedFix: `Replace ${badHref} with a custom brand SVG/ICO favicon in <head>.`,
+          });
+        } else if (iconLinks.length === 0) {
+          issues.push({
+            id: nextId("brand"),
+            severity: "warning",
+            category: "brand-craft",
+            selector: "head",
+            message: `Missing <link rel="icon"> favicon in <head>`,
+            details: `Production pages should ship a custom brand favicon.`,
+            suggestedFix: `Add <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> to <head>.`,
+          });
+        }
+
+        const hasOgTitle =
+          (
+            document
+              .querySelector('meta[property="og:title"], meta[name="og:title"]')
+              ?.getAttribute("content") ?? ""
+          ).trim().length > 0;
+        const hasOgDesc =
+          (
+            document
+              .querySelector('meta[property="og:description"], meta[name="og:description"]')
+              ?.getAttribute("content") ?? ""
+          ).trim().length > 0;
+        if (!hasOgTitle || !hasOgDesc) {
+          const missingOg = [
+            ...(!hasOgTitle ? ["og:title"] : []),
+            ...(!hasOgDesc ? ["og:description"] : []),
+          ];
+          issues.push({
+            id: nextId("brand"),
+            severity: "warning",
+            category: "brand-craft",
+            selector: "head",
+            message: `Missing OpenGraph shipping metadata (${missingOg.join(", ")}) in <head>`,
+            details: `Links shared in Slack, X, or iMessage render broken previews without og:title and og:description.`,
+            suggestedFix: `Add <meta property="og:title" ... /> and <meta property="og:description" ... /> inside <head>.`,
+          });
+        }
+
         // 10b4. Mobile Text Clipping, Nav Access, First-Screen Visual Balance & Sticky Header Polarity Seam (v0.6/v0.7)
         let mobileHasNavAccess: boolean | null = null;
         let mobileFirstVisualY: number | null = null;
@@ -2404,9 +2610,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             }
           }
 
-          // Buried mobile hero visual check (v0.7): first meaningful media pushed below y=560px on 390x844
+          // Buried mobile hero visual check (v0.7/v1.0.1): accept real [data-hero-stage] HTML product windows alongside media
           if (!isCompactAppShell && primaryH1 && primaryH1.getBoundingClientRect().top < 600) {
-            const mobileVisuals = Array.from(
+            const mediaMobileVisuals = Array.from(
               document.querySelectorAll("img, canvas, video, svg"),
             ).filter((el) => {
               if (!isVisible(el) || el.closest("header, nav, footer")) return false;
@@ -2422,6 +2628,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               }
               return true;
             });
+            const mobileVisuals = [...mediaMobileVisuals, ...htmlProductStages];
 
             if (mobileVisuals.length > 0) {
               const tops = mobileVisuals.map((v) => ({

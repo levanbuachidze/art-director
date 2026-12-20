@@ -364,7 +364,7 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "1.0.0",
+    version: "1.0.1",
   });
 
   server.registerTool(

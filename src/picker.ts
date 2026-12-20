@@ -123,9 +123,12 @@ function buildDoNotInclude(
 
   const isDevOrEnterprise =
     Array.from(tokenSet).some((t) => HARDWARE_LUXURY_DEV_TOKENS.has(t)) ||
+    styleId === "tactile-minimal" ||
+    styleId === "obsidian-minimal" ||
     styleId === "architectural-mono" ||
     styleId === "obsidian-terminal" ||
     styleId === "clinical-precision" ||
+    layoutId === "product-stage-unified" ||
     layoutId === "studio-split-asymmetric" ||
     layoutId === "saas-product-showcase" ||
     layoutId === "developer-docs-hub" ||
@@ -142,9 +145,11 @@ function buildDoNotInclude(
     bans.push("Timid 50/50 split hero on washed-out gray (#EAECEF) with dual stacked black+white rectangular CTA boxes");
     bans.push("4-column spec strips and forced peeking carousels reusing the hero photo");
   } else if (isDevOrEnterprise) {
-    bans.push("Floating '+' photo hotspots or forced peeking image carousels");
-    bans.push("4-column single-metric KPI strips and 01-04 indexed capability lists");
-    bans.push("Dead static CSS mock charts or fake 3-cube 2D canvases");
+    bans.push("White hero with pasted black side-card + abrupt cut to a pitch-black band (use one unified polarity world)");
+    bans.push("Hand-coded miniature SVG flowcharts/node diagrams in hero (render legible >= 12px HTML/CSS app UI inside [data-hero-stage])");
+    bans.push("Generic Tailwind #2563EB blue default accent");
+    bans.push("Cliché LLM persona names (Maya Chen, Elena Rostova, Marcus Vance, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp)");
+    bans.push("Floating '+' photo hotspots, 4-column single-metric KPI strips, and 01-04 indexed capability lists");
   } else {
     bans.push("Floating '+' hotspots over empty sky/background wall or instructional 'Tap any +' helper pills");
     bans.push("4-column single-metric stat strips and 01-04 indexed feature rows");
@@ -163,6 +168,7 @@ const STYLE_ID_ALIASES: Record<string, string> = {
   "machined-studio": "anodized-hardware",
   "startup-minimal": "tactile-minimal",
   "minimal-tactile": "tactile-minimal",
+  "dark-minimal": "obsidian-minimal",
 };
 
 export function getStyleById(styleId: string): DesignStyle | undefined {

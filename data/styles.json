@@ -2,44 +2,44 @@
   {
     "id": "tactile-minimal",
     "name": "Tactile Minimal",
-    "tagline": "OKLCH-tinted airy neutral canvas, soft 22px squircle containers, specular 3D pill buttons, frosted glass depth, and an obsidian contrast stage.",
-    "domains": ["startup", "saas", "app", "productivity", "ai", "consumer", "fintech", "product", "b2b", "indie"],
+    "tagline": "Warm ivory-and-carbon monochrome startup craft, soft 22px squircle frames, obsidian specular pill CTAs, and unified single-polarity tonal depth.",
+    "domains": ["startup", "saas", "app", "workspace", "productivity", "ai", "consumer", "fintech", "product", "b2b", "indie"],
     "tones": ["minimal", "tactile", "modern", "soft", "startup", "clean", "friendly", "light"],
     "mode": "light",
     "palette": {
-      "bg": "#F8F9FB",
+      "bg": "#FAF9F6",
       "surface": "#FFFFFF",
-      "surfaceAlt": "#EFF2F7",
-      "text": "#0F131A",
-      "textMuted": "#556070",
-      "border": "#E2E7F0",
-      "accent": "#2563EB",
-      "accentText": "#FFFFFF",
+      "surfaceAlt": "#F1EFEA",
+      "text": "#111214",
+      "textMuted": "#5A5E66",
+      "border": "#E5E2DA",
+      "accent": "#111214",
+      "accentText": "#FAF9F6",
       "danger": "#DC2626",
-      "success": "#16A34A"
+      "success": "#10B981"
     },
     "contrastBand": {
-      "bg": "#0D1117",
-      "surface": "#151B24",
-      "ink": "#F4F7FB",
-      "muted": "#95A2B8",
-      "border": "#253041",
-      "rule": "Anchor the live interactive product console or focal stage inside this deep obsidian frosted band so the airy neutral canvas has unmistakable tonal contrast."
+      "bg": "#F1EFEA",
+      "surface": "#FFFFFF",
+      "ink": "#111214",
+      "muted": "#5A5E66",
+      "border": "#E2DFD7",
+      "rule": "Keep ONE unified calm light polarity across the hero and full-width product stage (Attio/Amie/Stripe caliber); separate bands through subtle warm-stone tonal elevation instead of abruptly slicing into a pitch-black box."
     },
     "tactileButton": {
       "shape": "pill",
       "iconSpec": "16px Lucide/Phosphor icon (stroke-width: 1.75), optically aligned with gap: 8px.",
-      "hoverCss": "transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 2px 4px rgba(15, 19, 26, 0.14), 0 10px 24px rgba(37, 99, 235, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 2px 4px rgba(17, 18, 20, 0.16), 0 10px 24px rgba(17, 18, 20, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.24);",
       "pressScale": "0.97",
-      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #3575FF 0%, #2563EB 100%); box-shadow: 0 1px 2px rgba(15, 19, 26, 0.14), 0 6px 16px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.26); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
-      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.80); backdrop-filter: blur(12px); border: 1px solid rgba(15, 19, 26, 0.10); box-shadow: 0 1px 2px rgba(15, 19, 26, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #24262B 0%, #111214 100%); box-shadow: 0 1px 2px rgba(17, 18, 20, 0.18), 0 6px 16px rgba(17, 18, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.20); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); border: 1px solid rgba(17, 18, 20, 0.10); box-shadow: 0 1px 2px rgba(17, 18, 20, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.90); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
     },
     "surfaceCraft": {
-      "ambientGlow": "radial-gradient(60% 48% at 50% 0%, rgba(37, 99, 235, 0.10), transparent 72%)",
-      "glassPanelCss": "background: rgba(255, 255, 255, 0.74); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.58); box-shadow: 0 12px 32px rgba(15, 19, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);",
-      "tonalElevation": "Separate sections via soft OKLCH tonal steps (#F8F9FB -> #FFFFFF -> #EFF2F7 -> #0D1117) and soft ambient shadow rather than heavy 1px grid lines.",
-      "concentricRadiusRule": "Outer container radius = inner control radius + container padding (e.g. 22px card with 10px padding -> 12px inner panel; 16px segmented track -> 12px active pill with 4px padding).",
-      "oklchNote": "Canvas oklch(0.98 0.004 255), surface-alt oklch(0.95 0.008 255), ink oklch(0.18 0.015 260) — subtly cool-tinted neutral harmony."
+      "ambientGlow": "radial-gradient(58% 44% at 50% 0%, rgba(17, 18, 20, 0.06), transparent 72%)",
+      "glassPanelCss": "background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(17, 18, 20, 0.08); box-shadow: 0 18px 44px rgba(17, 18, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);",
+      "tonalElevation": "Separate sections via unified warm alabaster steps (#FAF9F6 -> #FFFFFF -> #F1EFEA) and crisp ambient shadow—never paste a stark black widget box onto a white hero.",
+      "concentricRadiusRule": "Outer container radius = inner control radius + container padding (e.g. 22px full-width app frame with 8px padding -> 14px inner workspace; 16px segmented track -> 12px active pill).",
+      "oklchNote": "Warm alabaster oklch(0.985 0.004 85), tonal stone oklch(0.955 0.006 85), carbon ink oklch(0.18 0.005 260) — refined monochrome clarity with zero default Tailwind blue."
     },
     "motionSignature": {
       "activePillCss": "Sliding active-pill indicator inside segmented tabs using transform + 220ms cubic-bezier(0.22, 1, 0.36, 1).",
@@ -64,7 +64,7 @@
     "spacing": {
       "baseUnit": "8px",
       "sectionY": "104px",
-      "containerMax": "1240px"
+      "containerMax": "1200px"
     },
     "motion": {
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -73,15 +73,100 @@
       "philosophy": "Effortless, tactile micro-motion: sliding active pills, specular hover lift, 0.97 press compression, and gentle <= 450ms staggered reveals."
     },
     "antiPatterns": [
-      "No harsh 0px-2px boxy buttons, heavy black borders, or flat zero-elevation CTA rectangles",
-      "No purple/pink neon gradients, glowing orbs, or cluttered 3-card icon boilerplate",
-      "No 4-column stat strips, 01-04 indexed lists, dot-chained mono eyebrows, or LLM brochure slogans",
-      "No broken concentric radii (inner corners larger than parent container) or duplicate hero imagery"
+      "No generic Tailwind #2563EB blue default or stark white hero with a pasted black side-card",
+      "No cramped hand-coded miniature inline SVG flowcharts/node diagrams in the hero",
+      "No harsh 0px-2px boxy buttons, purple/pink neon gradients, 4-column stat strips, or 01-04 indexed lists",
+      "No cliché LLM persona names (Maya Chen, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp) or broken concentric radii"
     ],
     "signatureDetails": [
-      "Airy OKLCH-tinted #F8F9FB canvas with subtle 10% ambient cobalt light wash and soft tonal elevation",
-      "Tactile 3D specular pill CTAs (top 1px inner highlight, layered soft shadow, 16px Lucide icon, 0.97 press detent)",
-      "Concentric 22px squircle containers paired with a frosted obsidian (#0D1117) interactive showcase stage"
+      "Unified warm alabaster (#FAF9F6 -> #FFFFFF -> #F1EFEA) canvas framing a full-width 1160px interactive HTML/CSS product stage",
+      "Monochrome specular carbon pill CTAs with crisp silver top inner highlight, 16px Lucide icon, and 0.97 press detent",
+      "Optional single disciplined brand accent (e.g. #5E6AD2 indigo-slate, #EA580C ember, or #10B981 emerald) only when brand identity calls for color"
+    ]
+  },
+  {
+    "id": "obsidian-minimal",
+    "name": "Obsidian Minimal",
+    "tagline": "Unified atmospheric dark graphite canvas, full-width luminous HTML app stage, frosted specular borders, and restrained indigo-slate precision (Linear/Raycast/Cursor caliber).",
+    "domains": ["ai", "saas", "startup", "workspace", "copilot", "productivity", "app", "developer-tools", "b2b"],
+    "tones": ["dark", "minimal", "modern", "atmospheric", "clean", "startup"],
+    "mode": "dark",
+    "palette": {
+      "bg": "#090A0D",
+      "surface": "#111318",
+      "surfaceAlt": "#171A21",
+      "text": "#F4F5F7",
+      "textMuted": "#8E95A2",
+      "border": "#232732",
+      "accent": "#5E6AD2",
+      "accentText": "#FFFFFF",
+      "danger": "#F87171",
+      "success": "#10B981"
+    },
+    "contrastBand": {
+      "bg": "#111318",
+      "surface": "#171A21",
+      "ink": "#F4F5F7",
+      "muted": "#8E95A2",
+      "border": "#262B38",
+      "rule": "Maintain ONE unified atmospheric obsidian polarity across the hero and full-width interactive product stage—step surfaces softly via subtle graphite luminance and top specular lips rather than harsh polarity cuts."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px Lucide/Phosphor icon (stroke-width: 1.75), optically aligned with gap: 8px.",
+      "hoverCss": "transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48), 0 10px 26px rgba(94, 106, 210, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #6F7BE0 0%, #5E6AD2 100%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(94, 106, 210, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(60% 42% at 50% 0%, rgba(94, 106, 210, 0.14), transparent 70%)",
+      "glassPanelCss": "background: rgba(17, 19, 24, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);",
+      "tonalElevation": "Layer deep obsidian (#090A0D -> #111318 -> #171A21) with crisp 1px top specular highlights and one restrained ambient radial backlight behind the full-width app window.",
+      "concentricRadiusRule": "Pair 22px outer app window corners with 14px inner panes and 9999px segmented pills (outer = inner + padding).",
+      "oklchNote": "Deep obsidian oklch(0.14 0.008 265), elevated graphite oklch(0.18 0.01 265), ivory ink oklch(0.965 0.004 265)."
+    },
+    "motionSignature": {
+      "activePillCss": "Fluid sliding pill switcher inside dark segmented controls (220ms cubic-bezier(0.22, 1, 0.36, 1)).",
+      "staggerEntranceCss": "360ms upward settle (translateY(12px) -> 0) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
+    },
+    "typography": {
+      "displayFont": "Plus Jakarta Sans",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.035em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    },
+    "radii": {
+      "sm": "10px",
+      "md": "16px",
+      "lg": "22px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "104px",
+      "containerMax": "1200px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Fluid, low-glare studio motion with crisp interactive app transitions and zero effect circus."
+    },
+    "antiPatterns": [
+      "No generic Tailwind #2563EB blue, neon purple/pink rainbow glows, or harsh white-to-black polarity jumps",
+      "No miniature hand-coded inline SVG flowcharts inside cramped side cards",
+      "No cliché LLM persona names (Maya Chen, Sarah Jenkins, Alex Rivera, Northstar Logistics, Acme Corp)",
+      "No 4-column stat strips, 01-04 indexed lists, or placebo buttons"
+    ],
+    "signatureDetails": [
+      "Unified #090A0D -> #111318 atmospheric obsidian world with one subtle radial backlight behind the full-width app window",
+      "Full-width 1160px interactive HTML/CSS application stage with >= 12px legible product UI and concentric 22px frame",
+      "Tactile specular indigo-slate (#5E6AD2) or monochrome ivory pills with 0.97 press detent"
     ]
   },
   {
