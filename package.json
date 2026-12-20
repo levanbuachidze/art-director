@@ -1,6 +1,6 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Domain-adaptive tactile design systems, drop-in TSX craft primitives, live URL token extraction, anti-cliche layout archetypes, and Playwright visual + functional UX auditing for coding agents.",
   "type": "module",
   "main": "dist/index.js",
