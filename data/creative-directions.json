@@ -1,0 +1,359 @@
+{
+  "visualDirections": [
+    {
+      "id": "dev-infra-artifacts",
+      "domain": "dev-infra",
+      "mediumName": "Real Domain Artifacts & Interactive Mechanics",
+      "summary": "Show what the software actually replaces or runs: a live Old-Way vs New-Way interactive config/CLI diff, authentic terminal or topology typography, or real product UI mechanics inside crisp architectural framing.",
+      "authenticVisuals": [
+        "Interactive Old-Way vs New-Way diff (e.g. 40 lines of brittle Dockerfile/systemd/cron glue vs a real 4-line config with live mode switching)",
+        "Real runnable CLI snippet, live protocol trace, or interactive latency/region simulator with deterministic state updates",
+        "Architectural Swiss grid diagram or high-craft vector topology (>= 180x120, >= 12px legible text) paired with a subtle ambient <LivingAtmosphereCanvas />",
+        "Authentic brand ecosystem SVGs (GitHub, Docker, Discord, Telegram, Slack, Node.js, Go, Rust, Python, Postgres) instead of bare text pills"
+      ],
+      "bannedGeneric3DRenders": [
+        "Floating translucent glass cubes or glossy prisms on pure black",
+        "Abstract dark server monoliths, monolithic slabs, or glowing titanium pucks",
+        "Generic swirling neon energy rings, abstract crystalline shapes, or stock AI 3D renders with faint rectangular dark seam edges",
+        "Fake coded log-box dashboards pretending to stream synthetic commits ('commit 8a4f2c1', 'Live in 1.8s (0ms dropped)', 'Supervisor armed')"
+      ],
+      "seamAndBlendingRule": "Every visual artifact must belong to the page's exact surface material and canvas tone; never paste rectangular dark stock renders whose background edges clash against the page surface.",
+      "keywords": [
+        "developer", "devtools", "infra", "infrastructure", "hosting", "cloud", "bot", "bots",
+        "runtime", "container", "containers", "deploy", "deployment", "cli", "sdk", "api",
+        "database", "db", "queue", "worker", "workers", "edge", "compute", "server", "servers",
+        "devops", "kubernetes", "docker", "telemetry", "monitoring", "observability", "security",
+        "git", "ci", "webhook", "webhooks", "backend", "systems", "open-source", "mcp"
+      ]
+    },
+    {
+      "id": "editorial-ai-materiality",
+      "domain": "editorial-ai",
+      "mediumName": "Editorial Typography, Paper/Ink Materiality & Real Document Artifacts",
+      "summary": "Lead with oversized expressive serif or grotesque typography, tactile paper or warm charcoal materiality, annotated real document spreads, inline citation margins, and honest data essays.",
+      "authenticVisuals": [
+        "Annotated real document spread showing highlighted source passages linked to margin citations or version diffs",
+        "Oversized editorial serif/grotesque typographic specimen with deliberate asymmetry and generous negative space",
+        "Photographic print/paper materiality or high-contrast documentary photography grounded in real notebooks, archives, or reading workflows",
+        "Crisp inline data essays or interactive corpus filters with readable >= 13px prose"
+      ],
+      "bannedGeneric3DRenders": [
+        "Glowing neural brains, purple/cyan floating AI orbs, or abstract particle spheres",
+        "Floating glass cubes, crystal lattices, or glossy futuristic dark monoliths",
+        "Generic dark-mode chatbot mockups reciting synthetic assistant dialogue",
+        "Stock AI 3D illustrations that could be swapped onto any unrelated startup without anyone noticing"
+      ],
+      "seamAndBlendingRule": "Use clean archival margins, crisp paper/charcoal surface transitions, and unobstructed typographic hierarchy rather than pasted dark cards floating over stark white.",
+      "keywords": [
+        "ai", "research", "knowledge", "editorial", "publishing", "writing", "notes", "docs",
+        "documentation", "corpus", "synthesis", "citation", "citations", "reading", "archive",
+        "journal", "magazine", "newsletter", "media", "essay", "search", "rag", "llm",
+        "model", "lab", "science", "academic", "legal", "brief", "copilot", "workspace"
+      ]
+    },
+    {
+      "id": "consumer-hardware-context",
+      "domain": "consumer-hardware",
+      "mediumName": "Art-Directed Photography, Physical Materiality & Real Human/Object Context",
+      "summary": "Ground the brand in authentic art-directed photography, real physical materials, tactile finishes, and believable architectural or human environments rather than sterile floating 3D plastic renders.",
+      "authenticVisuals": [
+        "Art-directed high-resolution photography showing real physical craft, natural daylight, shadow depth, and human/spatial scale",
+        "Distinct macro material detail shots (anodized aluminum, linen weave, stone grain, timber joinery) unique to each section",
+        "Interactive finish, scale, or lighting study swapping genuinely different photographs or real .glb/.gltf models",
+        "Editorial lookbook or studio monograph pacing with unobstructed visual breathing room"
+      ],
+      "bannedGeneric3DRenders": [
+        "Sterile floating plastic 3D renders on empty black or gradient backdrops",
+        "Toy procedural Three.js trees, buildings, furniture, or hardware assembled from primitive boxes and spheres",
+        "Abstract glossy pucks, floating glass cubes, or generic AI stock imagery unrelated to the physical object",
+        "Reusing the exact same hero photograph inside lower cards or carousels"
+      ],
+      "seamAndBlendingRule": "Bleed photography intentionally to frame edges with clean concentric corners or full-bleed bands; never stack 3+ floating pills or clumsy '+' dots over the subject.",
+      "keywords": [
+        "hardware", "audio", "acoustic", "monitor", "speaker", "camera", "watch", "synth",
+        "consumer", "commerce", "ecommerce", "retail", "store", "shop", "brand", "studio",
+        "agency", "portfolio", "architecture", "interior", "hospitality", "hotel", "restaurant",
+        "food", "coffee", "wellness", "fashion", "lifestyle", "travel", "craft", "design",
+        "product", "industrial", "automotive", "robotics", "garden", "courtyard", "furniture"
+      ]
+    },
+    {
+      "id": "fintech-ops-ledger",
+      "domain": "fintech-ops",
+      "mediumName": "Precision Ledger Typography, Interactive Calculators & Real Economic Proof",
+      "summary": "Prove economic value directly through tabular ledger typography, live cost/yield/settlement calculators, interactive scenario sliders, and real accounting mechanics instead of vague feature cards.",
+      "authenticVisuals": [
+        "Live interactive cost, yield, fee, or volume calculator with responsive sliders updating real tabular figures inline",
+        "Precision multi-currency settlement ledger or audit trail showing exact reconciliation line items in tabular monospace numerals",
+        "Crisp restrained 1-to-2-hue comparison chart (SVG or Canvas >= 180x120) illustrating real threshold caps or basis-point savings",
+        "Clean editorial comparison matrix contrasting legacy clearing/billing overhead against the product's actual settlement flow"
+      ],
+      "bannedGeneric3DRenders": [
+        "Floating 3D glass credit cards, glowing metallic coins, or abstract crypto cubes",
+        "Generic dark monoliths, purple gradient wave cards, or decorative sparkline illustrations with fake numbers",
+        "Static placeholder metric strips ('$680k ARR', 'Spec 412', 'Maya Chen / Northstar Logistics')",
+        "Abstract AI stock art with zero connection to financial math or operational reality"
+      ],
+      "seamAndBlendingRule": "Anchor calculators and ledgers cleanly in warm archival paper or architectural stone surfaces with crisp hairline alignment and tabular-nums discipline.",
+      "keywords": [
+        "fintech", "finance", "treasury", "banking", "bank", "payments", "payment", "billing",
+        "ledger", "accounting", "payroll", "tax", "invoice", "invoicing", "invoiced", "metering",
+        "spend", "budget", "yield", "settlement", "fx", "clearing", "compliance", "audit",
+        "operations", "ops", "b2b", "enterprise", "logistics", "supply", "erp", "procurement",
+        "insurance", "underwriting", "analytics", "revenue", "pricing", "saas"
+      ]
+    }
+  ],
+  "copyVoices": [
+    {
+      "id": "blunt-systems-engineer",
+      "domain": "dev-infra",
+      "voiceArchetype": "Blunt Systems Engineer",
+      "summary": "Direct, unsentimental, and mechanically specific. Names the real failure mode being eliminated, gives exact constraints and latencies, and respects an engineer's intelligence.",
+      "headlineCadenceRule": "NEVER end every section headline with a period. Mix direct unpunctuated statements ('One binary, zero YAML glue'), sharp questions ('Still babysitting systemd restarts?'), and concrete specs ('Cold boot under 180ms on NVMe').",
+      "specificityRule": "Replace 3-word feature slogans ('Zero cold starts', 'Instant deploys') and fake commit telemetry ('commit 8a4f2c1', '0ms dropped') with real mechanics: show the exact old workflow being replaced alongside the real command or config.",
+      "exampleGoodHeadlines": [
+        "Keep long-lived workers online without babysitting systemd",
+        "Why container platforms still fail stateful bots",
+        "Four lines of TOML replace your deploy pipeline",
+        "Predictable flat compute, metered per active process"
+      ],
+      "bannedPhrases": [
+        "No surprise bills",
+        "Built to keep",
+        "Everything you need to",
+        "Start building today",
+        "Scale effortlessly",
+        "Zero friction",
+        "Always-on cloud for production bots.",
+        "Zero cold starts",
+        "Instant deploys",
+        "commit 8a4f2c1",
+        "Supervisor armed"
+      ],
+      "keywords": ["developer", "infra", "hosting", "cloud", "bot", "runtime", "cli", "api", "database", "systems", "devtools", "security", "backend"]
+    },
+    {
+      "id": "dry-swiss-editorial",
+      "domain": "editorial-ai",
+      "voiceArchetype": "Dry Swiss Editorial",
+      "summary": "Calm, literate, and restrained like an independent press or monograph. Lets exact evidence, primary sources, and architectural clarity speak without startup hype.",
+      "headlineCadenceRule": "Break repetitive 2-line period-ending cadence. Alternate declarative essays ('Every claim traced back to page and line'), quiet index headings ('Corpus indexing'), and incisive contrasts ('Summary without provenance is guesswork').",
+      "specificityRule": "Name real artifacts, reading mechanics, and verification limits instead of poetic filler ('shaped by', 'quiet light', 'reimagine').",
+      "exampleGoodHeadlines": [
+        "Primary sources stay pinned beside every generated note",
+        "What breaks when research teams rely on chat transcripts",
+        "Inline provenance across PDFs, field audio, and lab logs",
+        "Archival search built for multi-year corpora"
+      ],
+      "bannedPhrases": [
+        "No surprise bills",
+        "Built to keep",
+        "Everything you need to",
+        "Start building today",
+        "Scale effortlessly",
+        "Zero friction",
+        "Shaped by quiet light",
+        "Reimagine your workflow",
+        "Unlock your knowledge"
+      ],
+      "keywords": ["ai", "research", "editorial", "publishing", "knowledge", "notes", "docs", "archive", "media", "writing", "legal", "science"]
+    },
+    {
+      "id": "warm-craft-founder",
+      "domain": "consumer-hardware",
+      "voiceArchetype": "Warm Craft Founder",
+      "summary": "Human, tactile, and grounded in physical materials, dimensions, and lived experience. Speaks like the person who actually milled the enclosure or designed the room.",
+      "headlineCadenceRule": "Avoid mechanical period-ending slogans on every band. Combine understated titles ('Milled 6061 aluminum enclosure'), direct material facts ('Calibrated pair by pair in Copenhagen'), and warm conversational turns ('Hear the room without cabinet resonance').",
+      "specificityRule": "Cite real materials, tolerances, provenance, and honest trade-offs instead of antithetical brochure slogans ('Two instruments. One reference plane.').",
+      "exampleGoodHeadlines": [
+        "Nearfield mastering monitors milled from solid 6061 billet",
+        "Why cast enclosures ring at 320 Hz",
+        "Limestone courtyards planted for four-season drainage",
+        "Small-batch allocation, calibrated before crating"
+      ],
+      "bannedPhrases": [
+        "No surprise bills",
+        "Built to keep",
+        "Everything you need to",
+        "Start building today",
+        "Scale effortlessly",
+        "Zero friction",
+        "Two instruments. One reference plane.",
+        "Crafted for those who",
+        "Where design meets"
+      ],
+      "keywords": ["hardware", "audio", "studio", "architecture", "consumer", "commerce", "hospitality", "craft", "design", "fashion", "wellness", "food"]
+    },
+    {
+      "id": "sharp-financial-analyst",
+      "domain": "fintech-ops",
+      "voiceArchetype": "Sharp Financial Analyst",
+      "summary": "Exact, calm, and economically transparent. Leads with verifiable math, settlement timing, reconciliation guarantees, and real unit costs.",
+      "headlineCadenceRule": "Never stamp uniform period-ending slogans across every section. Mix sharp thesis lines ('Reconcile multi-currency sweeps to the cent'), numeric questions ('How much yield sits idle in operating accounts?'), and direct table headers ('Fee schedule & clearing windows').",
+      "specificityRule": "Show real numbers, basis points, cutoff times, and Old-Way vs New-Way settlement friction instead of vague promises ('No surprise bills', 'Zero friction').",
+      "exampleGoodHeadlines": [
+        "Automated multi-currency sweeps with same-day ledger parity",
+        "What delayed settlement actually costs at $50M annual volume",
+        "Per-tenant spend caps enforced before overages post",
+        "Transparent fee ledger"
+      ],
+      "bannedPhrases": [
+        "No surprise bills",
+        "Built to keep",
+        "Everything you need to",
+        "Start building today",
+        "Scale effortlessly",
+        "Zero friction",
+        "Maya Chen",
+        "Northstar Logistics",
+        "Acme Corp"
+      ],
+      "keywords": ["fintech", "treasury", "finance", "banking", "payments", "billing", "ledger", "accounting", "metering", "ops", "b2b", "enterprise", "pricing"]
+    }
+  ],
+  "narrativeArcs": [
+    {
+      "id": "interactive-proof-first",
+      "name": "Interactive Proof First (Old-Way vs New-Way Playground)",
+      "summary": "Open immediately with a concise blunt thesis alongside a live interactive config diff, CLI playground, or real scenario comparator, followed by architecture trade-offs and a compact direct commitment block. Zero logo bar, zero 2x2 bento, zero 3-card 'Most popular' pricing grid.",
+      "domains": ["dev-infra", "fintech-ops"],
+      "keywords": ["bot", "bots", "hosting", "cloud", "runtime", "deploy", "cli", "api", "developer", "infra", "calculator", "tool", "playground", "diff", "worker", "container"],
+      "recommendedPolarity": "dark",
+      "recommendedStyleIds": ["warm-charcoal", "architectural-mono", "obsidian-minimal"],
+      "recommendedLayoutId": "visual-cinema-hero",
+      "recommendedTypographyPairing": "Bricolage Grotesque + Inter + JetBrains Mono (or Geist + Geist Mono on light stone)",
+      "sectionSequence": [
+        "Quiet translucent header (wordmark + 3 functional links + 1 crisp CTA)",
+        "Opening asymmetric split: concise thesis left + live interactive Old-Way vs New-Way config/CLI diff right",
+        "Honest engineering mechanics: open 2-column trade-off breakdown with real benchmarks or protocol diagrams (no 2x2 bento, no logo strip)",
+        "Single-screen transparent compute/usage ledger with interactive slider or tier selector (no 3-column 'Most popular' cliché)",
+        "Compact direct install / deploy footer"
+      ],
+      "explicitlyOmittedCliches": [
+        "Customer logo strip under the hero",
+        "2x2 identical feature bento grid",
+        "3-column pricing table with a 'Most popular' badge",
+        "Generic 5-item FAQ accordion at the bottom"
+      ]
+    },
+    {
+      "id": "editorial-manifesto",
+      "name": "Editorial Manifesto (Oversized Type + Problem-Contrast Essay)",
+      "summary": "Lead with monumental editorial typography on warm archival paper, followed by an honest problem-contrast narrative column, one focused interactive proof artifact, a single-screen ledger, and a quiet colophon. Zero logo bar and zero bento grid.",
+      "domains": ["editorial-ai"],
+      "keywords": ["ai", "research", "knowledge", "editorial", "publishing", "writing", "manifesto", "essay", "notes", "corpus", "synthesis", "citation", "journal", "archive"],
+      "recommendedPolarity": "light",
+      "recommendedStyleIds": ["swiss-editorial", "paper-atelier", "tactile-minimal"],
+      "recommendedLayoutId": "editorial-poster",
+      "recommendedTypographyPairing": "Instrument Serif + Inter + IBM Plex Mono (or Newsreader + Plus Jakarta Sans + IBM Plex Mono)",
+      "sectionSequence": [
+        "Quiet hairline header (standalone serif/sans wordmark + 3 links + 1 CTA)",
+        "Monumental typographic hero on warm paper (#F7F5F0) stating the product thesis clearly",
+        "Asymmetric problem-contrast essay column explaining why existing tools fail (no logo bar, no bento grid)",
+        "One interactive annotated document or live proof artifact framed in warm charcoal or crisp paper",
+        "Single-screen transparent membership/usage ledger + compact editorial colophon"
+      ],
+      "explicitlyOmittedCliches": [
+        "Logo bar under hero",
+        "2x2 or 3-column SaaS feature bento grid",
+        "3-column pricing cards with 'Most popular' badge",
+        "Boilerplate FAQ accordion"
+      ]
+    },
+    {
+      "id": "split-sticky-narrative",
+      "name": "Split Sticky Narrative (Pinned Left Rail + Scrolling Proof Sequence)",
+      "summary": "Anchor a calm sticky narrative and chapter rail on the left while the right column steps through concrete product proofs, live diffs, and domain visuals in editorial essay cadence (Stripe/Raycast magazine feel). Zero 2x2 bento.",
+      "domains": ["dev-infra", "editorial-ai", "fintech-ops"],
+      "keywords": ["workflow", "workspace", "narrative", "walkthrough", "platform", "copilot", "agent", "docs", "architecture", "system", "product", "essay", "story", "triage"],
+      "recommendedPolarity": "light",
+      "recommendedStyleIds": ["architectural-mono", "warm-charcoal", "tactile-minimal"],
+      "recommendedLayoutId": "editorial-media-split",
+      "recommendedTypographyPairing": "Geist + Geist Mono (or Bricolage Grotesque + Inter + JetBrains Mono)",
+      "sectionSequence": [
+        "Minimal translucent header with wordmark, 3 anchors, and primary CTA",
+        "Compact editorial opening introducing the real workflow bottleneck",
+        "Sticky 4-col narrative index left paired with 8-col scrolling sequence of 3 distinct visual/interactive product proofs right (zero 2x2 bento)",
+        "Focused single-band technical guarantees or interactive sandbox",
+        "Direct closing action + quiet colophon"
+      ],
+      "explicitlyOmittedCliches": [
+        "2-col generic hero followed by logo strip",
+        "2x2 identical boxed bento cards",
+        "3-column 'Most popular' pricing table",
+        "Filler 5-item FAQ accordion"
+      ]
+    },
+    {
+      "id": "swiss-catalog-index",
+      "name": "Swiss Catalog Index (Light Editorial Ledger + Interactive Calculator)",
+      "summary": "Crisp light-mode archival grid featuring a typographic catalog index, concrete interactive cost/yield calculator or specification table, and tactile hairline rows. Zero dark-mode clichés, zero bento cards.",
+      "domains": ["fintech-ops"],
+      "keywords": ["fintech", "treasury", "ledger", "finance", "banking", "payments", "billing", "metering", "accounting", "catalog", "spec", "index", "operations", "b2b", "compliance", "logistics"],
+      "recommendedPolarity": "light",
+      "recommendedStyleIds": ["paper-atelier", "swiss-editorial", "architectural-mono"],
+      "recommendedLayoutId": "editorial-media-split",
+      "recommendedTypographyPairing": "Newsreader + Plus Jakarta Sans + IBM Plex Mono (or Geist + Geist Mono)",
+      "sectionSequence": [
+        "Clean archival header with standalone wordmark, 3 navigation anchors, and carbon/forest pill CTA",
+        "Asymmetric editorial opening pairing Newsreader display thesis with a live interactive economic calculator or settlement ledger",
+        "Structured Swiss catalog ledger with crisp tabular rows, concrete clearing specs, and tactile interactive filters",
+        "Single-band transparent fee schedule (no 3-column 'Most popular' SaaS cards)",
+        "Quiet institutional colophon"
+      ],
+      "explicitlyOmittedCliches": [
+        "Dark-mode neon/obsidian tech cliché",
+        "2x2 glossy feature bento grid",
+        "3-column 'Most popular' pricing matrix",
+        "Generic 5-item FAQ accordion"
+      ]
+    },
+    {
+      "id": "cinema-editorial-craft",
+      "name": "Cinema Editorial Craft (Full-Bleed Photography + Asymmetric Visual Essays)",
+      "summary": "Lead with authentic art-directed photography or subtle living atmosphere paired with understated monumental typography, followed by asymmetric visual essays using unique photography per band and a minimalist closing commitment.",
+      "domains": ["consumer-hardware"],
+      "keywords": ["studio", "editorial", "hardware", "audio", "architecture", "hospitality", "consumer", "luxury", "craft", "design", "portfolio", "brand", "agency", "commerce", "gallery", "film", "camera"],
+      "recommendedPolarity": "light",
+      "recommendedStyleIds": ["organic-studio", "hardware-manual", "anodized-hardware", "nocturne-luxury"],
+      "recommendedLayoutId": "hardware-cinema",
+      "recommendedTypographyPairing": "Space Grotesk + DM Sans + JetBrains Mono (hardware) or Instrument Serif + Inter + IBM Plex Mono (studio)",
+      "sectionSequence": [
+        "Translucent adaptive header with standalone wordmark and mobile drawer trigger",
+        "Full-bleed art-directed photography or material stage (>= 75% viewport) with balanced display lockup and single crisp CTA",
+        "Asymmetric visual essay band with unique macro/environment photography and concise grounded material facts",
+        "Interactive finish, specification, or commission selector inside a contrasting tonal band",
+        "Minimalist closing allocation / inquiry band + compact footer"
+      ],
+      "explicitlyOmittedCliches": [
+        "50/50 boxy SaaS wireframe split",
+        "Logo bar + 2x2 bento + 3-col 'Most popular' pricing + FAQ stack",
+        "Generic AI 3D stock renders or reused hero photography",
+        "Off-domain Google Reviews or floating '+' photo clutter"
+      ]
+    }
+  ],
+  "sharedBannedVisualCliches": [
+    "Floating glass cubes, translucent prisms, or glossy crystalline shapes on black",
+    "Abstract dark server monoliths or glowing titanium pucks that could belong to any startup",
+    "Generic AI neon brains, swirling orbs, or rectangular stock renders showing dark seam edges",
+    "Text-only fake monospace log boxes reciting synthetic commits ('commit 8a4f2c1', '0ms dropped', 'Supervisor armed')"
+  ],
+  "sharedAntiTemplateLaws": [
+    "NEVER default to the 6-section AI SaaS skeleton (Header -> 2-col Hero -> Logo Bar -> 2x2 Bento -> 3-col Pricing with 'Most popular' -> 5-item FAQ -> Footer).",
+    "NEVER end every section headline with a period in the same 2-line cadence; vary structure across sections (statement, contrast, question, concrete spec).",
+    "NEVER default every tech/AI/SaaS query to pitch-black #090A0D + Plus Jakarta Sans + DM Sans; pick from the 6 curated studio typography pairings and consider warm archival paper (#F7F5F0), cool architectural stone (#F4F5F7), or warm charcoal (#111110).",
+    "Cap display letter-spacing at -0.02em to -0.025em and add word-spacing: 0.02em on tight display fonts so adjacent headline words never crush together.",
+    "Never use em-dashes, en-dashes, synthetic placeholder personas (Maya Chen, Northstar Logistics), or boilerplate SaaS copy ('No surprise bills', 'Built to keep', 'Everything you need to', 'Start building today', 'Scale effortlessly', 'Zero friction')."
+  ],
+  "rejectionQuestions": [
+    "1. Swap Test: If I replaced the company name on every hero image and headline, would anyone notice it belonged to a different product?",
+    "2. Skeleton Check: Does this page follow the predictable 6-section AI SaaS template (Hero -> Logo Bar -> 2x2 Bento -> 3-col 'Most popular' Pricing -> FAQ -> Footer)?",
+    "3. Visual Authenticity: Are there any meaningless abstract AI 3D stock renders (floating glass cubes, dark monoliths, glowing pucks) or visible dark rectangular seam edges?",
+    "4. Headline Cadence: Do 3+ section headlines end in periods with the same robotic 3-to-8-word slogan rhythm, or rely on boilerplate lines like 'No surprise bills' / 'Built to keep'?",
+    "5. Typography & Polarity: Did I default lazily to pitch-black #090A0D + Plus Jakarta Sans, or crush display words with < -0.03em letter-spacing?",
+    "6. Real Proof & Brand Craft: Does the hero show a real domain artifact (live config diff, interactive calculator, annotated document, or authentic photography) and real brand ecosystem SVGs instead of gray pills?",
+    "7. Mobile & Functional Reality: On 390x844 mobile and 1440x900 desktop, is the hero visual visible immediately, does every button/tab/modal/Escape key genuinely work, and is keyboard focus clearly visible?"
+  ]
+}

@@ -28,6 +28,7 @@ export interface StyleTypography {
   monoFont: string;
   displayWeight: string;
   trackingDisplay: string;
+  wordSpacingDisplay?: string;
   scaleRatio: number;
   googleFontsUrl: string;
 }
@@ -262,6 +263,78 @@ export interface GetCraftKitResult {
   mediaBlueprint: CraftMediaBlueprint;
   recipes: CraftKitRecipes;
   craftBudget: CraftBudget;
+}
+
+export type CreativeDomain =
+  | "dev-infra"
+  | "editorial-ai"
+  | "consumer-hardware"
+  | "fintech-ops";
+
+export type NarrativeArcId =
+  | "editorial-manifesto"
+  | "interactive-proof-first"
+  | "split-sticky-narrative"
+  | "swiss-catalog-index"
+  | "cinema-editorial-craft";
+
+export interface CreativeVisualDirection {
+  id: string;
+  domain: CreativeDomain;
+  mediumName: string;
+  summary: string;
+  authenticVisuals: string[];
+  bannedGeneric3DRenders: string[];
+  seamAndBlendingRule: string;
+  keywords: string[];
+}
+
+export interface CreativeCopyDirection {
+  id: string;
+  domain: CreativeDomain;
+  voiceArchetype: string;
+  summary: string;
+  headlineCadenceRule: string;
+  specificityRule: string;
+  exampleGoodHeadlines: string[];
+  bannedPhrases: string[];
+  keywords: string[];
+}
+
+export interface NarrativeArcSpec {
+  id: NarrativeArcId;
+  name: string;
+  summary: string;
+  domains: CreativeDomain[];
+  keywords: string[];
+  recommendedPolarity: ColorMode;
+  recommendedStyleIds: string[];
+  recommendedLayoutId: string;
+  recommendedTypographyPairing: string;
+  sectionSequence: string[];
+  explicitlyOmittedCliches: string[];
+}
+
+export interface GetCreativeBriefInput {
+  query: string;
+  domain?: string;
+  tone?: string;
+  polarity?: ColorMode;
+}
+
+export interface GetCreativeBriefResult {
+  query: string;
+  matchedDomain: CreativeDomain;
+  recommendedPolarity: ColorMode;
+  recommendedStyleIds: string[];
+  recommendedLayoutId: string;
+  recommendedTypographyPairing: string;
+  visualDirection: Omit<CreativeVisualDirection, "keywords">;
+  copyDirection: Omit<CreativeCopyDirection, "keywords">;
+  narrativeArc: Omit<NarrativeArcSpec, "domains" | "keywords">;
+  bannedVisualCliches: string[];
+  antiTemplateLaws: string[];
+  rejectionQuestions: string[];
 }
 
 export interface GetLayoutResult {

@@ -5,13 +5,15 @@ import { z } from "zod";
 import { checkUi } from "./checker.js";
 import { extractStyle } from "./extractor.js";
 import { runInit, type InitTarget } from "./init.js";
-import { getCraftKit, getLayout, pickStyle } from "./picker.js";
+import { getCraftKit, getCreativeBrief, getLayout, pickStyle } from "./picker.js";
 import type { ColorMode, ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
 
 function parseCliArgs(argv: string[]): {
-  mode: "mcp" | "check" | "extract" | "craft-kit" | "init" | "help";
+  mode: "mcp" | "check" | "extract" | "craft-kit" | "brief" | "init" | "help";
   url?: string;
   query?: string;
+  domain?: string;
+  tone?: string;
   polarity?: ColorMode;
   out?: string;
   cleanOut?: string;
@@ -73,6 +75,23 @@ function parseCliArgs(argv: string[]): {
       extractViewport,
       format,
       projectDir: getFlagValue("--dir"),
+      json: argv.includes("--json"),
+      compact: argv.includes("--compact"),
+    };
+  }
+
+  const briefIdx = argv.indexOf("--brief");
+  if (briefIdx !== -1) {
+    const polRaw = getFlagValue("--polarity");
+    const polarity: ColorMode | undefined =
+      polRaw === "dark" ? "dark" : polRaw === "light" ? "light" : undefined;
+
+    return {
+      mode: "brief",
+      query: argv[briefIdx + 1],
+      domain: getFlagValue("--domain"),
+      tone: getFlagValue("--tone"),
+      polarity,
       json: argv.includes("--json"),
       compact: argv.includes("--compact"),
     };
@@ -371,18 +390,104 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
   process.exit(0);
 }
 
+function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
+  if (!args.query || args.query.startsWith("--")) {
+    process.stderr.write(
+      'Usage: art-director --brief "<query>" [--domain <domain>] [--tone <tone>] [--polarity light|dark] [--json] [--compact]\n',
+    );
+    process.exit(2);
+  }
+
+  const result = getCreativeBrief({
+    query: args.query,
+    domain: args.domain,
+    tone: args.tone,
+    polarity: args.polarity,
+  });
+
+  if (args.json) {
+    process.stdout.write(`${serializeJson(result, args.compact)}\n`);
+  } else if (args.compact) {
+    const lines: string[] = [
+      `creative-brief (${result.matchedDomain} | ${result.recommendedPolarity} | arc=${result.narrativeArc.id} | voice=${result.copyDirection.voiceArchetype}): ${result.query}`,
+      `Visual medium: ${result.visualDirection.mediumName}`,
+      `Typography: ${result.recommendedTypographyPairing}`,
+      `Styles: ${result.recommendedStyleIds.join(", ")} | Layout: ${result.recommendedLayoutId}`,
+      `Omitted cliches: ${result.narrativeArc.explicitlyOmittedCliches.join(" ; ")}`,
+    ];
+    process.stdout.write(`${lines.join("\n")}\n`);
+  } else {
+    const lines: string[] = [
+      `art-director Creative Brief`,
+      `Query:       ${result.query}`,
+      `Domain:      ${result.matchedDomain} (${result.recommendedPolarity})`,
+      `Narrative:   ${result.narrativeArc.name} [${result.narrativeArc.id}]`,
+      `Voice:       ${result.copyDirection.voiceArchetype}`,
+      `Visual:      ${result.visualDirection.mediumName}`,
+      `Typography:  ${result.recommendedTypographyPairing}`,
+      `Styles:      ${result.recommendedStyleIds.join(", ")}`,
+      "",
+      `Section Sequence:`,
+      ...result.narrativeArc.sectionSequence.map((s, idx) => `  ${idx + 1}. ${s}`),
+      "",
+      `Banned Generic 3D Renders:`,
+      ...result.bannedVisualCliches.map((b) => `  - ${b}`),
+      "",
+      `Anti-AI Copy Laws:`,
+      `  - ${result.copyDirection.headlineCadenceRule}`,
+      `  - ${result.copyDirection.specificityRule}`,
+    ];
+    process.stdout.write(`${lines.join("\n")}\n`);
+  }
+
+  process.exit(0);
+}
+
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "1.2.0",
+    version: "2.0.0",
   });
+
+  server.registerTool(
+    "get_creative_brief",
+    {
+      title: "Get Holistic Creative, Visual, Copy & Narrative Direction",
+      description:
+        "Call FIRST before pick_style or building UI. Directs the entire site identity: routes to an authentic domain visual medium (banning generic AI 3D stock renders like floating glass cubes, dark monoliths, and glowing pucks), selects an opinionated brand voice archetype with anti-AI copy laws (breaking period-ending headline monotony and boilerplate SaaS phrases), assigns one of 5 anti-template narrative arcs to break the 6-section AI SaaS skeleton, and recommends distinct studio typography and polarity.",
+      inputSchema: {
+        query: z
+          .string()
+          .min(1)
+          .describe("Product name and short description (e.g. 'cloud runtime for Discord and Telegram bots', 'AI research corpus synthesis tool', 'fintech multi-currency treasury ledger')"),
+        domain: z
+          .string()
+          .optional()
+          .describe("Optional industry or category (e.g. hosting, ai-research, fintech, editorial, hardware, studio)"),
+        tone: z
+          .string()
+          .optional()
+          .describe("Optional brand voice or aesthetic tone (e.g. blunt, editorial, warm, analytical, minimal)"),
+        polarity: z
+          .enum(["light", "dark"])
+          .optional()
+          .describe("Optional preferred light or dark polarity (defaults to balanced domain routing)"),
+      },
+    },
+    async ({ query, domain, tone, polarity }) => {
+      const result = getCreativeBrief({ query, domain, tone, polarity });
+      return {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+      };
+    },
+  );
 
   server.registerTool(
     "pick_style",
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic design system (including tactile-minimal light and obsidian-minimal dark with crisp architectural ivory #F4F5F7 primary CTAs, restrained domain accent pools, and machined-graphite #232836 dark segmented tabs), rounded concentric radii, button/surface CSS, domain doNotInclude bans, and stack-aware token output.",
+        "Select a deterministic design system from 12 studio presets across 6 distinct verified Google Fonts pairings (Geist + Geist Mono, Instrument Serif + Inter + IBM Plex Mono, Bricolage Grotesque + Inter + JetBrains Mono, Newsreader + Plus Jakarta Sans + IBM Plex Mono, Space Grotesk + DM Sans + JetBrains Mono, and Plus Jakarta Sans + DM Sans for warm light tactile-minimal), balanced light/stone/warm-charcoal/obsidian polarities, -0.025em max display tracking + word-spacing, crisp ivory/carbon CTAs, and stack-aware token output.",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -494,9 +599,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_ui",
     {
-      title: "Audit Rendered UI Hygiene, Visual Media Richness & Functional UX",
+      title: "Audit Rendered UI Hygiene, Copy/Template Slop, Visual Authenticity & Functional UX",
       description:
-        "Audit a URL or local HTML file in headless Chromium for real visual media presence (catching zero-media coded log-box sites), garish neon CTA fills on dark canvases, functional UX probes (placebo/no-op buttons, dead href='#', Escape modal dismissal, keyboard :focus-visible rings), cramped small-text negative tracking (<= 18px), cookie-cutter lower-page card grid rhythm, concentric radii, unreadable miniature SVG diagrams, shipping metadata/favicon, mobile nav/framing, live :hover physics, smart styleId compliance, and a 5-point visual critique checklist.",
+        "Audit a URL or local HTML file in headless Chromium for holistic AI-slop and UX defects: repetitive period-ending AI headline cadence, boilerplate SaaS phrases ('No surprise bills', 'Built to keep', 'Scale effortlessly'), the predictable 6-section SaaS skeleton (logo strip + 2x2 bento + 3-col 'Most popular' pricing + FAQ), crushed display word-spacing (< -0.032em), real visual media / interactive domain artifact presence, garish neon dark-mode CTAs, live functional UX probes (placebo buttons, dead href='#', Escape modal dismissal, :focus-visible), mobile nav/framing, contrast, and a 7-point Creative Director Rejection Pass.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z
@@ -560,14 +665,22 @@ async function main(): Promise<void> {
   if (args.mode === "help") {
     process.stderr.write(
       [
-        "art-director — Design systems, token extraction, layout blueprints, and Playwright UI auditing",
+        "art-director — Holistic creative, brand, copy, visual & Playwright UX director",
         "",
         "Usage:",
         "  art-director                                  Start MCP server over stdio",
         "  art-director init [options]                   Install SKILL.md and agent workflow pointers",
+        '  art-director --brief "<query>" [options]      Get creative brief (visual medium, copy voice, narrative arc)',
         "  art-director --check <url|file> [options]     Run Playwright UI & UX audit from CLI",
         "  art-director --extract <url|file> [options]   Extract design tokens from a URL or file",
-        '  art-director --craft-kit "<query>" [options]  Get top 3-4 routed UI libraries + micro-primitive recipes',
+        '  art-director --craft-kit "<query>" [options]  Get top 3-4 routed UI libraries + TSX primitives',
+        "",
+        "Options for --brief:",
+        "  --domain <name>    Optional industry or category hint",
+        "  --tone <tone>      Optional voice/aesthetic tone",
+        "  --polarity <mode>  light | dark",
+        "  --json             Output machine-readable JSON",
+        "  --compact          Minimal-token output",
         "",
         "Options for init:",
         "  --target <name>    claude | codex | antigravity | all (default: all)",
@@ -612,6 +725,11 @@ async function main(): Promise<void> {
 
   if (args.mode === "extract") {
     await runCliExtract(args);
+    return;
+  }
+
+  if (args.mode === "brief") {
+    runCliBrief(args);
     return;
   }
 

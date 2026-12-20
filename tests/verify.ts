@@ -18,7 +18,15 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 import { checkUi, clearAuditSession } from "../dist/checker.js";
 import { extractStyle } from "../dist/extractor.js";
-import { getCraftKit, getLayout, getStyleById, loadLayouts, pickStyle } from "../dist/picker.js";
+import {
+  getCraftKit,
+  getCreativeBrief,
+  getLayout,
+  getStyleById,
+  loadLayouts,
+  loadStyles,
+  pickStyle,
+} from "../dist/picker.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -206,7 +214,7 @@ const UNIFIED_HTML_STAGE_PAGE = `<!DOCTYPE html>
     .mob-btn { display: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #E5E2DA; background: #FFFFFF; color: #111214; cursor: pointer; }
     main { max-width: 1160px; margin: 0 auto; padding: 36px 24px 56px; }
     .hero-head { max-width: 680px; margin: 0 auto; text-align: center; }
-    h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
+    h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.025em; word-spacing: 0.02em; text-wrap: balance; }
     .lead { margin: 14px auto 0; max-width: 52ch; color: #5A5E66; }
     .cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #24262B 0%, #111214 100%); color: #FAF9F6; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(17,18,20,0.16), inset 0 1px 0 rgba(255,255,255,0.20); transition: transform 160ms ease, filter 160ms ease; }
     .cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
@@ -274,16 +282,16 @@ const UNIFIED_DARK_STAGE_PAGE = `<!DOCTYPE html>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     a:focus-visible, button:focus-visible { outline: 2px solid #E07A5F; outline-offset: 2px; }
-    body { background: #090A0D; color: #F4F5F7; font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+    body { background: #090A0D; color: #F4F5F7; font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
     header { position: sticky; top: 0; z-index: 20; height: 60px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(9,10,13,0.82); backdrop-filter: blur(14px); border-bottom: 1px solid #232732; }
-    .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; color: #F4F5F7; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+    .brand { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; color: #F4F5F7; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
     nav { display: flex; gap: 20px; align-items: center; }
     nav a { color: #8E95A2; text-decoration: none; font-size: 14px; padding: 6px 4px; }
     button { font-family: inherit; }
     .mob-btn { display: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #232732; background: #111318; color: #F4F5F7; cursor: pointer; }
     main { max-width: 1160px; margin: 0 auto; padding: 36px 24px 56px; }
     .hero-head { max-width: 680px; margin: 0 auto; text-align: center; }
-    h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
+    h1 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.025em; word-spacing: 0.02em; text-wrap: balance; }
     .lead { margin: 14px auto 0; max-width: 52ch; color: #8E95A2; }
     .cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #FFFFFF 0%, #F4F5F7 100%); color: #090A0D; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.85); transition: transform 160ms ease, background-color 160ms ease; }
     .cta:hover { transform: translateY(-1px); background: #FFFFFF; }
@@ -382,6 +390,158 @@ const ZERO_MEDIA_NEON_DARK_PAGE = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const AI_SAAS_CLICHE_V2_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rook: Always-On Cloud Runtime</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%23111214'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Rook: Always-On Cloud Runtime" />
+  <meta property="og:description" content="Template 6-section SaaS skeleton regression fixture." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #F4F5F7; outline-offset: 2px; }
+    body { background: #090A0D; color: #F4F5F7; font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+    header { height: 60px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #232732; }
+    nav { display: flex; gap: 20px; }
+    nav a { color: #8E95A2; text-decoration: none; font-size: 14px; }
+    section { max-width: 1120px; margin: 0 auto; padding: 40px 24px; }
+    h1 { font-size: 56px; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
+    h2 { font-size: 32px; line-height: 1.1; text-wrap: balance; margin-bottom: 16px; }
+    .lead { margin-top: 12px; max-width: 52ch; color: #8E95A2; }
+    .cta { margin-top: 18px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: #F4F5F7; color: #090A0D; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.85); transition: transform 160ms ease, background-color 160ms ease; }
+    .cta:hover { transform: translateY(-1px); background: #FFFFFF; }
+    .logos { display: flex; gap: 28px; align-items: center; border-top: 1px solid #232732; border-bottom: 1px solid #232732; padding: 20px 24px; color: #8E95A2; font-size: 13px; }
+    .bento-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-card { background: #111318; border: 1px solid #232732; border-radius: 18px; padding: 20px; min-height: 120px; }
+    .pricing-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .plan { background: #111318; border: 1px solid #232732; border-radius: 18px; padding: 22px; min-height: 170px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; background: #232836; color: #F4F5F7; font-size: 11px; margin-bottom: 8px; }
+    .faq-band { background: #111318; }
+    details { border-bottom: 1px solid #232732; padding: 14px 0; }
+    summary { cursor: pointer; font-weight: 500; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header><strong>Rook</strong><nav><a href="#bento">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav></header>
+  <main>
+    <section id="hero">
+      <h1>Always-on cloud for production bots.</h1>
+      <p class="lead">Everything you need to run stateful bots with zero friction.</p>
+      <button type="button" class="cta" id="start-btn" onclick="this.textContent='Provisioned'">Deploy bot</button>
+      <canvas width="480" height="160" style="display:block;margin-top:20px;background:#111318;border-radius:16px;"></canvas>
+    </section>
+    <section class="logos" id="logo-strip">
+      <span>Trusted by engineering teams</span>
+      <span>Linear</span><span>Vercel</span><span>Supabase</span><span>Raycast</span>
+    </section>
+    <section id="bento">
+      <h2>Built to keep every worker online.</h2>
+      <div class="bento-2x2">
+        <article class="bento-card"><h3>Zero cold starts</h3><p>Fast edge boot.</p></article>
+        <article class="bento-card"><h3>Instant deploys</h3><p>Push to deploy.</p></article>
+        <article class="bento-card"><h3>Live logs</h3><p>Stream stdout.</p></article>
+        <article class="bento-card"><h3>Native alerts</h3><p>Webhook notifications.</p></article>
+      </div>
+    </section>
+    <section id="pricing">
+      <h2>Flat monthly pricing. No surprise bills.</h2>
+      <div class="pricing-3">
+        <div class="plan"><h3>Hobby</h3><p>$9/mo for side projects.</p></div>
+        <div class="plan"><span class="badge">Most popular</span><h3>Pro</h3><p>$29/mo for production teams.</p></div>
+        <div class="plan"><h3>Enterprise</h3><p>$199/mo dedicated clusters.</p></div>
+      </div>
+    </section>
+    <section id="faq" class="faq-band">
+      <h2>Answers before you deploy today.</h2>
+      <details><summary>How fast are cold starts?</summary><p>Under 150ms.</p></details>
+      <details><summary>Can I bring my Dockerfile?</summary><p>Yes.</p></details>
+      <details><summary>What happens on OOM?</summary><p>Automatic restart.</p></details>
+    </section>
+  </main>
+</body>
+</html>`;
+
+const WARM_CHARCOAL_DIFF_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spool: Declarative Worker Supervisor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%23E56B38'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Spool: Declarative Worker Supervisor" />
+  <meta property="og:description" content="Replace 40 lines of systemd and Docker restart glue with 4 lines of TOML." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #E56B38; outline-offset: 2px; }
+    body { background: #111110; color: #F3F1EC; font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+    header { position: sticky; top: 0; z-index: 20; height: 60px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; background: rgba(17,17,16,0.86); backdrop-filter: blur(14px); border-bottom: 1px solid #2C2A26; }
+    .brand { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; color: #F3F1EC; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+    nav { display: flex; gap: 20px; align-items: center; }
+    nav a { color: #A19E95; text-decoration: none; font-size: 14px; padding: 6px 4px; }
+    button { font-family: inherit; }
+    .mob-btn { display: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #2C2A26; background: #1A1917; color: #F3F1EC; cursor: pointer; }
+    main { max-width: 1180px; margin: 0 auto; padding: 40px 28px 56px; }
+    .split { display: grid; grid-template-columns: 5fr 7fr; gap: 36px; align-items: center; }
+    h1 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 52px; font-weight: 700; line-height: 1.03; letter-spacing: -0.025em; word-spacing: 0.02em; text-wrap: balance; }
+    .lead { margin-top: 14px; max-width: 44ch; color: #A19E95; }
+    .cta { margin-top: 22px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #FAF8F4 0%, #F3F1EC 100%); color: #111110; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.85); transition: transform 160ms ease, background-color 160ms ease; }
+    .cta:hover { transform: translateY(-1px); background: #FFFFFF; }
+    .diff-frame { border-radius: 20px; padding: 8px; background: #1A1917; border: 1px solid #2C2A26; box-shadow: 0 20px 52px rgba(0,0,0,0.45); }
+    .diff-inner { border-radius: 12px; background: #111110; overflow: hidden; }
+    .diff-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #2C2A26; font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; color: #A19E95; }
+    .seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 14px; background: #161513; }
+    .seg button { min-height: 32px; padding: 0 12px; border-radius: 10px; border: none; background: transparent; color: #A19E95; font-size: 12px; cursor: pointer; }
+    .seg button[aria-selected="true"] { background: #2B2925; color: #F3F1EC; font-weight: 600; }
+    pre { padding: 18px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; line-height: 1.65; color: #F3F1EC; overflow-x: auto; }
+    @media (max-width: 768px) {
+      header { padding: 0 16px; }
+      nav { display: none; }
+      .mob-btn { display: inline-flex; align-items: center; justify-content: center; }
+      main { padding: 20px 16px 40px; }
+      .split { grid-template-columns: 1fr; gap: 20px; }
+      .diff-frame { order: -1; }
+      h1 { font-size: 34px; }
+      .seg button { min-height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Spool</a>
+    <nav><a href="#diff">Config Diff</a><a href="#diff">Benchmarks</a><a href="#diff">Pricing</a></nav>
+    <button type="button" class="mob-btn" id="wc-mob" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true')">Menu</button>
+  </header>
+  <main>
+    <section class="split">
+      <div>
+        <h1>Keep stateful bots online without babysitting systemd</h1>
+        <p class="lead">Replace 42 lines of Dockerfile, cron, and webhook restart glue with one four-line worker manifest that survives node drains.</p>
+        <button type="button" class="cta" id="wc-cta" onclick="this.textContent='Copied spool.toml';document.getElementById('diff-code').setAttribute('data-copied','true')">Copy 4-line manifest</button>
+      </div>
+      <div id="diff" class="diff-frame" data-hero-stage data-visual-artifact>
+        <div class="diff-inner">
+          <div class="diff-bar">
+            <span>spool.toml vs legacy systemd</span>
+            <div class="seg" role="tablist">
+              <button type="button" role="tab" aria-selected="true" onclick="this.setAttribute('aria-selected','true');document.getElementById('tab-old').setAttribute('aria-selected','false');document.getElementById('diff-code').textContent='[worker.discord_gateway]\\ncmd = \"node dist/bot.js\"\\nmemory = \"256mb\"\\nrestart = \"on-oom-within-2s\"'">spool.toml (4 lines)</button>
+              <button type="button" id="tab-old" role="tab" aria-selected="false" onclick="this.setAttribute('aria-selected','true');document.getElementById('diff-code').textContent='# Legacy stack (42 lines)\\nFROM node:22-alpine\\nRUN apk add supervisor\\n# + systemd unit, healthcheck, restart script'">Old Way (42 lines)</button>
+            </div>
+          </div>
+          <pre id="diff-code">[worker.discord_gateway]
+cmd = "node dist/bot.js"
+memory = "256mb"
+restart = "on-oom-within-2s"</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>`;
+
 async function startFixtureServer(): Promise<{
   server: Server;
   baseUrl: string;
@@ -419,6 +579,16 @@ async function startFixtureServer(): Promise<{
     if (reqPath === "/zero-media-neon-dark") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(ZERO_MEDIA_NEON_DARK_PAGE);
+      return;
+    }
+    if (reqPath === "/ai-saas-cliche-v2") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(AI_SAAS_CLICHE_V2_PAGE);
+      return;
+    }
+    if (reqPath === "/warm-charcoal-diff") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(WARM_CHARCOAL_DIFF_PAGE);
       return;
     }
 
@@ -736,11 +906,94 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     "Craft kit must never return more than 1 atmosphere library",
   );
 
-  log("Picker, tactile-minimal, v0.7 archetypes, and v1.0 get_craft_kit routing passed.");
+  // v2.0.0: Test get_creative_brief holistic routing across 4 distinct domains + 6 studio typography pairings
+  const botBrief = getCreativeBrief({ query: "cloud bot hosting runtime for Discord workers" });
+  const aiResearchBrief = getCreativeBrief({ query: "AI research corpus synthesis tool" });
+  const fintechBrief = getCreativeBrief({ query: "fintech multi-currency treasury ledger" });
+  const studioBrief = getCreativeBrief({ query: "editorial architecture studio" });
+  const stickyBrief = getCreativeBrief({ query: "product triage workflow narrative walkthrough" });
+
+  assert.equal(botBrief.matchedDomain, "dev-infra");
+  assert.equal(aiResearchBrief.matchedDomain, "editorial-ai");
+  assert.equal(fintechBrief.matchedDomain, "fintech-ops");
+  assert.equal(studioBrief.matchedDomain, "consumer-hardware");
+
+  const briefArcs = new Set([
+    botBrief.narrativeArc.id,
+    aiResearchBrief.narrativeArc.id,
+    fintechBrief.narrativeArc.id,
+    studioBrief.narrativeArc.id,
+    stickyBrief.narrativeArc.id,
+  ]);
+  assert.equal(
+    briefArcs.size,
+    5,
+    `Expected all 5 distinct anti-template narrativeArcs across queries, got: ${Array.from(briefArcs).join(", ")}`,
+  );
+  assert.equal(
+    new Set([
+      botBrief.visualDirection.id,
+      aiResearchBrief.visualDirection.id,
+      fintechBrief.visualDirection.id,
+      studioBrief.visualDirection.id,
+    ]).size,
+    4,
+    "Expected 4 distinct domain visualDirections",
+  );
+  assert.equal(
+    new Set([
+      botBrief.copyDirection.id,
+      aiResearchBrief.copyDirection.id,
+      fintechBrief.copyDirection.id,
+      studioBrief.copyDirection.id,
+    ]).size,
+    4,
+    "Expected 4 distinct copyDirection voice archetypes",
+  );
+  assert.ok(
+    botBrief.bannedVisualCliches.some((b) => b.toLowerCase().includes("floating") && b.toLowerCase().includes("cube")) &&
+      botBrief.bannedVisualCliches.some((b) => b.toLowerCase().includes("monolith")),
+    "get_creative_brief must explicitly ban floating glass cubes and dark server monoliths",
+  );
+  assert.equal(botBrief.rejectionQuestions.length, 7, "get_creative_brief must return 7 Creative Director rejection questions");
+
+  // Verify 6 curated studio typography pairings + trackingDisplay <= -0.025em across all styles
+  const allStyles = loadStyles();
+  for (const st of allStyles) {
+    const tr = parseFloat(st.typography.trackingDisplay);
+    assert.ok(
+      !Number.isNaN(tr) && tr >= -0.026,
+      `Style ${st.id} display tracking (${st.typography.trackingDisplay}) must be capped at -0.025em`,
+    );
+  }
+  const typoPairings = new Set([
+    pickStyle({ product: "TraceDB", domain: "developer-tools", tone: "technical" }).style.typography.displayFont,
+    pickStyle({ product: "AI research monograph", domain: "editorial" }).style.typography.displayFont,
+    pickStyle({ product: "AI research workspace", domain: "ai", mode: "dark" }).style.typography.displayFont,
+    pickStyle({ product: "climate treasury archive", domain: "climate" }).style.typography.displayFont,
+    pickStyle({ product: "Kova Audio CNC monitors", domain: "hardware", mode: "dark" }).style.typography.displayFont,
+    pickStyle({ product: "Pulse Startup Workspace", domain: "startup", tone: "tactile" }).style.typography.displayFont,
+  ]);
+  assert.equal(
+    typoPairings.size,
+    6,
+    `Expected 6 distinct studio display typography pairings across domains, got: ${Array.from(typoPairings).join(", ")}`,
+  );
+  const warmCharcoal = getStyleById("warm-charcoal");
+  assert.ok(warmCharcoal && warmCharcoal.palette.bg === "#111110" && warmCharcoal.typography.displayFont === "Bricolage Grotesque");
+  assert.ok(aiResearchPick.cssVariables.includes("--word-spacing-display: 0.02em;"));
+  const defaultCloudPick = pickStyle({ product: "cloud bot hosting", domain: "developer-tools" });
+  assert.equal(
+    defaultCloudPick.style.mode,
+    "light",
+    "Unconstrained cloud/dev query must not blindly default to pitch-black dark mode",
+  );
+
+  log("Picker, v2.0.0 get_creative_brief, 6 studio typography pairings, and get_craft_kit routing passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
-  log("Testing visual-area weighted extractStyle against tactile-minimal demo-after.html...");
+  log("Testing visual-area weighted extractStyle against paper-atelier editorial demo-after.html...");
   const result = await extractStyle({
     url: `${baseUrl}/demo-after.html`,
     viewport: "desktop",
@@ -750,9 +1003,9 @@ async function testExtractor(baseUrl: string): Promise<void> {
   assert.equal(result.mode, "light", "demo-after.html must be detected as light mode");
   assert.ok(
     /^#F[4-9A-F][0-9A-F]{4}$/i.test(result.palette.bg),
-    `Expected warm light alabaster bg near #FAF9F6, got ${result.palette.bg}`,
+    `Expected warm archival light bg near #FAF8F5, got ${result.palette.bg}`,
   );
-  assert.equal(result.palette.accent, "#111214", `Expected obsidian carbon accent #111214 (zero #2563EB), got ${result.palette.accent}`);
+  assert.equal(result.palette.accent, "#1B4332", `Expected botanical forest accent #1B4332 (zero #2563EB), got ${result.palette.accent}`);
   assert.equal(result.detectedStack.format, "tailwind-v3");
   assert.ok(result.tokenSnippet.includes("theme: {"));
   assert.equal(result.styleContract.length, 5);
@@ -788,8 +1041,8 @@ async function testCalibrationAndCheckerV10(
       goodResult.hygieneLabel.includes("NOT art-direction approval"),
     `Expected honest hygieneLabel, got: ${goodResult.hygieneLabel}`,
   );
-  assert.equal(goodResult.visualCritiqueChecklist.length, 5);
-  assert.ok(goodResult.visualCritiqueChecklist[0].includes("RED-TEAM 1"));
+  assert.equal(goodResult.visualCritiqueChecklist.length, 7);
+  assert.ok(goodResult.visualCritiqueChecklist[0].includes("REJECT 1"));
 
   const goodMobile = await checkUi({
     url: `${baseUrl}/fixture-good.html`,
@@ -950,6 +1203,14 @@ async function testCalibrationAndCheckerV10(
       badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("placeholder cliché cast")),
       `Expected LLM placeholder cliché cast catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "copy-slop"))}`,
     );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("boilerplate ai saas phrase")),
+      `Expected v2.0.0 boilerplate SaaS phrase catch on fixture-bad, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "copy-slop"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("crushed display word-spacing")),
+      `Expected v2.0.0 crushed display word-spacing catch on fixture-bad, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "typography"))}`,
+    );
     const brandIssues = badResult.issues.filter((i) => i.category === "brand-craft");
     assert.ok(
       brandIssues.some((i) => i.message.toLowerCase().includes("generic scaffolder <title>")),
@@ -1083,17 +1344,67 @@ async function testCalibrationAndCheckerV10(
     `Bright #22B8CF neon cyan CTA on dark canvas must trigger garish neon CTA warning, got: ${JSON.stringify(zeroMediaNeon.issues)}`,
   );
 
-  // 7. Verify rebuilt unified warm-light tactile-minimal demo-after.html passes 100/100 (0 errors) on desktop AND mobile
+  // 6d. v2.0.0 Holistic AI-Slop regression guard: 6-section SaaS skeleton + repetitive period-ending headlines + boilerplate phrases + crushed display tracking
+  const saasClicheV2 = await checkUi({
+    url: `${baseUrl}/ai-saas-cliche-v2`,
+    viewportPreset: "desktop",
+  });
+  assert.ok(
+    saasClicheV2.score <= 90,
+    `6-section AI SaaS cliché template must NOT score near 100/100, got ${saasClicheV2.score}`,
+  );
+  assert.ok(
+    saasClicheV2.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("repetitive ai headline cadence")),
+    `Expected repetitive period-ending AI headline cadence catch, got: ${JSON.stringify(saasClicheV2.issues)}`,
+  );
+  assert.ok(
+    saasClicheV2.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("boilerplate ai saas phrase")),
+    `Expected boilerplate AI SaaS phrase catch ("No surprise bills" / "Built to keep"), got: ${JSON.stringify(saasClicheV2.issues)}`,
+  );
+  assert.ok(
+    saasClicheV2.issues.some((i) => i.category === "layout-balance" && i.message.toLowerCase().includes("predictable 6-section ai saas skeleton")),
+    `Expected predictable 6-section SaaS skeleton catch, got: ${JSON.stringify(saasClicheV2.issues)}`,
+  );
+  assert.ok(
+    saasClicheV2.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("crushed display word-spacing")),
+    `Expected crushed display word-spacing catch (-0.045em), got: ${JSON.stringify(saasClicheV2.issues)}`,
+  );
+
+  // 6e. v2.0.0 Interactive domain artifact (warm-charcoal config diff, zero fake 3D cubes) passes 100/100 desktop & mobile
+  const warmDiffDesktop = await checkUi({
+    url: `${baseUrl}/warm-charcoal-diff`,
+    viewportPreset: "desktop",
+    styleId: "warm-charcoal",
+  });
+  assert.equal(warmDiffDesktop.summary.errors, 0, `warm-charcoal-diff desktop errors: ${JSON.stringify(warmDiffDesktop.issues)}`);
+  assert.equal(
+    warmDiffDesktop.score,
+    100,
+    `warm-charcoal-diff desktop must score 100/100 under warm-charcoal, got ${warmDiffDesktop.score}: ${JSON.stringify(warmDiffDesktop.issues)}`,
+  );
+  const warmDiffMobile = await checkUi({
+    url: `${baseUrl}/warm-charcoal-diff`,
+    viewportPreset: "mobile",
+    styleId: "warm-charcoal",
+  });
+  assert.equal(warmDiffMobile.summary.errors, 0, `warm-charcoal-diff mobile errors: ${JSON.stringify(warmDiffMobile.issues)}`);
+  assert.equal(
+    warmDiffMobile.score,
+    100,
+    `warm-charcoal-diff mobile must score 100/100 under warm-charcoal, got ${warmDiffMobile.score}: ${JSON.stringify(warmDiffMobile.issues)}`,
+  );
+
+  // 7. Verify rebuilt warm editorial light paper-atelier demo-after.html passes 100/100 (0 errors) on desktop AND mobile
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
-    styleId: "tactile-minimal",
+    styleId: "paper-atelier",
   });
   assert.equal(afterAudit.summary.errors, 0, `demo-after desktop errors: ${JSON.stringify(afterAudit.issues)}`);
   assert.equal(
     afterAudit.score,
     100,
-    `demo-after desktop must score 100/100 under tactile-minimal, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+    `demo-after desktop must score 100/100 under paper-atelier, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
   assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
   assert.equal(afterAudit.metrics.hasHoverTransition, true);
@@ -1101,16 +1412,16 @@ async function testCalibrationAndCheckerV10(
   const afterMobile = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewportPreset: "mobile",
-    styleId: "tactile-minimal",
+    styleId: "paper-atelier",
   });
   assert.equal(afterMobile.summary.errors, 0, `demo-after mobile errors: ${JSON.stringify(afterMobile.issues)}`);
   assert.equal(
     afterMobile.score,
     100,
-    `demo-after mobile must score 100/100 under tactile-minimal, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
+    `demo-after mobile must score 100/100 under paper-atelier, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v1.1.0 passed: diff +${secondRun.diff.scoreDelta} pts, unified-light=${unifiedDesktop.score}/${unifiedMobile.score}, unified-dark=${unifiedDarkDesktop.score}/${unifiedDarkMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
+    `Checker v2.0.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
   );
 }
 
@@ -1135,7 +1446,25 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
     );
     const extractJson = JSON.parse(extractOut) as { palette: { bg: string; accent: string } };
     assert.ok(/^#F[4-9A-F][0-9A-F]{4}$/i.test(extractJson.palette.bg));
-    assert.equal(extractJson.palette.accent, "#111214");
+    assert.equal(extractJson.palette.accent, "#1B4332");
+
+    const { stdout: briefOut } = await execFileAsync(
+      process.execPath,
+      [serverEntry, "--brief", "cloud hosting for production Discord bots", "--json", "--compact"],
+      { encoding: "utf8" },
+    );
+    const briefJson = JSON.parse(briefOut) as {
+      matchedDomain: string;
+      narrativeArc: { id: string };
+      copyDirection: { voiceArchetype: string };
+      bannedVisualCliches: string[];
+      rejectionQuestions: string[];
+    };
+    assert.equal(briefJson.matchedDomain, "dev-infra");
+    assert.equal(briefJson.narrativeArc.id, "interactive-proof-first");
+    assert.equal(briefJson.copyDirection.voiceArchetype, "Blunt Systems Engineer");
+    assert.ok(briefJson.bannedVisualCliches.length >= 4);
+    assert.equal(briefJson.rejectionQuestions.length, 7);
 
     const { stdout: craftOut } = await execFileAsync(
       process.execPath,
@@ -1190,7 +1519,7 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
     assert.equal(checkJson.passed, true);
     assert.ok(checkJson.score >= 95);
     assert.ok(checkJson.hygieneLabel.includes("NOT art-direction approval"));
-    assert.equal(checkJson.visualCritiqueChecklist.length, 5);
+    assert.equal(checkJson.visualCritiqueChecklist.length, 7);
 
     const { stdout: compactOut } = await execFileAsync(
       process.execPath,
@@ -1285,7 +1614,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     <div class="panel">
       <div class="label-row">
         <span class="tag"><span class="dot good"></span>With art-director</span>
-        <span class="meta">tactile-minimal + unified product stage</span>
+        <span class="meta">paper-atelier + editorial ledger</span>
       </div>
       <div class="frame good"><img src="${afterDataUri}" alt="With art-director" /></div>
     </div>
@@ -1303,7 +1632,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
 }
 
 async function testMcpStdio(): Promise<void> {
-  log("Testing MCP stdio server handshake and 5-tool registration...");
+  log("Testing MCP stdio server handshake and 6-tool registration...");
 
   const child = spawn(process.execPath, [serverEntry], {
     stdio: ["pipe", "pipe", "pipe"],
@@ -1378,7 +1707,14 @@ async function testMcpStdio(): Promise<void> {
   assert.ok(listResp?.result?.tools, "tools/list must return registered tools");
 
   const toolNames = listResp.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(toolNames, ["check_ui", "extract_style", "get_craft_kit", "get_layout", "pick_style"]);
+  assert.deepEqual(toolNames, [
+    "check_ui",
+    "extract_style",
+    "get_craft_kit",
+    "get_creative_brief",
+    "get_layout",
+    "pick_style",
+  ]);
   log(`MCP stdio passed: registered tools = ${toolNames.join(", ")}`);
 }
 
@@ -1391,7 +1727,7 @@ async function main(): Promise<void> {
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v1.2.0 verification checks passed.");
+    log("All v2.0.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

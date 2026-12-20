@@ -157,11 +157,13 @@ function buildVisualCritiqueChecklist(
       : "";
 
   return [
-    `[RED-TEAM 1 — Wireframe Test | archetype=${styleLabel}, ${isDark ? "dark" : "light"}, ${metrics.distinctSectionBackgrounds} tonal bands, ${metrics.borderedBoxCount} bordered boxes]: Open the clean screenshot and ask honestly—does this still look like a safe 50/50 Tailwind wireframe or generic template?`,
-    `[RED-TEAM 2 — Cargo-Cult Gate]: Did you add Google Reviews, floating '+' hotspots, peeking carousels, or 4-column spec strips just because a rule mentioned them, rather than because this exact brand category genuinely needs them?`,
-    `[RED-TEAM 3 — Hero Visual Authority | ${scaleNote}, hero media coverage=${metrics.heroMediaCoveragePct}%${mobileNote}]: Does the hero visual command immediate authority above the fold on BOTH 1440x900 and 390x844, without stacked text/buttons pushing media off-screen?`,
-    `[RED-TEAM 4 — Asset & Section Repetition | ${metrics.uniqueLargeImages} unique large images, ${metrics.duplicateImageCount} duplicated]: Are any photographs, card grids, or visual clichés repeated across bands?`,
-    `[RED-TEAM 5 — LLM Copy & Live Feel | hover physics=${metrics.hasHoverTransition ? "yes" : "no"}]: Read every heading, eyebrow, and intro paragraph out loud—delete any robotic brochure cadence ('Two X. One Y.', 'shaped by', 'quiet light', 'tailored to') and click every interactive control live before shipping.`,
+    `[REJECT 1 — Swap Test | archetype=${styleLabel}, ${isDark ? "dark" : "light"}]: If you swapped the company name on every hero visual and headline, would anyone notice it belonged to a different product?`,
+    `[REJECT 2 — 6-Section SaaS Skeleton | ${metrics.distinctSectionBackgrounds} tonal bands, ${metrics.borderedBoxCount} bordered boxes]: Does this page follow the predictable AI template (Hero -> Logo Bar -> 2x2 Bento -> 3-col 'Most popular' Pricing -> FAQ -> Footer) instead of a bespoke narrativeArc from get_creative_brief?`,
+    `[REJECT 3 — Visual Authenticity]: Are there any meaningless abstract AI 3D stock renders (floating glass cubes, dark server monoliths, glowing titanium pucks, neon brains) or rectangular dark seam edges against the canvas?`,
+    `[REJECT 4 — AI Headline Cadence & Copy Slop]: Do 3+ section headlines end in periods with the same robotic 3-to-8-word cadence, or lean on boilerplate SaaS lines ('No surprise bills', 'Built to keep', 'Zero cold starts') and fake roleplay logs ('commit 8a4f2c1')?`,
+    `[REJECT 5 — Typography & Polarity Uniform | ${scaleNote}]: Did you default lazily to pitch-black #090A0D + Plus Jakarta Sans, or crush display words with < -0.032em letter-spacing instead of -0.02em..-0.025em + word-spacing?`,
+    `[REJECT 6 — Hero Visual Authority & Repetition | hero coverage=${metrics.heroMediaCoveragePct}%, ${metrics.uniqueLargeImages} unique large images, ${metrics.duplicateImageCount} duplicated]: Does the hero showcase a genuine domain artifact (live config diff, interactive calculator, annotated spread, or art-directed photo) with unique visuals per band and authentic brand SVGs?`,
+    `[REJECT 7 — Mobile Framing & Live Functional Feel | hover physics=${metrics.hasHoverTransition ? "yes" : "no"}${mobileNote}]: On both 1440x900 and 390x844, is the hero visual immediately clear, does every button/tab/modal/Escape key genuinely work, and are :focus-visible rings intact?`,
   ];
 }
 
@@ -1011,6 +1013,71 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        // 5b2b. Repetitive AI Headline Cadence (v2.0.0): >= 3 h1/h2 headings where >= 75% end with a period in uniform 3-9 word sloganeering
+        const cadenceHeadings = Array.from(document.querySelectorAll("h1, h2")).filter(
+          (h) => isVisible(h) && !h.closest("header, nav, footer, dialog, code, pre"),
+        );
+        if (cadenceHeadings.length >= 3) {
+          const sloganPeriodHeadings = cadenceHeadings.filter((h) => {
+            const txt = (h.textContent ?? "").replace(/\s+/g, " ").trim();
+            if (!/[^.]\.\s*$/.test(txt)) return false;
+            const words = txt
+              .replace(/\.+$/, "")
+              .trim()
+              .split(/\s+/)
+              .filter(Boolean);
+            return words.length >= 3 && words.length <= 9;
+          });
+          if (
+            sloganPeriodHeadings.length >= 3 &&
+            sloganPeriodHeadings.length / cadenceHeadings.length >= 0.75
+          ) {
+            const firstH = sloganPeriodHeadings[0];
+            issues.push({
+              id: nextId("copy"),
+              severity: "warning",
+              category: "copy-slop",
+              selector: buildSelector(firstH),
+              message: `Repetitive AI headline cadence: ${sloganPeriodHeadings.length}/${cadenceHeadings.length} h1/h2 headings end in a period with uniform sloganeering`,
+              details: `Ending almost every section headline in a period across a 3-9 word cadence reads as synthetic AI template copy.`,
+              suggestedFix: `Vary headline structure and punctuation across sections (mix unpunctuated titles, direct questions, and concrete technical statements) instead of ending every heading with a period.`,
+              rect: toRect(firstH.getBoundingClientRect()),
+            });
+          }
+        }
+
+        // 5b2c. Boilerplate AI SaaS Phrases (v2.0.0)
+        const saasBoilerplateRegex =
+          /\b(no surprise bills|built to keep|everything you need to|start building today|scale effortlessly|zero friction)\b/i;
+        let saasBoilerplateReported = 0;
+        const saasCopyEls = Array.from(
+          document.querySelectorAll("h1, h2, h3, p, span, li"),
+        ).filter((el) => {
+          if (!isVisible(el) || el.closest("code, pre, script, style, svg")) return false;
+          const tag = el.tagName.toLowerCase();
+          if (!["h1", "h2", "h3"].includes(tag) && !hasDirectText(el)) return false;
+          const txt = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+          return txt.length >= 10 && txt.length <= 320;
+        });
+        for (const el of saasCopyEls) {
+          if (saasBoilerplateReported >= 2) break;
+          const txt = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+          const match = txt.match(saasBoilerplateRegex);
+          if (match) {
+            saasBoilerplateReported += 1;
+            issues.push({
+              id: nextId("copy"),
+              severity: "warning",
+              category: "copy-slop",
+              selector: buildSelector(el),
+              message: `Boilerplate AI SaaS phrase detected ("${match[0]}")`,
+              details: `Generic SaaS marketing filler ("${match[0]}") undermines product specificity and voice credibility.`,
+              suggestedFix: `Replace "${match[0]}" in ${buildSelector(el)} with concrete product mechanics, real trade-offs, or verifiable numbers.`,
+              rect: toRect(el.getBoundingClientRect()),
+            });
+          }
+        }
+
         const heroCopyPs = Array.from(document.querySelectorAll("p")).filter((p) => {
           if (!isVisible(p) || p.closest("footer, nav, code, pre")) return false;
           const r = p.getBoundingClientRect();
@@ -1455,7 +1522,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               selector: buildSelector(primaryH1),
               message: `Timid display scale: h1 is ${h1FontSizePx}px (${ratio.toFixed(1)}x body ${bodyFontSizePx}px, target >= 3.0x / >= 48px)`,
               details: `Weak display-to-body ratio flattens desktop hero authority.`,
-              suggestedFix: `Increase ${buildSelector(primaryH1)} font-size to >= ${targetPx}px with tight line-height (0.98-1.08) and negative tracking (-0.03em).`,
+              suggestedFix: `Increase ${buildSelector(primaryH1)} font-size to >= ${targetPx}px with tight line-height (0.98-1.08) and restrained negative tracking (-0.02em to -0.025em).`,
               rect: toRect(primaryH1.getBoundingClientRect()),
             });
           }
@@ -1571,6 +1638,37 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               details: `Tight negative display tracking (-0.03em to -0.05em) squeezes letters together on small UI titles and labels (<= 18px).`,
               suggestedFix: `Reset letter-spacing: normal (or >= -0.01em) on ${buildSelector(el)}; reserve tight negative tracking strictly for display headlines >= 32px.`,
               rect: toRect(el.getBoundingClientRect()),
+            });
+          }
+        }
+
+        // 6d. Overly Tight Display Word-Crushing Check (v2.0.0): display headings >= 36px tighter than -0.032em without compensating word-spacing
+        let crushedDisplayReported = 0;
+        const displayHeadingEls = Array.from(document.querySelectorAll("h1, h2")).filter(
+          (h) => isVisible(h) && !h.closest("code, pre, svg"),
+        );
+        for (const h of displayHeadingEls) {
+          if (crushedDisplayReported >= 2) break;
+          const s = window.getComputedStyle(h);
+          const fs = parseFloat(s.fontSize || "16");
+          if (Number.isNaN(fs) || fs < 36) continue;
+          if (!s.letterSpacing || s.letterSpacing === "normal") continue;
+          const lsPx = parseFloat(s.letterSpacing);
+          if (Number.isNaN(lsPx)) continue;
+          const wsPx =
+            !s.wordSpacing || s.wordSpacing === "normal" ? 0 : parseFloat(s.wordSpacing) || 0;
+          if (lsPx < -0.032 * fs && wsPx < 0.015 * fs) {
+            crushedDisplayReported += 1;
+            const emVal = (lsPx / fs).toFixed(3);
+            issues.push({
+              id: nextId("type"),
+              severity: "warning",
+              category: "typography",
+              selector: buildSelector(h),
+              message: `Crushed display word-spacing: ${buildSelector(h)} (${Math.round(fs)}px) uses overly tight tracking (${emVal}em < -0.032em) without compensating word-spacing`,
+              details: `Negative tracking tighter than -0.032em crushes adjacent words together on large display headings.`,
+              suggestedFix: `Relax letter-spacing to -0.02em..-0.025em and add word-spacing: 0.02em on ${buildSelector(h)}.`,
+              rect: toRect(h.getBoundingClientRect()),
             });
           }
         }
@@ -1894,6 +1992,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
               "dm serif display",
               "source serif 4",
               "plus jakarta sans",
+              "bricolage grotesque",
               "space grotesk",
               "archivo",
               "ibm plex sans",
@@ -2196,11 +2295,28 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           return interactiveControls >= 2 && structuredLeaves >= 4;
         });
 
+        const hasInteractiveVisualArtifact = Array.from(
+          document.querySelectorAll('[data-visual-artifact], [data-hero-stage], [data-product-stage]'),
+        ).some((el) => {
+          if (!isVisible(el) || el.closest("header, nav, footer")) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 280 || r.height < 160) return false;
+          const interactiveCount = el.querySelectorAll(
+            'button, [role="tab"], [role="switch"], input[type="range"], input[type="number"], select',
+          ).length;
+          if (interactiveCount < 2) return false;
+          const hasStructuredArtifact =
+            el.hasAttribute("data-visual-artifact") ||
+            el.querySelector("pre, code, table, svg, canvas") !== null;
+          return hasStructuredArtifact;
+        });
+
         const hasVisualCenterpiece =
           hasLoadedHeroImg ||
           hasActiveCanvas ||
           hasHeroVideo ||
-          hasComplexSvg;
+          hasComplexSvg ||
+          hasInteractiveVisualArtifact;
 
         if (!isCompactAppShell && !hasVisualCenterpiece) {
           issues.push({
@@ -2208,9 +2324,9 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             severity: "warning",
             category: "media-richness",
             selector: "main",
-            message: `Zero visual media detected: page relies purely on coded text boxes with no imagery, video, active canvas, or rich visual graphics`,
-            details: `Text-only [data-hero-stage] log/dashboard containers cannot substitute for real visual media (<img> >=120x80, <video> >=160px, <canvas> >=160x120, or rich non-icon <svg> >=180x120).`,
-            suggestedFix: `Add bespoke generated artwork/photography, a looping product video/GIF, an active rendered <canvas> (e.g. <LivingAtmosphereCanvas />), or a rich non-icon visual graphic instead of text-only dashboard boxes.`,
+            message: `Zero visual media detected: page relies purely on coded text boxes with no imagery, video, active canvas, or interactive domain visual artifact`,
+            details: `Static text-only [data-hero-stage] log containers cannot substitute for authentic domain visuals (<img> >=120x80, <video> >=160px, <canvas> >=160x120, rich non-icon <svg> >=180x120, or an interactive config-diff/calculator artifact).`,
+            suggestedFix: `Add an authentic domain visual: a live interactive Old-Way vs New-Way config diff or economic calculator, art-directed photography, a looping product video, or a subtle <LivingAtmosphereCanvas /> — never a generic floating 3D glass cube or monolith.`,
           });
         }
 
@@ -2379,6 +2495,131 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             suggestedFix: `Alternate lower-page section rhythms (e.g. full-width product stage -> borderless asymmetric editorial spread -> structured hairline ledger or pricing rail).`,
             rect: toRect(maxRunStartEl.getBoundingClientRect()),
           });
+        }
+
+        // 10b1b. Predictable 6-Section AI SaaS Skeleton Advisory (v2.0.0 layout-balance)
+        // Only flags when a single page combines ALL FOUR textbook template tropes simultaneously:
+        // logo strip + 4-card bento/2x2 grid + 3-column pricing containing "Most popular" + FAQ accordion
+        if (!isCompactAppShell && viewportW >= 1024) {
+          let hasLogoStrip = false;
+          let hasFourCardBento = false;
+          let hasMostPopularThreeColPricing = false;
+          let hasFaqAccordion = false;
+          let skeletonAnchorEl: Element | null = null;
+
+          const sectionsAndBands = Array.from(
+            document.querySelectorAll("section, main > div, body > div"),
+          ).filter((el) => isVisible(el) && !el.closest("header, nav, footer"));
+
+          for (const band of sectionsAndBands) {
+            const br = band.getBoundingClientRect();
+            const bandText = ((band as HTMLElement).innerText || band.textContent || "")
+              .replace(/\s+/g, " ")
+              .trim();
+
+            if (!hasLogoStrip && br.height <= 220 && br.width >= 480) {
+              const hasTrustCue =
+                /\b(trusted by|used by|backed by|powering teams|loved by teams|teams running)\b/i.test(
+                  bandText,
+                );
+              const logoMarks = band.querySelectorAll("svg, img, li, span").length;
+              if (hasTrustCue && logoMarks >= 3) {
+                hasLogoStrip = true;
+                if (!skeletonAnchorEl) skeletonAnchorEl = band;
+              }
+            }
+
+            if (!hasFaqAccordion) {
+              const detailsCount = band.querySelectorAll("details").length;
+              const expandedBtns = band.querySelectorAll("button[aria-expanded]").length;
+              const hasFaqHeading = Array.from(band.querySelectorAll("h2, h3")).some((h) =>
+                /\b(faq|frequently asked|common questions)\b/i.test(h.textContent ?? ""),
+              );
+              if (detailsCount >= 3 || (hasFaqHeading && (expandedBtns >= 3 || detailsCount >= 2))) {
+                hasFaqAccordion = true;
+              }
+            }
+
+            if (!hasMostPopularThreeColPricing && /\bmost\s+popular\b/i.test(bandText)) {
+              const pricingContainers = [band, ...Array.from(band.querySelectorAll("div, ul"))].filter(
+                (el) => {
+                  if (!isVisible(el)) return false;
+                  const s = window.getComputedStyle(el);
+                  return /(flex|grid)/i.test(s.display);
+                },
+              );
+              for (const pc of pricingContainers) {
+                const kids = Array.from(pc.children).filter((k) => {
+                  if (!isVisible(k)) return false;
+                  const kr = k.getBoundingClientRect();
+                  return kr.width >= 160 && kr.height >= 120;
+                });
+                if (kids.length === 3) {
+                  const tops = kids.map((k) => k.getBoundingClientRect().top);
+                  if (Math.max(...tops) - Math.min(...tops) <= 24) {
+                    const hasPriceText = kids.some((k) =>
+                      /(\$\d+|€\d+|\/mo\b|\/month\b|\bfree\b|\benterprise\b)/i.test(
+                        (k as HTMLElement).innerText || k.textContent || "",
+                      ),
+                    );
+                    if (hasPriceText) {
+                      hasMostPopularThreeColPricing = true;
+                      break;
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          if (hasLogoStrip && hasMostPopularThreeColPricing && hasFaqAccordion) {
+            const bentoContainers = Array.from(document.querySelectorAll("main div, section div, section, ul")).filter(
+              (el) => {
+                if (!isVisible(el) || el.closest("header, nav, footer, table")) return false;
+                const s = window.getComputedStyle(el);
+                return /(flex|grid)/i.test(s.display);
+              },
+            );
+            for (const bc of bentoContainers) {
+              const kids = Array.from(bc.children).filter((k) => {
+                if (!isVisible(k)) return false;
+                const kr = k.getBoundingClientRect();
+                if (kr.width < 180 || kr.height < 90) return false;
+                const cs = window.getComputedStyle(k);
+                const hasCardFrame =
+                  k.tagName.toLowerCase() === "article" ||
+                  parseFloat(cs.borderTopWidth) >= 0.8 ||
+                  (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent");
+                return hasCardFrame;
+              });
+              if (kids.length === 4) {
+                const tops = kids.map((k) => Math.round(k.getBoundingClientRect().top / 20));
+                const distinctRows = new Set(tops).size;
+                if (distinctRows >= 2) {
+                  hasFourCardBento = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          if (
+            hasLogoStrip &&
+            hasFourCardBento &&
+            hasMostPopularThreeColPricing &&
+            hasFaqAccordion
+          ) {
+            issues.push({
+              id: nextId("balance"),
+              severity: "warning",
+              category: "layout-balance",
+              selector: skeletonAnchorEl ? buildSelector(skeletonAnchorEl) : "main",
+              message: `Predictable 6-section AI SaaS skeleton detected (logo strip + 4-card bento + 3-col "Most popular" pricing + FAQ accordion)`,
+              details: `Combining every textbook SaaS template section in sequence makes the page feel unmistakably AI-generated.`,
+              suggestedFix: `Call get_creative_brief and adopt a distinct narrativeArc (editorial-manifesto, interactive-proof-first, split-sticky-narrative, or swiss-catalog-index) omitting logo bars, 2x2 bentos, and boilerplate FAQ stacks.`,
+              rect: skeletonAnchorEl ? toRect(skeletonAnchorEl.getBoundingClientRect()) : undefined,
+            });
+          }
         }
 
         if (horizontalOverflowPx <= 1) {
@@ -3817,7 +4058,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         styleLabel,
       ),
       critiqueReminder:
-        "Technical Hygiene is NOT art-direction approval. Inspect clean desktop (1440x900) and mobile (390x844) screenshots and run all 5 Red-Team rejection checks before shipping.",
+        "Technical Hygiene is NOT art-direction approval. Inspect clean desktop (1440x900) and mobile (390x844) screenshots and run all 7 Creative Director Rejection Pass checks before shipping.",
       metrics: rawAudit.metrics,
     };
   } finally {

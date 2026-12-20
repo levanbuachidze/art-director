@@ -100,7 +100,8 @@
       "bodyFont": "DM Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "700",
-      "trackingDisplay": "-0.035em",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.38,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     },
@@ -230,13 +231,14 @@
       }
     ],
     "typography": {
-      "displayFont": "Plus Jakarta Sans",
-      "bodyFont": "DM Sans",
+      "displayFont": "Bricolage Grotesque",
+      "bodyFont": "Inter",
       "monoFont": "JetBrains Mono",
       "displayWeight": "700",
-      "trackingDisplay": "-0.035em",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.38,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     },
     "radii": {
       "sm": "10px",
@@ -319,7 +321,8 @@
       "bodyFont": "Plus Jakarta Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "600",
-      "trackingDisplay": "-0.03em",
+      "trackingDisplay": "-0.022em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.414,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     },
@@ -357,11 +360,11 @@
     "id": "swiss-editorial",
     "name": "Swiss Editorial",
     "tagline": "Warm archival paper, commanding 72px-112px serif display type, a deep charcoal contrast stage, and tactile vermilion pill accents.",
-    "domains": ["editorial", "publishing", "fintech", "developer-tools", "saas", "ai", "legal", "consulting", "agency", "news"],
+    "domains": ["editorial", "publishing", "research", "knowledge", "fintech", "developer-tools", "saas", "ai", "legal", "consulting", "agency", "news"],
     "tones": ["editorial", "minimal", "authoritative", "refined", "timeless", "light"],
     "mode": "light",
     "palette": {
-      "bg": "#F6F4EF",
+      "bg": "#F7F5F0",
       "surface": "#FFFFFF",
       "surfaceAlt": "#ECE8DF",
       "text": "#111110",
@@ -402,12 +405,13 @@
     },
     "typography": {
       "displayFont": "Instrument Serif",
-      "bodyFont": "Plus Jakarta Sans",
-      "monoFont": "JetBrains Mono",
+      "bodyFont": "Inter",
+      "monoFont": "IBM Plex Mono",
       "displayWeight": "400",
-      "trackingDisplay": "-0.03em",
+      "trackingDisplay": "-0.02em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.414,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
     },
     "radii": {
       "sm": "8px",
@@ -442,19 +446,19 @@
   {
     "id": "architectural-mono",
     "name": "Architectural Mono",
-    "tagline": "Airy gallery white, deep carbon ink, a frosted obsidian technical stage, rounded tactile cobalt pills, and zero clutter.",
-    "domains": ["developer-tools", "infrastructure", "ai", "hardware", "robotics", "systems", "cloud", "database", "architecture"],
+    "tagline": "Cool architectural stone (#F4F5F7), deep carbon ink (#0F1115), Geist + Geist Mono technical precision, a warm charcoal stage, and zero dark-mode monotony.",
+    "domains": ["developer-tools", "infrastructure", "hosting", "bots", "runtime", "cli", "api", "ai", "hardware", "robotics", "systems", "cloud", "database", "architecture"],
     "tones": ["minimal", "technical", "precise", "architectural", "clean", "light"],
     "mode": "light",
     "palette": {
-      "bg": "#FFFFFF",
-      "surface": "#F5F7FA",
-      "surfaceAlt": "#EAEFF5",
-      "text": "#0A0B0D",
+      "bg": "#F4F5F7",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#EAECEF",
+      "text": "#0F1115",
       "textMuted": "#4B525E",
       "border": "#D8DEE8",
-      "accent": "#0047FF",
-      "accentText": "#FFFFFF",
+      "accent": "#0F1115",
+      "accentText": "#F4F5F7",
       "danger": "#DC2626",
       "success": "#15803D"
     },
@@ -487,13 +491,14 @@
       "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
-      "displayFont": "Archivo",
-      "bodyFont": "IBM Plex Sans",
-      "monoFont": "IBM Plex Mono",
-      "displayWeight": "700",
-      "trackingDisplay": "-0.035em",
+      "displayFont": "Geist",
+      "bodyFont": "Geist",
+      "monoFont": "Geist Mono",
+      "displayWeight": "600",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.35,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap"
     },
     "radii": {
       "sm": "8px",
@@ -573,12 +578,13 @@
     },
     "typography": {
       "displayFont": "Space Grotesk",
-      "bodyFont": "IBM Plex Sans",
-      "monoFont": "IBM Plex Mono",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
       "displayWeight": "600",
-      "trackingDisplay": "-0.035em",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.35,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
     },
     "radii": {
       "sm": "8px",
@@ -658,12 +664,13 @@
     },
     "typography": {
       "displayFont": "Newsreader",
-      "bodyFont": "DM Sans",
-      "monoFont": "JetBrains Mono",
+      "bodyFont": "Plus Jakarta Sans",
+      "monoFont": "IBM Plex Mono",
       "displayWeight": "500",
-      "trackingDisplay": "-0.025em",
+      "trackingDisplay": "-0.022em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.35,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     },
     "radii": {
       "sm": "10px",
@@ -741,13 +748,14 @@
       "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
-      "displayFont": "Archivo",
-      "bodyFont": "IBM Plex Sans",
-      "monoFont": "IBM Plex Mono",
+      "displayFont": "Space Grotesk",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
       "displayWeight": "700",
-      "trackingDisplay": "-0.035em",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.38,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
     },
     "radii": {
       "sm": "8px",
@@ -826,13 +834,14 @@
       "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
-      "displayFont": "Archivo",
-      "bodyFont": "IBM Plex Sans",
-      "monoFont": "IBM Plex Mono",
+      "displayFont": "Space Grotesk",
+      "bodyFont": "DM Sans",
+      "monoFont": "JetBrains Mono",
       "displayWeight": "700",
-      "trackingDisplay": "-0.035em",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.4,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
     },
     "radii": {
       "sm": "8px",
@@ -916,6 +925,7 @@
       "monoFont": "JetBrains Mono",
       "displayWeight": "500",
       "trackingDisplay": "-0.02em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.4,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap"
     },
@@ -995,13 +1005,14 @@
       "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75)."
     },
     "typography": {
-      "displayFont": "Plus Jakarta Sans",
+      "displayFont": "Geist",
       "bodyFont": "IBM Plex Sans",
-      "monoFont": "JetBrains Mono",
-      "displayWeight": "700",
-      "trackingDisplay": "-0.03em",
+      "monoFont": "IBM Plex Mono",
+      "displayWeight": "600",
+      "trackingDisplay": "-0.022em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.333,
-      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     },
     "radii": {
       "sm": "8px",
@@ -1083,7 +1094,8 @@
       "bodyFont": "DM Sans",
       "monoFont": "JetBrains Mono",
       "displayWeight": "600",
-      "trackingDisplay": "-0.025em",
+      "trackingDisplay": "-0.022em",
+      "wordSpacingDisplay": "0.02em",
       "scaleRatio": 1.35,
       "googleFontsUrl": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400&display=swap"
     },
@@ -1113,6 +1125,125 @@
       "Commanding optical-size Fraunces display headlines (64px-92px, text-wrap: balance) on warm sand",
       "Full-bleed sand-to-espresso contrast band with bespoke photography (hotspots optional only when anchored directly on a physical subject)",
       "Generous tactile specular pill buttons (44px+) paired with 16px Lucide/Phosphor icons"
+    ]
+  },
+  {
+    "id": "warm-charcoal",
+    "name": "Warm Charcoal",
+    "tagline": "Deep warm charcoal (#111110), archival bone ivory (#F3F1EC), Bricolage Grotesque + Inter + JetBrains Mono, machined graphite tabs, and tactile warm-ivory primary CTAs.",
+    "domains": ["hosting", "cloud", "bots", "runtime", "workers", "containers", "open-source", "indie", "studio", "publishing"],
+    "tones": ["charcoal", "warm-dark", "editorial-dark", "grounded", "opinionated", "minimal"],
+    "mode": "dark",
+    "palette": {
+      "bg": "#111110",
+      "surface": "#1A1917",
+      "surfaceAlt": "#22211E",
+      "text": "#F3F1EC",
+      "textMuted": "#A19E95",
+      "border": "#2C2A26",
+      "accent": "#E56B38",
+      "accentText": "#111110",
+      "danger": "#F87171",
+      "success": "#6EE7B7"
+    },
+    "contrastBand": {
+      "bg": "#F7F5F0",
+      "surface": "#FFFFFF",
+      "ink": "#111110",
+      "muted": "#57554E",
+      "border": "#D8D3C8",
+      "rule": "Keep the primary canvas deep warm charcoal (#111110 -> #1A1917) for richer materiality than sterile #090A0D pitch black; pair with warm bone-ivory CTAs (#F3F1EC) and an optional warm paper specification band."
+    },
+    "tactileButton": {
+      "shape": "pill",
+      "iconSpec": "16px Lucide/Phosphor icon (stroke-width: 1.75), optically aligned with gap: 8px.",
+      "hoverCss": "transform: translateY(-1px); background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.95);",
+      "pressScale": "0.97",
+      "recipeCss": "border-radius: 9999px; background: linear-gradient(180deg, #FAF8F4 0%, #F3F1EC 100%); color: #111110; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.42), 0 8px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.85); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 180ms ease;",
+      "secondaryRecipeCss": "border-radius: 9999px; background: rgba(243, 241, 236, 0.06); backdrop-filter: blur(12px); color: #F3F1EC; border: 1px solid rgba(243, 241, 236, 0.14); box-shadow: inset 0 1px 0 rgba(243, 241, 236, 0.10); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease;"
+    },
+    "surfaceCraft": {
+      "ambientGlow": "radial-gradient(58% 42% at 50% 0%, rgba(229, 107, 56, 0.11), transparent 72%)",
+      "glassPanelCss": "background: rgba(26, 25, 23, 0.80); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(243, 241, 236, 0.09); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(243, 241, 236, 0.09);",
+      "tonalElevation": "Step warm stone charcoal (#111110 -> #1A1917 -> #22211E) with crisp hairline edges and authentic domain artifacts rather than abstract dark 3D monolith renders.",
+      "concentricRadiusRule": "Pair 20px outer artifact frames with 12px inner code/config panes and 9999px pill controls (outer = inner + padding).",
+      "oklchNote": "Warm charcoal oklch(0.175 0.004 85), lifted graphite oklch(0.215 0.005 85), archival bone ivory oklch(0.958 0.008 85)."
+    },
+    "motionSignature": {
+      "activePillCss": "Sliding warm-graphite active pill (#2B2925) inside recessed dark track (#161513) with 220ms cubic-bezier(0.22, 1, 0.36, 1).",
+      "staggerEntranceCss": "340ms subtle settle (translateY(10px) -> 0) with prefers-reduced-motion bypass.",
+      "iconSystem": "Lucide/Phosphor 16px icons (stroke-width: 1.75) paired with authentic brand ecosystem SVGs."
+    },
+    "activeTabTokens": {
+      "trackBg": "#161513",
+      "activeBg": "#2B2925",
+      "activeInk": "#F3F1EC",
+      "activeShadow": "0 2px 6px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(243, 241, 236, 0.12)",
+      "rule": "Inside warm charcoal tracks (#161513), use elevated warm graphite (#2B2925) + #F3F1EC text; reserve bone ivory (#F3F1EC) fills for the primary CTA pill."
+    },
+    "accentPool": [
+      {
+        "id": "warm-ember",
+        "name": "Warm Ember",
+        "accent": "#E56B38",
+        "accentText": "#111110",
+        "glowRgba": "rgba(229, 107, 56, 0.11)",
+        "keywords": ["hosting", "bots", "runtime", "workers", "containers", "cli", "deploy", "cloud"]
+      },
+      {
+        "id": "sand-brass",
+        "name": "Sand Brass",
+        "accent": "#D4A373",
+        "accentText": "#111110",
+        "glowRgba": "rgba(212, 163, 115, 0.11)",
+        "keywords": ["publishing", "studio", "editorial", "indie", "agency", "writing"]
+      },
+      {
+        "id": "mineral-sage",
+        "name": "Mineral Sage",
+        "accent": "#6EE7B7",
+        "accentText": "#111110",
+        "glowRgba": "rgba(110, 231, 183, 0.10)",
+        "keywords": ["open-source", "security", "database", "telemetry", "payments", "finance"]
+      }
+    ],
+    "typography": {
+      "displayFont": "Bricolage Grotesque",
+      "bodyFont": "Inter",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.025em",
+      "wordSpacingDisplay": "0.02em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    },
+    "radii": {
+      "sm": "10px",
+      "md": "16px",
+      "lg": "20px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "104px",
+      "containerMax": "1220px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Crisp mechanical switches and calm diff transitions; zero glowing blobs or effect circus."
+    },
+    "antiPatterns": [
+      "No generic AI 3D stock renders (floating glass cubes, dark server monoliths, glowing titanium pucks)",
+      "No 6-section AI SaaS template skeleton (Hero -> Logo Bar -> 2x2 Bento -> 3-col 'Most popular' Pricing -> FAQ)",
+      "No repetitive period-ending headlines on every section or boilerplate copy ('No surprise bills', 'Built to keep')",
+      "No tight < -0.03em display letter-spacing crushing headline words together"
+    ],
+    "signatureDetails": [
+      "Deep warm charcoal (#111110) canvas avoiding sterile pitch-black #090A0D monotony",
+      "Opinionated Bricolage Grotesque display headlines paired with Inter prose and JetBrains Mono config diffs",
+      "Bone-ivory (#F3F1EC) specular pill CTAs and restrained <= 12% ember/brass indicator accents"
     ]
   }
 ]

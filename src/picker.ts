@@ -9,12 +9,18 @@ import type {
   CraftKitTsxPrimitives,
   CraftLibrary,
   CraftMediaBlueprint,
+  CreativeCopyDirection,
+  CreativeDomain,
+  CreativeVisualDirection,
   DesignStyle,
   GetCraftKitInput,
   GetCraftKitResult,
+  GetCreativeBriefInput,
+  GetCreativeBriefResult,
   GetLayoutInput,
   GetLayoutResult,
   LayoutBlueprint,
+  NarrativeArcSpec,
   PickStyleInput,
   PickStyleResult,
 } from "./types.js";
@@ -22,10 +28,21 @@ import type {
 const stylesUrl = new URL("../data/styles.json", import.meta.url);
 const layoutsUrl = new URL("../data/layouts.json", import.meta.url);
 const craftKitUrl = new URL("../data/craft-kit.json", import.meta.url);
+const creativeDirectionsUrl = new URL("../data/creative-directions.json", import.meta.url);
+
+interface CreativeDirectionsData {
+  visualDirections: CreativeVisualDirection[];
+  copyVoices: CreativeCopyDirection[];
+  narrativeArcs: NarrativeArcSpec[];
+  sharedBannedVisualCliches: string[];
+  sharedAntiTemplateLaws: string[];
+  rejectionQuestions: string[];
+}
 
 let cachedStyles: DesignStyle[] | null = null;
 let cachedLayouts: LayoutBlueprint[] | null = null;
 let cachedCraftKit: { libraries: CraftLibrary[]; craftBudget: CraftBudget } | null = null;
+let cachedCreativeDirections: CreativeDirectionsData | null = null;
 
 export function loadStyles(): DesignStyle[] {
   if (!cachedStyles) {
@@ -164,8 +181,9 @@ function buildDoNotInclude(
     bans.push("4-column single-metric stat strips and 01-04 indexed feature rows");
   }
 
+  bans.push("Generic AI 3D stock renders (floating glass cubes, dark server monoliths, glowing titanium pucks, neon brains) and the 6-section AI SaaS template skeleton (Hero -> Logo Bar -> 2x2 Bento -> 3-col 'Most popular' Pricing -> FAQ)");
   bans.push("Duplicate hero image reused in lower sections or carousel cards");
-  bans.push("LLM brochure slogans ('Two X. One Y.', 'shaped by', 'quiet light', 'tailored to') and dot-chained mono eyebrows ('City · Model · Batch 04')");
+  bans.push("LLM brochure slogans ('Two X. One Y.', 'shaped by', 'quiet light', 'tailored to'), period-ending headline monotony, boilerplate copy ('No surprise bills', 'Built to keep'), and dot-chained mono eyebrows ('City · Model · Batch 04')");
 
   return bans;
 }
@@ -178,6 +196,8 @@ const STYLE_ID_ALIASES: Record<string, string> = {
   "startup-minimal": "tactile-minimal",
   "minimal-tactile": "tactile-minimal",
   "dark-minimal": "obsidian-minimal",
+  "charcoal-editorial": "warm-charcoal",
+  "architectural-stone": "architectural-mono",
 };
 
 export function getStyleById(styleId: string): DesignStyle | undefined {
@@ -254,7 +274,10 @@ function applyAccentVariant(
   }
 
   const chosen = best!.variant;
-  const keepMonochromeCta = style.id === "obsidian-minimal" || style.id === "tactile-minimal";
+  const keepMonochromeCta =
+    style.id === "obsidian-minimal" ||
+    style.id === "tactile-minimal" ||
+    style.id === "warm-charcoal";
   const accentUpper = chosen.accent.toUpperCase();
   const topStop =
     accentUpper === "#111214"
@@ -299,15 +322,25 @@ export function generateCssVariables(style: DesignStyle): string {
   const ctaBg =
     style.id === "obsidian-minimal"
       ? "#F4F5F7"
-      : style.id === "tactile-minimal"
-        ? "#111214"
-        : palette.accent;
+      : style.id === "warm-charcoal"
+        ? "#F3F1EC"
+        : style.id === "tactile-minimal"
+          ? "#111214"
+          : palette.accent;
   const ctaFg =
     style.id === "obsidian-minimal"
       ? "#090A0D"
-      : style.id === "tactile-minimal"
-        ? "#FAF9F6"
-        : palette.accentText;
+      : style.id === "warm-charcoal"
+        ? "#111110"
+        : style.id === "tactile-minimal"
+          ? "#FAF9F6"
+          : palette.accentText;
+  const displayGenericFallback = /serif|garamond|newsreader|fraunces|playfair/i.test(
+    typography.displayFont,
+  )
+    ? "serif"
+    : "system-ui, sans-serif";
+  const wordSpacingDisplay = typography.wordSpacingDisplay ?? "0.02em";
 
   return [
     `:root {`,
@@ -346,11 +379,12 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --color-success: ${palette.success};`,
     ``,
     `  /* Typography */`,
-    `  --font-display: "${typography.displayFont}", serif;`,
+    `  --font-display: "${typography.displayFont}", ${displayGenericFallback};`,
     `  --font-body: "${typography.bodyFont}", system-ui, sans-serif;`,
     `  --font-mono: "${typography.monoFont}", ui-monospace, monospace;`,
     `  --font-display-weight: ${typography.displayWeight};`,
     `  --tracking-display: ${typography.trackingDisplay};`,
+    `  --word-spacing-display: ${wordSpacingDisplay};`,
     ``,
     `  /* Geometry & Spacing */`,
     `  --radius-sm: ${radii.sm};`,
@@ -413,6 +447,12 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
       } else {
         score -= 25;
       }
+    } else if (
+      style.mode === "light" &&
+      !toneTokens.some((t) => ["dark", "charcoal", "warm-dark", "obsidian", "nocturne"].includes(t)) &&
+      !productTokens.some((t) => ["dark", "charcoal", "obsidian", "nocturne"].includes(t))
+    ) {
+      score += 4;
     }
 
     for (const token of domainTokens) {
@@ -522,7 +562,7 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     doNotInclude,
     implementationRules: [
       `Load fonts via: ${resolvedStyle.typography.googleFontsUrl}`,
-      `Maintain >= 4.5:1 text contrast (primary ink ${resolvedStyle.palette.text} on ${resolvedStyle.palette.bg}), apply text-wrap: balance on display headings, and restrict negative tracking (-0.03em to -0.05em) strictly to headlines >= 32px (never <= 18px UI titles).`,
+      `Maintain >= 4.5:1 text contrast (primary ink ${resolvedStyle.palette.text} on ${resolvedStyle.palette.bg}), apply text-wrap: balance on display headings, cap display tracking cleanly at -0.02em to -0.025em with word-spacing: 0.02em (never < -0.032em on headings and never negative tracking on <= 18px UI titles).`,
       `Soft rounded concentric geometry: default to pill/rounded buttons (${resolvedStyle.tactileButton.shape}), ${resolvedStyle.radii.lg} outer containers, and concentric nested radii (outer = inner + padding). Keep sharp 0px-2px corners ONLY if the user explicitly requests brutalist/print style.`,
       `Tactile 3D buttons & icons: ${resolvedStyle.tactileButton.iconSpec} Use top 1px inner specular highlight (inset 0 1px 0 rgba(255,255,255,0.24)), layered soft shadow, frosted translucent secondary buttons, hover lift (-1px), and press scale ${resolvedStyle.tactileButton.pressScale}.`,
       ...(resolvedStyle.activeTabTokens
@@ -932,9 +972,9 @@ function buildMediaBlueprint(polarity: ColorMode): CraftMediaBlueprint {
       : "Keep primary CTAs crisp carbon (#111214 bg / #FAF9F6 ink) on warm light surfaces with subtle specular depth.";
   return {
     heroVisualTiers: [
-      "Tier 1 (Preferred): Bespoke generated 3D/editorial artwork, high-resolution photography, or a smooth looping WebM/MP4/GIF product visual matched to the canvas palette.",
-      "Tier 2: Living <LivingAtmosphereCanvas /> atmospheric light-field paired with a crisp interactive visual stage or data graphic.",
-      `Tier 3 (Banned): Never substitute a plain text-only coded monospace log/dashboard box with 0 images, 0 videos, and 0 canvases as the sole hero visual. ${ctaNote}`,
+      "Tier 1 (Preferred): Authentic domain visual artifact: live Old-Way vs New-Way config/CLI diff, interactive economic calculator, annotated document spread, art-directed photography, or looping product video matched to the canvas.",
+      "Tier 2: Living <LivingAtmosphereCanvas /> atmospheric light-field paired with a crisp interactive visual stage or architectural SVG chart/diagram (>= 180x120, >= 12px text).",
+      `Tier 3 (Banned): Never paste meaningless abstract AI 3D stock renders (floating glass cubes, dark server monoliths, glowing titanium pucks) AND never ship a plain text-only coded log box with 0 images, 0 videos, and 0 canvases. ${ctaNote}`,
     ],
     brandEcosystemIcons:
       "Whenever referencing real platforms or ecosystems (Discord, Telegram, Slack, GitHub, Stripe, Linear, Node.js, Python, Go, Rust, Docker, React), render crisp recognizable brand SVGs (e.g. simple-icons paths) paired with lucide-react (16px-18px, strokeWidth={1.75}) UI icons instead of bare gray text pills.",
@@ -1110,5 +1150,128 @@ export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
     mediaBlueprint: buildMediaBlueprint(polarity),
     recipes: buildCraftRecipes(polarity),
     craftBudget,
+  };
+}
+
+export function loadCreativeDirections(): CreativeDirectionsData {
+  if (!cachedCreativeDirections) {
+    cachedCreativeDirections = JSON.parse(
+      readFileSync(creativeDirectionsUrl, "utf8"),
+    ) as CreativeDirectionsData;
+  }
+  return cachedCreativeDirections;
+}
+
+export function getCreativeBrief(input: GetCreativeBriefInput): GetCreativeBriefResult {
+  const data = loadCreativeDirections();
+  const queryTokens = tokenize(input.query);
+  const domainTokens = tokenize(input.domain);
+  const toneTokens = tokenize(input.tone);
+  const allTokens = [...queryTokens, ...domainTokens, ...toneTokens];
+  const seed = `${input.query}|${input.domain ?? ""}|${input.tone ?? ""}|${input.polarity ?? ""}`.toLowerCase();
+
+  // 1. Score visual directions to determine the authentic CreativeDomain
+  let bestVisual: { item: CreativeVisualDirection; score: number; tieBreaker: number } | null = null;
+  for (const dir of data.visualDirections) {
+    let score = 0;
+    for (const token of domainTokens) {
+      if (dir.keywords.includes(token)) score += 30;
+      else if (dir.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 14;
+    }
+    for (const token of queryTokens) {
+      if (dir.keywords.includes(token)) score += 22;
+      else if (dir.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 10;
+    }
+    for (const token of toneTokens) {
+      if (dir.keywords.includes(token)) score += 10;
+    }
+    const tieBreaker = fnv1aHash(`${seed}:visual:${dir.id}`) % 1000;
+    if (
+      !bestVisual ||
+      score > bestVisual.score ||
+      (score === bestVisual.score && tieBreaker > bestVisual.tieBreaker)
+    ) {
+      bestVisual = { item: dir, score, tieBreaker };
+    }
+  }
+
+  const chosenVisual = bestVisual!.item;
+  const matchedDomain: CreativeDomain = chosenVisual.domain;
+
+  // 2. Score copy voice archetype aligned with domain + tone
+  let bestVoice: { item: CreativeCopyDirection; score: number; tieBreaker: number } | null = null;
+  for (const voice of data.copyVoices) {
+    let score = voice.domain === matchedDomain ? 40 : 0;
+    for (const token of allTokens) {
+      if (voice.keywords.includes(token)) score += 14;
+      else if (voice.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 6;
+    }
+    const tieBreaker = fnv1aHash(`${seed}:voice:${voice.id}`) % 1000;
+    if (
+      !bestVoice ||
+      score > bestVoice.score ||
+      (score === bestVoice.score && tieBreaker > bestVoice.tieBreaker)
+    ) {
+      bestVoice = { item: voice, score, tieBreaker };
+    }
+  }
+  const chosenVoice = bestVoice!.item;
+
+  // 3. Score anti-template narrativeArc aligned with matched domain + query intent
+  let bestArc: { item: NarrativeArcSpec; score: number; tieBreaker: number } | null = null;
+  for (const arc of data.narrativeArcs) {
+    let score = arc.domains.includes(matchedDomain) ? 34 : 0;
+    if (arc.domains.length === 1 && arc.domains[0] === matchedDomain) {
+      score += 10;
+    }
+    if (input.polarity && arc.recommendedPolarity === input.polarity) {
+      score += 12;
+    }
+    for (const token of queryTokens) {
+      if (arc.keywords.includes(token)) score += 20;
+      else if (arc.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 8;
+    }
+    for (const token of domainTokens) {
+      if (arc.keywords.includes(token)) score += 16;
+    }
+    for (const token of toneTokens) {
+      if (arc.keywords.includes(token)) score += 10;
+    }
+    const tieBreaker = fnv1aHash(`${seed}:arc:${arc.id}`) % 1000;
+    if (
+      !bestArc ||
+      score > bestArc.score ||
+      (score === bestArc.score && tieBreaker > bestArc.tieBreaker)
+    ) {
+      bestArc = { item: arc, score, tieBreaker };
+    }
+  }
+  const chosenArc = bestArc!.item;
+  const recommendedPolarity: ColorMode = input.polarity ?? chosenArc.recommendedPolarity;
+
+  const { keywords: _vk, ...visualDirection } = chosenVisual;
+  const { keywords: _ck, ...copyDirection } = chosenVoice;
+  const { domains: _ad, keywords: _ak, ...narrativeArc } = chosenArc;
+
+  const bannedVisualCliches = Array.from(
+    new Set([...chosenVisual.bannedGeneric3DRenders, ...data.sharedBannedVisualCliches]),
+  );
+
+  return {
+    query: input.query,
+    matchedDomain,
+    recommendedPolarity,
+    recommendedStyleIds: chosenArc.recommendedStyleIds,
+    recommendedLayoutId: chosenArc.recommendedLayoutId,
+    recommendedTypographyPairing: chosenArc.recommendedTypographyPairing,
+    visualDirection,
+    copyDirection,
+    narrativeArc: {
+      ...narrativeArc,
+      recommendedPolarity,
+    },
+    bannedVisualCliches,
+    antiTemplateLaws: data.sharedAntiTemplateLaws,
+    rejectionQuestions: data.rejectionQuestions,
   };
 }
