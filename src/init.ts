@@ -5,7 +5,7 @@ export type InitTarget = "claude" | "codex" | "antigravity" | "all";
 
 export interface InitAction {
   path: string;
-  action: "create" | "append" | "skip";
+  action: "create" | "append" | "skip" | "update";
   reason: string;
 }
 
@@ -75,7 +75,36 @@ function planPointerAppend(absPath: string, dryRun: boolean): InitAction {
   return { path: absPath, action: "append", reason: "appended art-director workflow pointer" };
 }
 
+// Bundle the standalone scanner so projects initialized via npx do not need a global binary.
+function planHooks(root: string, dryRun: boolean): InitAction[] {
+  const settings = resolve(root, ".claude/settings.json");
+  const file = resolve(root, ".claude/hooks/art-director.mjs");
+  const command = "node .claude/hooks/art-director.mjs --hook-lint";
+  const hadSettings = existsSync(settings);
+  const config = hadSettings ? JSON.parse(readFileSync(settings, "utf8")) : {};
+  const hooks = (config.hooks ??= {});
+  const post = (hooks.PostToolUse ??= []);
+  if (!Array.isArray(post)) throw new Error("Invalid Claude PostToolUse settings");
+  const installed = post.some((group: { matcher: string; hooks?: { command: string }[] }) =>
+    group.matcher === "Edit|Write" && group.hooks?.some(h => h.command === command));
+  const scanner = readFileSync(new URL("./hook.js", import.meta.url), "utf8") + "\nprocess.exitCode = runHook();\n";
+  const exists = existsSync(file);
+  const previous = exists ? readFileSync(file, "utf8") : "";
+  if (exists && !previous.endsWith("process.exitCode = runHook();\n")) throw new Error("Custom hook preserved at " + file);
+  if (!installed) post.push({ matcher: "Edit|Write", hooks: [{ type: "command", command }] });
+  if (!dryRun) {
+    mkdirSync(dirname(file), { recursive: true });
+    if (previous !== scanner) writeFileSync(file, scanner);
+    if (!installed) writeFileSync(settings, JSON.stringify(config, null, 2) + "\n");
+  }
+  return [
+    { path: file, action: previous === scanner ? "skip" : exists ? "update" : "create", reason: "standalone UI scanner" },
+    { path: settings, action: installed ? "skip" : hadSettings ? "update" : "create", reason: "Claude PostToolUse Edit|Write hook" },
+  ];
+}
+
 export function runInit(options: {
+  hooks?: boolean;
   target?: InitTarget;
   projectDir?: string;
   dryRun?: boolean;
@@ -84,7 +113,7 @@ export function runInit(options: {
   const projectDir = resolve(options.projectDir ?? process.cwd());
   const dryRun = options.dryRun ?? false;
   const skillContent = loadBundledSkill();
-  const actions: InitAction[] = [];
+  const actions: InitAction[] = options.hooks ? planHooks(projectDir, dryRun) : [];
 
   if (target === "claude" || target === "all") {
     actions.push(

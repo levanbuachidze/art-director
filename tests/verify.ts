@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile, spawn } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -18,6 +18,9 @@ import { promisify } from "node:util";
 import ts from "typescript";
 import { chromium } from "playwright";
 import { checkUi, clearAuditSession } from "../dist/checker.js";
+import { sourceCommercialAssets, type AssetInput } from "../dist/assets.js";
+import { blockNames, getSectionBlock } from "../dist/registry.js";
+import { fromOklch, swapBrand, toOklch } from "../dist/color.js";
 import { extractStyle } from "../dist/extractor.js";
 import {
   getCraftKit,
@@ -589,6 +592,31 @@ async function startFixtureServer(): Promise<{
 
   const server = createServer((req, res) => {
     const reqPath = (req.url ?? "/").split("?")[0];
+    if (reqPath === "/entrance") {
+      res.writeHead(200, { "Content-Type": "text/html" });
+      res.end(`<!doctype html><title>Metadata test</title>
+        <style>
+          @keyframes reveal { from { opacity: 0 } to { opacity: 1 } }
+          body { color: #888; background: white; font: 12px sans-serif }
+          main { animation: reveal 1s 30s both }
+        </style>
+        <main>
+          <div><p id="caption">Partner marks</p><svg></svg><svg></svg><svg></svg></div>
+          <div><p id="copy">Your subscription expires tomorrow.</p></div>
+          <div><p id="faint" style="color:#bbb">Partners</p><svg></svg><svg></svg><svg></svg></div>
+        </main>`);
+      return;
+    }
+    if (reqPath === "/deep") {
+      res.writeHead(200, { "Content-Type": "text/html" });
+      res.end(COMMERCIAL_PRODUCT_PAGE.replace("<h1>", `<h1 style='font-feature-settings:"ss01" 1'>`)
+        .replace("</main>", `</main>
+          <footer style="background:#111;color:white;display:grid;grid-template-columns:1fr 1fr">
+            <nav><a href="/shop">Shop</a><a href="/info">Info</a></nav>
+            <nav><a href="/privacy">Privacy</a><select aria-label="Language"><option>English</option></select></nav>
+          </footer>`));
+      return;
+    }
     if (reqPath === "/diff-test") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(diffFixed ? DIFF_PAGE_FIXED : DIFF_PAGE_BROKEN);
@@ -1074,7 +1102,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     "Unconstrained cloud/dev query must not blindly default to pitch-black dark mode",
   );
 
-  // v2.1.0: Dual-track commercial product-led brief routing, presets, layouts, and 9 TSX primitives
+  // v3.0.0: Dual-track commercial product-led brief routing, presets, layouts, and 9 TSX primitives
   for (const query of [
     "AI creative app", "consumer tools", "SaaS platform", "marketplace", "creative agency",
     "e-commerce storefront", "mainstream cloud hosting", "web hosting for small businesses",
@@ -1152,7 +1180,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   assert.ok(aiKit.tsxPrimitives.MicroUICard.includes("rounded-[20px]") && aiKit.tsxPrimitives.MicroUICard.includes("#F6F7FA"));
   assert.ok(aiKit.tsxPrimitives.DarkGalleryBand.includes('data-contrast-band="dark"') && aiKit.tsxPrimitives.DarkGalleryBand.includes("#0E1015"));
 
-  log("Picker, v2.1.0 dual-track creative brief, commercial presets/layouts, and 9 TSX primitives passed.");
+  log("Picker, v3.0.0 dual-track creative brief, commercial presets/layouts, and 9 TSX primitives passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
@@ -1174,7 +1202,7 @@ async function testExtractor(baseUrl: string): Promise<void> {
   assert.equal(result.styleContract.length, 5);
   assert.ok(result.anatomy && typeof result.anatomy.styleId === "string");
 
-  // v2.1.0: Commercial anatomy extraction against real commercial product fixture
+  // v3.0.0: Commercial anatomy extraction against real commercial product fixture
   const commExtracted = await extractStyle({
     url: `${baseUrl}/commercial-product`,
     viewport: "desktop",
@@ -1583,7 +1611,7 @@ async function testCalibrationAndCheckerV10(
     `warm-charcoal-diff mobile must score 100/100 under warm-charcoal, got ${warmDiffMobile.score}: ${JSON.stringify(warmDiffMobile.issues)}`,
   );
 
-  // 6f. v2.1.0 Commercial Product Web fixture (#FFFFFF + photo hero + #2563EB CTA + dropdown nav + micro-UI cards + #0E1015 dark gallery + 2-col FAQ) passes 100/100 on desktop & mobile
+  // 6f. v3.0.0 Commercial Product Web fixture (#FFFFFF + photo hero + #2563EB CTA + dropdown nav + micro-UI cards + #0E1015 dark gallery + 2-col FAQ) passes 100/100 on desktop & mobile
   const commDesktop = await checkUi({
     url: `${baseUrl}/commercial-product`,
     viewportPreset: "desktop",
@@ -1618,7 +1646,7 @@ async function testCalibrationAndCheckerV10(
   assert.ok(extra.issues.some(i => i.category === "style-drift" && i.message.includes("polarity")));
   const behind = await checkUi({ url: baseUrl + "/bar-behind" });
   assert.ok(!behind.issues.some(i => i.message.includes("Sticky bottom overlay")));
-  // 6g. v2.1.0 Sticky bottom overlay collision check (opengen.ai real UX bug)
+  // 6g. v3.0.0 Sticky bottom overlay collision check (opengen.ai real UX bug)
   const stickyCollision = await checkUi({
     url: `${baseUrl}/sticky-bottom-collision`,
     viewportPreset: "desktop",
@@ -1657,7 +1685,7 @@ async function testCalibrationAndCheckerV10(
     `demo-after mobile must score 100/100 under paper-atelier, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v2.1.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, commercial=${commDesktop.score}/${commMobile.score}, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
+    `Checker v3.0.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, commercial=${commDesktop.score}/${commMobile.score}, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
   );
 }
 
@@ -1869,8 +1897,259 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
   log(`Saved side-by-side proof to ${beforeAfterPath}`);
 }
 
+async function testAssets() {
+  const root = mkdtempSync(join(tmpdir(), "ad-assets-"));
+  const env: NodeJS.ProcessEnv = { ART_DIRECTOR_CACHE_DIR: join(root, "cache") };
+  const calls: string[] = [];
+  let time = 0, revalidated = 0, tracks = 0, attempts = 0;
+  const server = createServer((req, res) => {
+    const url = new URL(req.url!, "http://localhost");
+    const path = url.pathname;
+    calls.push(path);
+    const q = url.searchParams.get("q");
+    if (path === "/api.iconify.design/lucide/camera.svg" && attempts++ === 0) {
+      res.writeHead(503).end();
+      return;
+    }
+    if (req.headers["if-none-match"] === '"mock-v1"') {
+      revalidated++;
+      res.writeHead(304).end();
+      return;
+    }
+    res.setHeader("ETag", '"mock-v1"');
+    const json = (body: unknown) => res.end(JSON.stringify(body));
+    if (path === "/api.iconify.design/search") {
+      assert.equal(url.searchParams.get("prefix"), "lucide");
+      return json({ icons: ["tabler:camera", "lucide:camera", "lucide:camera-off", "lucide:camera-off", "lucide:switch-camera"] });
+    }
+    if (path === "/api.svgl.app/") {
+      const title = url.searchParams.get("search");
+      return json([{ title, route: title === "Invalid" ? "https://mock.test/invalid.svg" :
+        { light: "https://mock.test/light.svg", dark: "https://mock.test/dark.svg" },
+        ...(title === "Invalid" ? {} : { wordmark: "https://mock.test/wordmark.svg" }) }]);
+    }
+    if (path === "/mock.test/invalid.svg") return res.end("<html>not an svg</html>");
+    if (path.endsWith(".svg")) return res.end('<svg fill="none" width="24" height="24" stroke="#113355"><path d="M1 1L12 12"/></svg>');
+    if (path === "/api.openverse.org/v1/images/") {
+      if (url.searchParams.get("license") !== "cc0,pdm") return res.writeHead(400).end();
+      return json({ results: q === "ocean" ? ["by", "cc0", "pdm"].map(license => ({
+        creator: "Local", license, url: "https://mock.test/" + license + ".jpg",
+        foreign_landing_url: "https://mock.test/" + license,
+      })) : [] });
+    }
+    if (path.startsWith("/pixabay.com/api/")) {
+      if (url.searchParams.get("key") !== "mock-pixabay") return res.writeHead(403).end();
+      return json({ hits: [{ user: "Mock", pageURL: "https://mock.test/credit",
+        ...(path.endsWith("videos/") ? { videos: { medium: { url: "https://mock.test/sample.mp4" } } } :
+          { largeImageURL: "https://mock.test/photo.jpg" }) }] });
+    }
+    if (path.endsWith(".jpg")) return res.end(readFileSync(join(testsDir, "hero.jpg")));
+    if (path.endsWith(".mp4")) return res.end(Buffer.from("000000146674797069736f6d00000200", "hex"));
+    if (path.startsWith("/api.unsplash.com/")) {
+      if (req.headers.authorization !== "Client-ID mock-unsplash") return res.writeHead(403).end();
+      if (path.endsWith("/download")) { tracks++; return json({}); }
+      return json({ results: [{ urls: { regular: "https://images.unsplash.com/sample?ixid=kept" },
+        user: { name: "Studio", links: { html: "https://unsplash.com/@studio" } },
+        links: { html: "https://unsplash.com/photos/example", download_location: "https://api.unsplash.com/photos/example/download" } }] });
+    }
+    res.writeHead(404).end();
+  });
+  await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
+  const base = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  const runtime = { env, now: () => time, request: (async (url: string, options: RequestInit) => {
+    const remote = new URL(url);
+    return fetch(base + "/" + remote.hostname + remote.pathname + remote.search, options);
+  }) as typeof fetch };
+  const get = (input: AssetInput) => sourceCommercialAssets({ downloadDir: join(root, "public"), ...input }, runtime);
+  try {
+    await assert.rejects(get({ kind: "photo", query: "bad", count: 7 }));
+    const offline = await get({ kind: "photo", query: "cliffs", allowNetwork: false, paletteHex: ["#102030"] });
+    assert.equal(offline.kind, "art_brief");
+    assert.equal(offline.fallback, true);
+    assert.deepEqual(offline.artDirectionPrompt.paletteHex, ["#102030"]);
+    assert.deepEqual(Object.keys(offline.artDirectionPrompt), ["subject", "lighting", "paletteHex", "materialTexture", "composition", "negativeSpaceZone", "aspectRatio", "avoid"]);
+    assert.equal(calls.length, 0);
+    const icon = { kind: "ui_icon", query: "camera" } as const;
+    const first = await get(icon);
+    assert.equal(attempts, 2);
+    assert.equal(first.assets[0].spdx, "ISC");
+    assert.match(String(first.assets[0].svg), /viewBox="0 0 24 24"/);
+    assert.match(String(first.assets[0].svg), /fill="none".*stroke="currentColor"/);
+    time += 86_399_999;
+    assert.deepEqual(await get(icon), first);
+    assert.equal(calls.length, 2);
+    time += 2;
+    assert.deepEqual(await get(icon), first);
+    assert.equal(revalidated, 1);
+    assert.deepEqual(await get({ ...icon, allowNetwork: false }), first);
+    assert.equal(calls.length, 3);
+    const icons = await get({ ...icon, count: 3 });
+    assert.deepEqual(icons.assets.map(a => a.id), ["lucide:camera", "lucide:camera-off", "lucide:switch-camera"]);
+    assert.ok(!calls.some(path => path.includes("/tabler/")));
+    for (const family of ["phosphor", "tabler"] as const) {
+      const item = (await get({ ...icon, iconFamily: family })).assets[0];
+      assert.equal(item.id, family === "tabler" ? "tabler:camera" : "ph:camera");
+      assert.equal(item.spdx, "MIT");
+    }
+    const logo = (await get({ kind: "brand_logo", query: "Mock", polarity: "both" })).assets[0];
+    assert.equal(logo.provider, "svgl");
+    assert.match(JSON.stringify(logo.route), /light\.svg.*dark\.svg/);
+    assert.match(JSON.stringify(logo.wordmark), /wordmark\.svg/);
+    assert.match(JSON.stringify(logo), /#113355/);
+    assert.doesNotMatch(JSON.stringify(logo), /currentColor/);
+    const fallback = await get({ kind: "brand_logo", query: "Invalid" });
+    assert.equal(fallback.assets[0].id, "simple-icons:invalid");
+    const photos = await get({ kind: "photo", query: "ocean", count: 2 });
+    assert.deepEqual(photos.assets.map(a => a.license), ["cc0", "pdm"]);
+    assert.ok(!calls.includes("/mock.test/by.jpg"));
+    assert.equal((await get({ kind: "video", query: "wave" })).kind, "art_brief");
+    env.PIXABAY_API_KEY = "mock-pixabay";
+    for (const kind of ["photo", "video"] as const) {
+      const item = (await get({ kind, query: "wave" })).assets[0];
+      assert.equal(item.provider, "pixabay");
+      assert.equal(item.integrationContract, "download-to-public");
+      assert.ok(existsSync(String(item.localPath)));
+      assert.ok(String(item.localPath).endsWith(kind === "photo" ? ".jpg" : ".mp4"));
+      assert.doesNotMatch(JSON.stringify(item), /mock-pixabay/);
+    }
+    delete env.PIXABAY_API_KEY;
+    env.UNSPLASH_ACCESS_KEY = "mock-unsplash";
+    for (let i = 0; i < 2; i++) {
+      const item = (await get({ kind: "photo", query: "sun" })).assets[0];
+      assert.equal(item.integrationContract, "hotlink-with-utm-credit");
+      assert.equal(item.url, "https://images.unsplash.com/sample?ixid=kept");
+      assert.match(JSON.stringify(item.attribution), /utm_source=art_director&utm_medium=referral/);
+      assert.ok(!item.localPath && item.downloadTriggered);
+    }
+    assert.equal(tracks, 2);
+    assert.ok(!calls.some(path => path.includes("images.unsplash.com")));
+    log("Asset contracts, licensed selection, retry, ETag revalidation and cache-only mode passed.");
+  } finally {
+    await new Promise<void>(done => server.close(() => done()));
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+async function testRealism(baseUrl: string) {
+  const dir = mkdtempSync(join(tmpdir(), "art-director-v3-"));
+  const cli = async (...args: string[]) => {
+    const result = await execFileAsync(process.execPath, [serverEntry, ...args, "--json", "--compact"], { cwd: dir, encoding: "utf8" });
+    return JSON.parse(result.stdout);
+  };
+  try {
+    for (const color of ["#FF0000", "#2563EB", "#808080", "#050505", "#FFFFFF", "#1D4ED8"]) {
+      assert.equal(fromOklch(toOklch(color)), color);
+    }
+    const palette = { accent: "#2563EB", bg: "#FFFFFF", ink: "#0F172A", muted: "#526071", surface: "#F6F7FA", border: "#497ACC" };
+    const swapped = swapBrand(palette, "#C44150");
+    assert.equal(swapped.accent, "#C44150");
+    for (const key of ["ink", "muted", "bg", "surface"] as const) assert.equal(swapped[key], palette[key]);
+    assert.notEqual(swapped.border, palette.border);
+    assert.ok(Math.abs(toOklch(swapped.border).l - toOklch(palette.border).l) < 0.005);
+    assert.throws(() => swapBrand(palette, "#ZZZZZZ"));
+
+    const result = await cli("--extract", baseUrl + "/deep", "--depth", "anatomy", "--brand-primary", "#C44150", "--design-md");
+    assert.equal(result.palette.accent, "#C44150");
+    assert.match(result.tokenSnippet, /--accent: #C44150/);
+    assert.equal(result.anatomy.hasPhotographicHero, true);
+    assert.equal(result.anatomy.navigation.dropdownCount, 1);
+    assert.equal(result.anatomy.navigation.sticky, true);
+    assert.match(result.anatomy.hero.openTypeFeatures, /ss01/);
+    assert.ok(result.anatomy.hero.h1TrackingPx < 0 && result.anatomy.hero.hasInput);
+    assert.ok(result.anatomy.elevationSystem.shadows.length);
+    assert.equal(result.anatomy.sectionSequence[2].polarity, "dark");
+    assert.equal(result.anatomy.sectionSequence[2].bgHex, "#0E1015");
+    assert.ok(result.anatomy.sectionSequence[2].mediaAreaRatio > 0);
+    assert.match(result.anatomy.sectionSequence[1].grid, /px/);
+    assert.deepEqual(result.anatomy.footer, { type: "directory", columnCount: 2, linkCount: 3,
+      hasLocalePicker: true, hasLegalRow: true, invertedDark: true });
+    assert.equal(readFileSync(join(dir, "DESIGN.md"), "utf8"), result.designMd);
+    assert.match(result.designMd, /^---\ntokens:\n[\s\S]*accent: "#C44150"[\s\S]*\n---\n\n# Design rules/);
+
+    const url = baseUrl + "/commercial-product";
+    const report = await cli("--check", url, "--reference-url", url, "--capture-tiles", "--style", "commercial-product");
+    assert.equal(report.score, 100);
+    const keys = ["whitespaceOccupancy", "mediaAreaRatio", "textAreaRatio", "haslerColorfulness", "quadtreeBalance", "jpegCompressionComplexity"];
+    assert.deepEqual(Object.keys(report.referenceDeltas).sort(), [...keys].sort());
+    for (const key of keys) {
+      assert.ok(report.metrics[key] > 0 && Number.isFinite(report.metrics[key]));
+      if (key !== "haslerColorfulness") assert.ok(report.metrics[key] <= 1);
+      assert.ok(Math.abs(report.referenceDeltas[key]) < 0.001, key);
+    }
+    assert.match(report.visionNote, /Pass 1.*Pass 2/);
+    assert.doesNotMatch(JSON.stringify(report), /base64,/);
+    const names = ["desktop-hero", "desktop-mid", "desktop-footer", "mobile-hero"];
+    assert.deepEqual(report.tiles, names.map(name => join(dir, ".art-director/audit", name + ".png")));
+    for (const path of report.tiles) {
+      const png = readFileSync(path);
+      assert.equal(png.toString("ascii", 1, 4), "PNG");
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], path.includes("mobile-hero") ? [390, 844] : [1440, 900]);
+    }
+    assert.notDeepEqual(readFileSync(report.tiles[0]), readFileSync(report.tiles[2]));
+    const entrance = await checkUi({ url: baseUrl + "/entrance" });
+    const contrast = (id: string) => entrance.issues.find(i => i.category === "contrast" && i.selector.includes(id));
+    assert.equal(contrast("#caption")?.severity, "warning");
+    assert.equal(contrast("#copy")?.severity, "error");
+    assert.equal(contrast("#faint")?.severity, "error");
+
+    const other = await checkUi({ url, referenceUrl: baseUrl + "/warm-charcoal-diff" });
+    assert.ok(other.referenceDeltas!.mediaAreaRatio > 0);
+    assert.equal(other.tiles, undefined);
+
+    assert.equal(blockNames.length, 10);
+    assert.equal(new Set(blockNames).size, 10);
+    assert.throws(() => getSectionBlock("../package.json"));
+    for (const name of blockNames) {
+      const item = getSectionBlock(name);
+      assert.equal(item.shadcnInstallCmd, "npx shadcn@latest add levanbuachidze/art-director/" + name);
+      assert.equal(item.files.length, 1);
+      const code = item.files[0].content;
+      assert.ok(item.htmlCssGuidance && item.dependencies.length === 0);
+      for (const token of item.tokenBindings) assert.ok(code.includes("var(" + token + ")"), name + token);
+      const { diagnostics } = ts.transpileModule(code, {
+        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+        fileName: name + ".tsx", reportDiagnostics: true,
+      });
+      assert.deepEqual(diagnostics, [], name);
+    }
+
+    const brief = await cli("--assets", "art_brief", "mountains", "--offline", "--aspect-ratio", "portrait");
+    assert.equal(brief.artDirectionPrompt.aspectRatio, "portrait");
+    const settings = join(dir, ".claude/settings.json");
+    await cli("init", "--hooks", "--dry-run");
+    assert.ok(!existsSync(settings));
+    mkdirSync(dirname(settings));
+    writeFileSync(settings, JSON.stringify({ env: { KEEP: "yes" }, hooks: { PostToolUse: [{ matcher: "Bash", hooks: [] }] } }));
+    await cli("init", "--hooks");
+    await cli("init", "--hooks");
+    const config = JSON.parse(readFileSync(settings, "utf8"));
+    assert.equal(config.env.KEEP, "yes");
+    assert.deepEqual(config.hooks.PostToolUse.map((g: { matcher: string }) => g.matcher), ["Bash", "Edit|Write"]);
+    const hook = config.hooks.PostToolUse[1].hooks[0].command;
+    const lint = (event: unknown, args = [serverEntry, "--hook-lint"]) =>
+      spawnSync(process.execPath, args, { cwd: dir, input: JSON.stringify(event), encoding: "utf8" });
+    const write = (content: string, file_path = "src/Hero.tsx") => ({ tool_name: "Write", tool_input: { content, file_path } });
+    const bad = write('<a href="#">Scale effortlessly</a><p class="tracking-[-0.08em]">Lorem ipsum</p>');
+    const blocked = lint(bad);
+    assert.equal(blocked.status, 2);
+    assert.equal(blocked.stdout, "");
+    for (const issue of ["copy", "habit", "placebo", "placeholder"]) assert.ok(blocked.stderr.includes(issue));
+    assert.equal(lint(bad, hook.split(" ").slice(1)).status, 2);
+    assert.equal(lint({ tool_name: "Edit", tool_input: { file_path: "page.jsx", new_string: "<button onClick={() => {}}>Go</button>" } }).status, 2);
+    for (const good of [
+      write("Lorem ipsum", "tests/helper.ts"), write("Lorem ipsum", "README.md"),
+      write('<a href="#faq">FAQ</a>'), write("<code>Lorem ipsum</code>"), write('<!-- Lorem ipsum -->'),
+      write('<button onClick={submit}>Send</button>'), write("Lorem ipsum // art-director-ignore"),
+      write("/* art-director-ignore */ Lorem ipsum"), { tool_input: { file_path: 7 } },
+    ]) assert.equal(lint(good).status, 0);
+    log("Registry, OKLCH, DESIGN.md, anatomy, metrics, deltas, PNG dimensions and standalone hooks passed.");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function testMcpStdio(): Promise<void> {
-  log("Testing MCP stdio server handshake and 6-tool registration...");
+  log("Testing MCP stdio server handshake and 8-tool registration...");
 
   const child = spawn(process.execPath, [serverEntry], {
     stdio: ["pipe", "pipe", "pipe"],
@@ -1906,7 +2185,7 @@ async function testMcpStdio(): Promise<void> {
           return;
         }
       }
-      if (responses.length >= 2) {
+      if (responses.length >= 4) {
         clearTimeout(timer);
         resolvePromise();
       }
@@ -1933,6 +2212,12 @@ async function testMcpStdio(): Promise<void> {
   child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
   child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })}\n`);
 
+  for (const [id, name, args] of [
+    [3, "source_commercial_assets", { kind: "art_brief", query: "Studio portrait", allowNetwork: false }],
+    [4, "get_section_block", { name: "photo-prompt-hero" }],
+  ]) {
+    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }) + "\n");
+  }
   try {
     await waitForResponses;
   } finally {
@@ -1944,6 +2229,13 @@ async function testMcpStdio(): Promise<void> {
     | undefined;
   assert.ok(listResp?.result?.tools, "tools/list must return registered tools");
 
+  for (const id of [3, 4]) {
+    const response = responses.find(r => r.id === id)?.result as { content: Array<{ type: string; text: string }> };
+    assert.ok(response && !("structuredContent" in response));
+    assert.equal(response.content[0].type, "text");
+    const payload = JSON.parse(response.content[0].text);
+    assert.ok(id === 3 ? payload.artDirectionPrompt : payload.shadcnInstallCmd);
+  }
   const toolNames = listResp.result.tools.map((t) => t.name).sort();
   assert.deepEqual(toolNames, [
     "check_ui",
@@ -1951,7 +2243,9 @@ async function testMcpStdio(): Promise<void> {
     "get_craft_kit",
     "get_creative_brief",
     "get_layout",
+    "get_section_block",
     "pick_style",
+    "source_commercial_assets",
   ]);
   log(`MCP stdio passed: registered tools = ${toolNames.join(", ")}`);
 }
@@ -1959,13 +2253,15 @@ async function testMcpStdio(): Promise<void> {
 async function main(): Promise<void> {
   const { server, baseUrl, setDiffFixed } = await startFixtureServer();
   try {
+    await testAssets();
+    await testRealism(baseUrl);
     await testPickerLayoutsAndStacks();
     await testExtractor(baseUrl);
     await testCalibrationAndCheckerV10(baseUrl, setDiffFixed);
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v2.1.0 verification checks passed.");
+    log("All v3.0.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

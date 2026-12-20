@@ -1,15 +1,32 @@
 #!/usr/bin/env node
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
-import { checkUi } from "./checker.js";
-import { extractStyle } from "./extractor.js";
-import { runInit, type InitTarget } from "./init.js";
-import { getCraftKit, getCreativeBrief, getLayout, pickStyle } from "./picker.js";
+import { runHook } from "./hook.js";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import type { InitTarget } from "./init.js";
+import type { AssetInput } from "./assets.js";
 import type { ColorMode, ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
 
+// Keep the stdin hook path independent of Playwright, Zod and MCP startup.
+if (process.argv[2] === "--hook-lint") process.exit(runHook());
+
+const { runInit } = await import("./init.js");
+const { checkUi } = await import("./checker.js");
+const { extractStyle } = await import("./extractor.js");
+const { getCraftKit, getCreativeBrief, getLayout, pickStyle } = await import("./picker.js");
+const { assetSchema, sourceCommercialAssets } = await import("./assets.js");
+const { blockNames, getSectionBlock } = await import("./registry.js");
+const { z } = await import("zod");
+
 function parseCliArgs(argv: string[]): {
-  mode: "mcp" | "check" | "extract" | "craft-kit" | "brief" | "init" | "help";
+  assetInput?: AssetInput;
+  hooks?: boolean;
+  depth?: "tokens" | "anatomy";
+  brandPrimaryHex?: string;
+  designPath?: string;
+  referenceUrl?: string;
+  captureTiles?: boolean;
+  includeImages?: boolean;
+  mode: "assets" | "mcp" | "check" | "extract" | "craft-kit" | "brief" | "init" | "help";
   url?: string;
   query?: string;
   domain?: string;
@@ -37,8 +54,27 @@ function parseCliArgs(argv: string[]): {
 
   const getFlagValue = (flag: string): string | undefined => {
     const idx = argv.indexOf(flag);
-    return idx !== -1 && idx + 1 < argv.length ? argv[idx + 1] : undefined;
+    return idx !== -1 && idx + 1 < argv.length && !argv[idx + 1].startsWith("--") ? argv[idx + 1] : undefined;
   };
+
+  if (argv.includes("--assets")) {
+    const first = getFlagValue("--assets");
+    const explicitKind = getFlagValue("--kind");
+    const kind = explicitKind ?? first;
+    const query = getFlagValue("--query") ?? (explicitKind ? first : argv[argv.indexOf("--assets") + 2]);
+    const palette = getFlagValue("--palette-hex") ?? getFlagValue("--palette");
+    return {
+      mode: "assets", compact: argv.includes("--compact"),
+      assetInput: assetSchema.parse({
+        kind, query: query?.startsWith("--") ? undefined : query,
+        polarity: getFlagValue("--polarity"), iconFamily: getFlagValue("--icon-family"),
+        downloadDir: getFlagValue("--download-dir"), aspectRatio: getFlagValue("--aspect-ratio"),
+        count: argv.includes("--count") ? Number(getFlagValue("--count")) : undefined,
+        paletteHex: palette?.split(",").map(s => s.trim()),
+        allowNetwork: !argv.includes("--offline") && !argv.includes("--no-network"),
+      }),
+    };
+  }
 
   if (argv[0] === "init" || argv.includes("--init")) {
     const targetRaw = getFlagValue("--target");
@@ -49,6 +85,7 @@ function parseCliArgs(argv: string[]): {
 
     return {
       mode: "init",
+      hooks: argv.includes("--hooks"),
       target,
       projectDir: getFlagValue("--dir"),
       dryRun: argv.includes("--dry-run"),
@@ -71,6 +108,9 @@ function parseCliArgs(argv: string[]): {
 
     return {
       mode: "extract",
+      depth: z.enum(["tokens", "anatomy"]).optional().parse(getFlagValue("--depth")),
+      brandPrimaryHex: getFlagValue("--brand-primary"),
+      designPath: argv.includes("--design-md") ? getFlagValue("--design-md") ?? resolve(getFlagValue("--dir") ?? ".", "DESIGN.md") : undefined,
       url: argv[extractIdx + 1],
       extractViewport,
       format,
@@ -123,6 +163,9 @@ function parseCliArgs(argv: string[]): {
 
     return {
       mode: "check",
+      referenceUrl: getFlagValue("--reference-url") ?? getFlagValue("--reference"),
+      captureTiles: argv.includes("--capture-tiles"),
+      includeImages: argv.includes("--include-images"),
       url: argv[checkIdx + 1],
       out: getFlagValue("--out"),
       cleanOut: getFlagValue("--clean-out"),
@@ -149,6 +192,7 @@ function runCliInit(args: ReturnType<typeof parseCliArgs>): void {
     target: args.target,
     projectDir: args.projectDir,
     dryRun: args.dryRun,
+    hooks: args.hooks,
   });
 
   if (args.json) {
@@ -186,8 +230,12 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
     annotate: args.annotate,
     fullPage: args.fullPage,
     styleId: args.styleId,
+    referenceUrl: args.referenceUrl, captureTiles: args.captureTiles, includeImages: args.includeImages,
   });
 
+  if (!args.json && (result.tiles || result.referenceDeltas)) {
+    process.stdout.write(serializeJson({ tiles: result.tiles, referenceDeltas: result.referenceDeltas, visionNote: result.visionNote }) + "\n");
+  }
   if (args.json) {
     const payload = args.compact
       ? {
@@ -196,6 +244,7 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
           score: result.score,
           hygieneLabel: result.hygieneLabel,
           summary: result.summary,
+          metrics: result.metrics, referenceDeltas: result.referenceDeltas, tiles: result.tiles, visionNote: result.visionNote,
           diff: result.diff,
           issues: result.issues.map((i) => ({
             severity: i.severity,
@@ -268,11 +317,16 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
   }
 
   const result = await extractStyle({
+    depth: args.depth, brandPrimaryHex: args.brandPrimaryHex, emitDesignMd: !!args.designPath,
     url: args.url,
     viewport: args.extractViewport,
     format: args.format,
     projectDir: args.projectDir,
   });
+  if (args.designPath && result.designMd) {
+    mkdirSync(dirname(resolve(args.designPath)), { recursive: true });
+    writeFileSync(args.designPath, result.designMd);
+  }
 
   if (args.json) {
     const payload = args.compact
@@ -287,6 +341,7 @@ async function runCliExtract(args: ReturnType<typeof parseCliArgs>): Promise<voi
           },
           geometry: result.geometry,
           anatomy: result.anatomy,
+          designMd: result.designMd,
           detectedStack: result.detectedStack,
           tokenSnippet: result.tokenSnippet,
           styleContract: result.styleContract,
@@ -447,10 +502,28 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
 }
 
 async function startMcpServer(): Promise<void> {
+  const { McpServer } = await import("@modelcontextprotocol/sdk/server/mcp.js");
+  const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
   const server = new McpServer({
     name: "art-director",
-    version: "2.1.0",
+    version: "3.0.0",
   });
+
+  server.registerTool("source_commercial_assets", {
+    title: "Source commercial assets",
+    description: "Resolve photos, videos, official logo variants and UI icons or return an offline art brief. Media downloads default to public/assets. Set allowNetwork false for cache only.",
+    inputSchema: assetSchema.shape,
+  }, async input => ({
+    content: [{ type: "text", text: JSON.stringify(await sourceCommercialAssets(input)) }],
+  }));
+
+  server.registerTool("get_section_block", {
+    title: "Get a commercial section",
+    description: "Return a shadcn GitHub source command, TSX source files, token bindings and HTML/CSS guidance.",
+    inputSchema: { name: z.enum(blockNames) },
+  }, async ({ name }) => ({
+    content: [{ type: "text", text: JSON.stringify(getSectionBlock(name)) }],
+  }));
 
   server.registerTool(
     "get_creative_brief",
@@ -527,6 +600,9 @@ async function startMcpServer(): Promise<void> {
       description:
         "Inspect computed styles and commercial anatomy of any live URL or local HTML file in headless Chromium and return visual-area weighted palette roles, typography scale, geometry, anatomy (hasPhotographicHero, hasDarkContrastBand, hasDropdownNav, ctaColorStrategy, surfaceElevation, styleId, layoutId), stack-aware tokenSnippet, and a 5-rule style contract.",
       inputSchema: {
+        depth: z.enum(["tokens", "anatomy"]).optional().describe("Choose anatomy for navigation, hero, section sequence, elevation and footer."),
+        brandPrimaryHex: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+        emitDesignMd: z.boolean().optional(),
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z
           .enum(["desktop", "mobile"])
@@ -542,8 +618,8 @@ async function startMcpServer(): Promise<void> {
           .describe("Output token format (default: auto)"),
       },
     },
-    async ({ url, viewport, projectDir, format }) => {
-      const result = await extractStyle({ url, viewport, projectDir, format });
+    async input => {
+      const result = await extractStyle(input);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
@@ -611,6 +687,9 @@ async function startMcpServer(): Promise<void> {
           .enum(["desktop", "tablet", "mobile"])
           .optional()
           .describe("Viewport preset: desktop (1440x900), tablet (768x1024), or mobile (390x844)"),
+        referenceUrl: z.string().min(1).optional(),
+        captureTiles: z.boolean().optional().describe("Save four viewport PNGs under .art-director/audit"),
+        includeImages: z.boolean().optional().describe("Include local image paths only. Defaults to false."),
         width: z.number().int().min(320).max(3840).optional().describe("Custom viewport width in px"),
         height: z.number().int().min(320).max(2160).optional().describe("Custom viewport height in px"),
         screenshotPath: z
@@ -640,17 +719,11 @@ async function startMcpServer(): Promise<void> {
           .describe("Optional custom token compliance rules (allowedColors hex list, allowedFonts, maxRadiusPx)"),
       },
     },
-    async ({ url, viewport, width, height, screenshotPath, cleanScreenshotPath, annotate, fullPage, styleId, expectedTokens }) => {
+    async ({ viewport, width, height, ...options }) => {
       const result = await checkUi({
-        url,
+        ...options,
         viewport: width && height ? { width, height } : undefined,
         viewportPreset: viewport,
-        screenshotPath,
-        cleanScreenshotPath,
-        annotate,
-        fullPage,
-        styleId,
-        expectedTokens,
       });
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
@@ -678,6 +751,9 @@ async function main(): Promise<void> {
         "  art-director --extract <url|file> [options]   Extract design tokens from a URL or file",
         '  art-director --craft-kit "<query>" [options]  Get top 3-4 routed UI libraries + TSX primitives',
         "",
+        "  art-director --assets <kind> <query> [--count 1..6] [--aspect-ratio wide|square|portrait]",
+        "    [--icon-family lucide|phosphor|tabler] [--polarity light|dark|both] [--palette-hex <hex,...>] [--download-dir <path>] [--offline]",
+        "  art-director --hook-lint                     Read a Claude Edit or Write event on stdin",
         "Options for --brief:",
         "  --domain <name>    Optional industry or category hint",
         "  --tone <tone>      Optional voice/aesthetic tone",
@@ -686,12 +762,15 @@ async function main(): Promise<void> {
         "  --compact          Minimal-token output",
         "",
         "Options for init:",
+        "  --hooks            Install standalone Claude PostToolUse scanner",
         "  --target <name>    claude | codex | antigravity | all (default: all)",
         "  --dir <path>       Target project directory (default: cwd)",
         "  --dry-run          Preview planned file operations without writing",
         "  --json             Output machine-readable JSON",
         "",
         "Options for --check:",
+        "  --reference-url <url>  Compare viewport metrics",
+        "  --capture-tiles or --include-images  Write four local PNGs",
         "  --out <path>       Save screenshot (redline overlay by default; pass --clean for unannotated)",
         "  --clean-out <path> Save a clean unannotated preview screenshot (zero HUD)",
         "  --clean            Disable redline boxes and audit HUD on --out",
@@ -704,6 +783,7 @@ async function main(): Promise<void> {
         "  --compact          Minimal-token output",
         "",
         "Options for --extract:",
+        "  --depth tokens|anatomy  --brand-primary #RRGGBB  --design-md [path]",
         "  --viewport <mode>  desktop (1440x900) | mobile (390x844)",
         "  --format <fmt>     auto | css | tailwind-v4 | tailwind-v3",
         "  --dir <path>       Project directory for stack auto-detection",
@@ -719,6 +799,11 @@ async function main(): Promise<void> {
       ].join("\n"),
     );
     process.exit(0);
+  }
+
+  if (args.mode === "assets") {
+    process.stdout.write(serializeJson(await sourceCommercialAssets(args.assetInput!), args.compact) + "\n");
+    return;
   }
 
   if (args.mode === "init") {

@@ -1,9 +1,11 @@
+import { swapBrand } from "./color.js";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { buildStackTokenSnippet, detectProjectStack } from "./stack.js";
 import type {
   ColorMode,
+  DetailedAnatomy,
   ExtractedCommercialAnatomy,
   ExtractedGeometry,
   ExtractedPalette,
@@ -68,6 +70,7 @@ function generateExtractedCssVariables(data: RawExtractedData): string {
     `  --font-mono: ${monoStack};`,
     ``,
     `  /* Geometry */`,
+    `  --radius: ${geometry.dominantRadius};`,
     `  --radius-base: ${geometry.dominantRadius};`,
     `  --container-max: ${geometry.containerMaxWidth};`,
     `}`,
@@ -116,6 +119,20 @@ function buildStyleContract(data: RawExtractedData): string[] {
     surfaceRule,
     `Keep border-radius centered around ${geometry.dominantRadius} and constrain primary page containers to ${geometry.containerMaxWidth}.`,
   ];
+}
+
+function designDocument(data: RawExtractedData, rules: string[]) {
+  const tokens = { ...data.palette, displayFont: data.typography.displayFont, bodyFont: data.typography.bodyFont,
+    radius: data.geometry.dominantRadius, maxWidth: data.geometry.containerMaxWidth };
+  return [
+    "---", "tokens:", ...Object.entries(tokens).map(([key, value]) => "  " + key + ": " + JSON.stringify(value)),
+    "---", "", "# Design rules", "", ...rules.map(rule => "- " + rule),
+    "- Verify contrast after any palette change, including hover and focus states.",
+    "", "## Composition", "", "Start with " + data.anatomy.layoutId + " and the " + data.anatomy.styleId + " preset.",
+    ...(data.anatomy.sectionSequence ?? []).map((s, i) =>
+      (i + 1) + ". " + s.polarity + " section, " + s.bgHex + ", " + s.grid + ", " + Math.round(s.mediaAreaRatio * 100) + "% media."),
+    "",
+  ].join("\n");
 }
 
 export async function extractStyle(input: ExtractStyleInput): Promise<ExtractStyleResult> {
@@ -171,7 +188,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       }
     });
 
-    const extracted = await page.evaluate((): RawExtractedData => {
+    const extracted = await page.evaluate((deep): RawExtractedData => {
       type Rgb = { r: number; g: number; b: number; a: number };
 
       const parseColor = (cssColor: string): Rgb | null => {
@@ -478,7 +495,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         return (Math.max(l, bgLum) + 0.05) / (Math.min(l, bgLum) + 0.05);
       };
 
-      const viableInkBuckets = textBuckets.filter((b) => contrastWithBg(b) >= 4.5 && saturation(b) < 45);
+      const viableInkBuckets = textBuckets.filter((b) => contrastWithBg(b) >= 4.5 && (saturation(b) < 45 || Math.max(b.r, b.g, b.b) - Math.min(b.r, b.g, b.b) < 36));
       const inkCandidate =
         (viableInkBuckets.length > 0
           ? [...viableInkBuckets].sort((a, b) => contrastWithBg(b) - contrastWithBg(a))[0]
@@ -490,14 +507,14 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         textBuckets.find(
           (b) =>
             colorDist(b, inkCandidate) > 25 &&
-            contrastWithBg(b) >= 2.2 &&
+            contrastWithBg(b) >= 4.5 &&
             contrastWithBg(b) < contrastWithBg(inkCandidate) - 0.5,
         ) ??
         textBuckets.find((b) => colorDist(b, inkCandidate) > 20) ??
         (mode === "dark" ? { r: 148, g: 163, b: 184, weight: 1 } : { r: 100, g: 116, b: 139, weight: 1 });
 
       const surfaceCandidate =
-        surfaceBuckets[0] ??
+        surfaceBuckets.find(b => (luminance(b) < 0.28) === (mode === "dark")) ??
         (mode === "dark"
           ? {
               r: Math.min(255, bgRgb.r + 12),
@@ -573,7 +590,7 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         if (topWidth) containerMaxWidth = `${topWidth[0]}px`;
       }
 
-      // v2.1.0: Commercial anatomy signals
+      // Commercial anatomy signals
       const hasPhotographicHero = Boolean(heroMedia);
       const hasDarkContrastBand = mode === "light" && visibleEls.some(el => {
         if (!el.matches('section, main > div, body > div, [data-contrast-band="dark"]') ||
@@ -659,6 +676,71 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
         layoutId = "visual-cinema-hero";
       }
 
+      function details(): DetailedAnatomy {
+        const background = (el: Element | null): Rgb => {
+          if (!el) return { ...bgRgb, a: 1 };
+          const color = parseColor(getComputedStyle(el).backgroundColor);
+          if (!color || color.a === 0) return background(el.parentElement);
+          return color.a >= 1 ? color : { ...compositeOver(color, background(el.parentElement)), a: 1 };
+        };
+        const header = visibleEls.find(el => el.matches('header, [role="banner"], nav'));
+        const headerCss = header && getComputedStyle(header);
+        const h1 = h1El && getComputedStyle(h1El);
+        const links = (el?: Element) => Array.from(el?.querySelectorAll("a[href]") ?? []).filter(isVisible);
+        const foot = visibleEls.find(el => el.matches('body > footer, [role="contentinfo"], footer:not(article footer, section footer)'));
+        const footLinks = links(foot);
+        const groups = Array.from(foot?.querySelectorAll("ul, nav, [data-footer-column]") ?? [])
+          .filter(el => isVisible(el) && links(el).length && !el.querySelector("ul, nav, [data-footer-column]"));
+        const columns = (root: Element) => {
+          const grid = [root, ...root.querySelectorAll("*")].find(el => getComputedStyle(el).display === "grid");
+          return grid ? getComputedStyle(grid).gridTemplateColumns : "";
+        };
+        const columnCount = foot ? Math.max(groups.length, columns(foot).split(" ").filter(Boolean).length, footLinks.length ? 1 : 0) : 0;
+        const sections = visibleEls.filter(el => el.matches('section, [data-contrast-band], [data-section]') &&
+          !el.parentElement?.closest("section, [data-section], header, footer, nav"));
+        const sequence = sections.length ? sections : visibleEls.filter(el => el.matches("main > *"));
+        const sectionSequence = sequence.slice(0, 40).map((section): DetailedAnatomy["sectionSequence"][number] => {
+          const bounds = section.getBoundingClientRect();
+          const bg = background(section);
+          const media = [section, ...section.querySelectorAll("img,video,canvas,svg,div,figure")].filter(el =>
+            isVisible(el) && (el.matches("img,video,canvas,svg") || getComputedStyle(el).backgroundImage.includes("url(")));
+          const area = media.reduce((sum, el) => {
+            const r = el.getBoundingClientRect();
+            const w = Math.max(0, Math.min(bounds.right, r.right) - Math.max(bounds.left, r.left));
+            const h = Math.max(0, Math.min(bounds.bottom, r.bottom) - Math.max(bounds.top, r.top));
+            return sum + w * h;
+          }, 0);
+          return {
+            heading: (section.querySelector("h1,h2,h3")?.textContent ?? "").trim().slice(0, 100),
+            bgHex: toHex(bg), polarity: luminance(bg) < 0.28 ? "dark" : "light",
+            grid: columns(section) || getComputedStyle(section).display,
+            mediaAreaRatio: Math.min(1, area / (bounds.width * bounds.height)),
+          };
+        });
+        const shadows = new Set<string>();
+        for (const el of visibleEls) {
+          const shadow = getComputedStyle(el).boxShadow;
+          if (shadow !== "none") shadows.add(shadow);
+          if (shadows.size === 6) break;
+        }
+        return {
+          navigation: {
+            linkCount: links(header).length,
+            dropdownCount: Array.from(header?.querySelectorAll("button[aria-expanded], [aria-haspopup], details") ?? []).filter(isVisible).length,
+            sticky: ["sticky", "fixed"].includes(headerCss?.position ?? ""),
+            heightPx: Math.round(header?.getBoundingClientRect().height ?? 0),
+          },
+          hero: { openTypeFeatures: h1?.fontFeatureSettings ?? "normal", h1TrackingPx: parseFloat(h1?.letterSpacing ?? "") || 0,
+            alignment: h1?.textAlign ?? "start", hasInput: !!hero?.querySelector('input:not([type=hidden]),textarea') },
+          sectionSequence,
+          elevationSystem: { treatment: surfaceTreatment, shadows: [...shadows], borderCount },
+          footer: { type: !foot ? "none" : columnCount >= 2 ? "directory" : "compact", columnCount, linkCount: footLinks.length,
+            hasLocalePicker: !!foot?.querySelector('[hreflang], [aria-label*="language" i], [aria-label*="locale" i], select[name*="lang" i], select[name*="locale" i]'),
+            hasLegalRow: /copyright|©|privacy|terms of|legal/i.test(foot?.textContent ?? ""),
+            invertedDark: !!foot && mode === "light" && luminance(background(foot)) < 0.28 },
+        };
+      }
+
       return {
         mode,
         palette: {
@@ -694,9 +776,13 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
           surfaceElevation,
           styleId,
           layoutId,
+          ...(deep ? details() : {}),
         },
       };
-    });
+    }, input.depth === "anatomy");
+
+    if (input.brandPrimaryHex) extracted.palette = swapBrand(extracted.palette, input.brandPrimaryHex);
+    const styleContract = buildStyleContract(extracted);
 
     const cssVariables = generateExtractedCssVariables(extracted);
     const tailwindTheme = generateExtractedTailwindTheme(extracted);
@@ -728,7 +814,8 @@ export async function extractStyle(input: ExtractStyleInput): Promise<ExtractSty
       tokenSnippet,
       cssVariables,
       tailwindTheme,
-      styleContract: buildStyleContract(extracted),
+      styleContract,
+      ...(input.emitDesignMd ? { designMd: designDocument(extracted, styleContract) } : {}),
     };
   } finally {
     await browser.close();

@@ -438,6 +438,9 @@ export interface ExpectedDesignTokens {
 export type ViewportPreset = "desktop" | "tablet" | "mobile";
 
 export interface CheckUiOptions {
+  referenceUrl?: string;
+  captureTiles?: boolean;
+  includeImages?: boolean;
   url: string;
   viewport?: ViewportSize;
   viewportPreset?: ViewportPreset;
@@ -450,7 +453,16 @@ export interface CheckUiOptions {
   expectedTokens?: ExpectedDesignTokens;
 }
 
-export interface CheckUiMetrics {
+export interface AestheticMetrics {
+  whitespaceOccupancy: number;
+  mediaAreaRatio: number;
+  textAreaRatio: number;
+  haslerColorfulness: number;
+  quadtreeBalance: number;
+  jpegCompressionComplexity: number;
+}
+
+export interface CheckUiMetrics extends AestheticMetrics {
   horizontalOverflowPx: number;
   fontFamilies: string[];
   loadedFonts: string[];
@@ -472,6 +484,9 @@ export interface CheckUiMetrics {
 }
 
 export interface CheckUiResult {
+  referenceDeltas?: AestheticMetrics;
+  tiles?: string[];
+  visionNote: string;
   url: string;
   viewport: ViewportSize;
   passed: boolean;
@@ -494,6 +509,9 @@ export interface CheckUiResult {
 export type ExtractViewportPreset = "desktop" | "mobile";
 
 export interface ExtractStyleInput {
+  depth?: "tokens" | "anatomy";
+  brandPrimaryHex?: string;
+  emitDesignMd?: boolean;
   url: string;
   viewport?: ExtractViewportPreset;
   timeoutMs?: number;
@@ -524,7 +542,16 @@ export interface ExtractedGeometry {
   containerMaxWidth: string;
 }
 
-export interface ExtractedCommercialAnatomy {
+export interface DetailedAnatomy {
+  navigation: { linkCount: number; dropdownCount: number; sticky: boolean; heightPx: number };
+  hero: { openTypeFeatures: string; h1TrackingPx: number; hasInput: boolean; alignment: string };
+  sectionSequence: Array<{ heading: string; polarity: ColorMode; bgHex: string; grid: string; mediaAreaRatio: number }>;
+  elevationSystem: { treatment: ExtractedGeometry["surfaceTreatment"]; shadows: string[]; borderCount: number };
+  footer: { type: "none" | "compact" | "directory"; columnCount: number; linkCount: number;
+    hasLocalePicker: boolean; hasLegalRow: boolean; invertedDark: boolean };
+}
+
+export interface ExtractedCommercialAnatomy extends Partial<DetailedAnatomy> {
   hasPhotographicHero: boolean;
   hasDarkContrastBand: boolean;
   hasDropdownNav: boolean;
@@ -535,6 +562,7 @@ export interface ExtractedCommercialAnatomy {
 }
 
 export interface ExtractStyleResult {
+  designMd?: string;
   url: string;
   viewport: ViewportSize;
   mode: ColorMode;

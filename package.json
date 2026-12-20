@@ -1,7 +1,7 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "2.1.0",
-  "description": "Dual-track commercial product-led web and studio/engineering design systems, 9 TSX primitives, URL anatomy extraction, and Playwright UX auditing for AI coding agents (MCP + CLI).",
+  "version": "3.0.0",
+  "description": "Commercial asset sourcing, design tokens, installable React sections and Playwright UI audits for AI coding agents (MCP + CLI).",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -10,6 +10,8 @@
   "files": [
     "dist",
     "data",
+    "registry.json",
+    "registry",
     "SKILL.md",
     "README.md",
     "LICENSE"

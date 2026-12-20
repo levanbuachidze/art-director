@@ -1,9 +1,11 @@
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { measure, compareReference, captureAuditTiles, settleEntrances } from "./aesthetics.js";
 import { chromium } from "playwright";
 import { getStyleById } from "./picker.js";
 import type {
+  AestheticMetrics,
   AuditCategory,
   AuditDiff,
   AuditIssue,
@@ -252,7 +254,7 @@ interface PrimaryCtaTarget {
 
 interface RawDomAudit {
   issues: AuditIssue[];
-  metrics: CheckUiMetrics;
+  metrics: Omit<CheckUiMetrics, keyof AestheticMetrics>;
   isDarkCanvas: boolean;
   primaryCta: PrimaryCtaTarget | null;
 }
@@ -303,6 +305,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       });
     }
 
+    await settleEntrances(page);
     let resolvedScreenshotPath: string | undefined;
     if (options.screenshotPath && !shouldAnnotate) {
       resolvedScreenshotPath = resolve(options.screenshotPath);
@@ -399,6 +402,10 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         };
 
         const parseColor = (cssColor: string): Rgba | null => {
+          // Chromium serializes some color-mix backgrounds as normalized sRGB.
+          const srgb = cssColor.match(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/);
+          if (srgb) return { r: 255 * Number(srgb[1]), g: 255 * Number(srgb[2]),
+            b: 255 * Number(srgb[3]), a: Number(srgb[4] ?? 1) };
           const rgbMatch = cssColor.match(
             /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i,
           );
@@ -815,8 +822,14 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
 
           if (ratio < threshold) {
             contrastCount += 1;
-            const inFooter = el.closest("footer") !== null;
-            const severity = inFooter && ratio >= 3.0 ? "warning" : "error";
+            // Short, noninteractive captions on a row of marks are secondary metadata.
+            // Keep the AA finding and suggested fix. Body copy and controls remain errors.
+            const group = el.parentElement;
+            const markCaption = el.matches("p, small, figcaption") && fontSize <= 13 && rawText.length <= 64 &&
+              !el.closest("a, button, [role=button]") && !el.querySelector("a, button, [tabindex]") &&
+              group?.innerText.trim().toLowerCase() === rawText.toLowerCase() &&
+              group.querySelectorAll("img, svg").length >= 3;
+            const severity = (el.closest("footer") || markCaption) && ratio >= 3.0 ? "warning" : "error";
             const suggestedHex = suggestCompliantColor(fg, bg, threshold);
             issues.push({
               id: nextId("contrast"),
@@ -3548,6 +3561,13 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       { complianceSpec: compliance },
     );
 
+    const aesthetics = await measure(page);
+    const referenceDeltas = options.referenceUrl
+      ? await compareReference(context, normalizeTargetUrl(options.referenceUrl), viewport, timeoutMs, aesthetics)
+      : undefined;
+    const tiles = options.captureTiles || options.includeImages
+      ? await captureAuditTiles(context, targetUrl, timeoutMs) : undefined;
+
     // 10c. Real Playwright :hover physics test on primary CTA
     if (rawAudit.primaryCta) {
       const cta = rawAudit.primaryCta;
@@ -4141,6 +4161,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       }
     }
 
+    const metrics = { ...rawAudit.metrics, ...aesthetics };
     const hygieneLabel = passed
       ? `Technical Hygiene: ${score}/100 (HYGIENE PASS — NOT art-direction approval)`
       : `Technical Hygiene: ${score}/100 (HYGIENE FAIL)`;
@@ -4162,14 +4183,19 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       screenshotPath: resolvedScreenshotPath,
       cleanScreenshotPath: resolvedCleanScreenshotPath,
       visualCritiqueChecklist: buildVisualCritiqueChecklist(
-        rawAudit.metrics,
+        metrics,
         rawAudit.isDarkCanvas,
         viewport.width,
         styleLabel,
       ),
       critiqueReminder:
         "Technical Hygiene is NOT art-direction approval. Inspect clean desktop (1440x900) and mobile (390x844) screenshots and run all 7 Creative Director Rejection Pass checks before shipping.",
-      metrics: rawAudit.metrics,
+      metrics,
+      referenceDeltas,
+      tiles,
+      visionNote: tiles
+        ? "Pass 1: inspect the four local tiles for hierarchy, visual proof and clipping. Pass 2: after fixes, recapture and compare only affected tiles. Stop after two passes."
+        : "Pass 1: review metrics and findings. Pass 2: verify fixes against a fresh audit. Enable captureTiles for local visual review.",
     };
   } finally {
     await browser.close();

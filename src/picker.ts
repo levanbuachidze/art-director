@@ -469,6 +469,7 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --word-spacing-display: ${wordSpacingDisplay};`,
     ``,
     `  /* Geometry & Spacing */`,
+    `  --radius: ${radii.lg};`,
     `  --radius-sm: ${radii.sm};`,
     `  --radius-md: ${radii.md};`,
     `  --radius-lg: ${radii.lg};`,

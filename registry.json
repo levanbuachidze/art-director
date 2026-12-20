@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "art-director",
+  "homepage": "https://github.com/levanbuachidze/art-director",
+  "items": [
+    {
+      "name": "platform-mega-nav",
+      "type": "registry:block",
+      "title": "Platform Mega Nav",
+      "description": "Use a labeled nav with disclosure buttons, two-column link groups and a mobile drawer. Close on Escape and restore focus.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/platform-mega-nav.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "photo-prompt-hero",
+      "type": "registry:block",
+      "title": "Photo Prompt Hero",
+      "description": "Use a scrim over an object-fit cover photograph. Submit one labeled input to a real form endpoint.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/photo-prompt-hero.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "split-product-hero",
+      "type": "registry:block",
+      "title": "Split Product Hero",
+      "description": "Use a responsive two-column grid with a single action, evidence line and product figure. Stack the copy first on narrow screens.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/split-product-hero.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "micro-ui-steps",
+      "type": "registry:block",
+      "title": "Micro Ui Steps",
+      "description": "Use a numbered list of three cards. Put a real selector, format choice or preview above two short lines of copy.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/micro-ui-steps.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "photo-overlay-feature",
+      "type": "registry:block",
+      "title": "Photo Overlay Feature",
+      "description": "Use a vertical group of pressed buttons paired with one changing figure. Dock one translucent caption on the photo.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/photo-overlay-feature.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dark-gallery-band",
+      "type": "registry:block",
+      "title": "Dark Gallery Band",
+      "description": "Place a single dark section between light bands. Use linked figures with descriptive alt text and captions.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/dark-gallery-band.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "evidence-trust-strip",
+      "type": "registry:block",
+      "title": "Evidence Trust Strip",
+      "description": "Use a horizontally scrollable list of blockquotes. Credit each quote and link to a verifiable source.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/evidence-trust-strip.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tiered-pricing-matrix",
+      "type": "registry:block",
+      "title": "Tiered Pricing Matrix",
+      "description": "Use a semantic comparison table with row and column headers. Keep the first column sticky and enable keyboard scrolling on narrow screens.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/tiered-pricing-matrix.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "two-col-faq",
+      "type": "registry:block",
+      "title": "Two Col Faq",
+      "description": "Use a section heading beside a vertical stack of native details and summary controls. Collapse to one column on mobile.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/two-col-faq.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "fat-directory-footer",
+      "type": "registry:block",
+      "title": "Fat Directory Footer",
+      "description": "Use a footer landmark, labeled link groups, a separate legal row and a language selector with explicit destination links.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/fat-directory-footer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}
