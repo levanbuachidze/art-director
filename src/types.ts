@@ -84,6 +84,23 @@ export interface MotionSignatureSpec {
   iconSystem: string;
 }
 
+export interface AccentVariant {
+  id: string;
+  name: string;
+  accent: string;
+  accentText: string;
+  glowRgba: string;
+  keywords: string[];
+}
+
+export interface ActiveTabTokens {
+  trackBg: string;
+  activeBg: string;
+  activeInk: string;
+  activeShadow: string;
+  rule: string;
+}
+
 export interface DesignStyle {
   id: string;
   name: string;
@@ -96,6 +113,9 @@ export interface DesignStyle {
   tactileButton: TactileButtonSpec;
   surfaceCraft?: SurfaceCraftSpec;
   motionSignature?: MotionSignatureSpec;
+  accentPool?: AccentVariant[];
+  selectedAccentVariant?: string;
+  activeTabTokens?: ActiveTabTokens;
   typography: StyleTypography;
   radii: StyleRadii;
   spacing: StyleSpacing;
@@ -209,6 +229,12 @@ export interface CraftKitRecipes {
   springTokens: string;
 }
 
+export interface CraftKitTsxPrimitives {
+  SlidingSegmentedControl: string;
+  TactileSwitch: string;
+  AppStageFrame: string;
+}
+
 export interface GetCraftKitInput {
   query: string;
   polarity?: ColorMode;
@@ -222,6 +248,8 @@ export interface GetCraftKitResult {
   totalSelected: number;
   recommended: CraftLibrary[];
   recommendedByRole: Partial<Record<CraftKitRole, CraftLibrary[]>>;
+  installCommands: string[];
+  tsxPrimitives: CraftKitTsxPrimitives;
   recipes: CraftKitRecipes;
   craftBudget: CraftBudget;
 }
@@ -258,6 +286,7 @@ export type AuditCategory =
   | "overlay-clutter"
   | "brand-craft"
   | "mobile-craft"
+  | "layout-balance"
   | "alignment"
   | "hierarchy"
   | "style-drift";

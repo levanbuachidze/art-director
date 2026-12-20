@@ -275,6 +275,31 @@
       margin-top: 12px;
       color: #0f172a;
     }
+    .cramped-ui-title {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      color: #0f172a;
+    }
+    .repeat-grid-sec {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 20px 32px;
+      background: #f8fafc;
+    }
+    .repeat-grid-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .repeat-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 92px;
+    }
     @media (max-width: 480px) {
       header { padding: 0 16px; }
       header nav { display: none; }
@@ -375,6 +400,7 @@
   <section style="min-height: 460px; max-width: 1200px; margin: 0 auto; padding: 32px; background: #f8fafc;">
     <h2 id="formula-slogan" style="font-size: 24px;">Two instruments. One reference plane.</h2>
     <h2 class="orphan-heading" id="orphan-h2">Calibrated acoustic measurements work</h2>
+    <h3 class="cramped-ui-title" id="cramped-ui-title">Selective webhook dead-letter replay queue</h3>
     <p id="clipped-caption" style="height: 22px; overflow: hidden; max-width: 240px;">This caption is intentionally clipped vertically inside a rigid fixed-height box on narrow mobile viewports so lines vanish.</p>
     <div id="fake-google-proof" style="margin-top: 16px; display: inline-flex; gap: 8px; align-items: center;">
       <span id="green-stars" style="color: #16a34a;">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
@@ -410,6 +436,27 @@
     <h2 style="font-size: 24px;">Flat Band Two</h2>
     <p>Reusing the exact same primary photograph in a lower band.</p>
     <img id="duplicate-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Crect width='320' height='200' fill='%23334155'/%3E%3C/svg%3E" width="320" height="200" alt="Repeated studio monitor scene" style="margin-top: 12px;" />
+  </section>
+  <section class="repeat-grid-sec" id="repeat-grid-1">
+    <div class="repeat-grid-row">
+      <div class="repeat-card"><strong>Grid A1</strong><p>Cookie-cutter card block.</p></div>
+      <div class="repeat-card"><strong>Grid A2</strong><p>Cookie-cutter card block.</p></div>
+      <div class="repeat-card"><strong>Grid A3</strong><p>Cookie-cutter card block.</p></div>
+    </div>
+  </section>
+  <section class="repeat-grid-sec" id="repeat-grid-2">
+    <div class="repeat-grid-row">
+      <div class="repeat-card"><strong>Grid B1</strong><p>Cookie-cutter card block.</p></div>
+      <div class="repeat-card"><strong>Grid B2</strong><p>Cookie-cutter card block.</p></div>
+      <div class="repeat-card"><strong>Grid B3</strong><p>Cookie-cutter card block.</p></div>
+    </div>
+  </section>
+  <section class="repeat-grid-sec" id="repeat-grid-3">
+    <div class="repeat-grid-row">
+      <div class="repeat-card"><strong>Grid C1</strong><p>Cookie-cutter card block.</p></div>
+      <div class="repeat-card"><strong>Grid C2</strong><p>Cookie-cutter card block.</p></div>
+      <div class="repeat-card"><strong>Grid C3</strong><p>Cookie-cutter card block.</p></div>
+    </div>
   </section>
   <script>
     document.getElementById("trapped-modal-trigger")?.addEventListener("click", () => {

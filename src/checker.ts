@@ -41,6 +41,7 @@ const CATEGORY_SCORE_CAPS: Record<AuditCategory, number> = {
   "overlay-clutter": 15,
   "brand-craft": 12,
   "mobile-craft": 15,
+  "layout-balance": 12,
   "style-drift": 15,
 };
 
@@ -194,6 +195,14 @@ function resolveCompliance(
         style.contrastBand.ink,
         style.contrastBand.muted,
         style.contrastBand.border,
+        ...(style.accentPool ?? []).flatMap((v) => [v.accent, v.accentText]),
+        ...(style.activeTabTokens
+          ? [
+              style.activeTabTokens.trackBg,
+              style.activeTabTokens.activeBg,
+              style.activeTabTokens.activeInk,
+            ]
+          : []),
       ]
     : [];
 
@@ -1230,10 +1239,11 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         for (const container of allElements) {
           if (statStripReported) break;
           if (container.closest("header, nav, footer, table")) continue;
+          if (container.getAttribute("aria-hidden") === "true") continue;
           const s = window.getComputedStyle(container);
           if (!/(flex|grid)/i.test(s.display)) continue;
           const cr = container.getBoundingClientRect();
-          if (cr.top < 200 || cr.top > 1350 || cr.width < 600 || cr.height > 220) continue;
+          if (cr.top < 200 || cr.top > 1350 || cr.width < 600 || cr.height < 48 || cr.height > 220) continue;
 
           const visibleKids = Array.from(container.children).filter(isVisible);
           if (visibleKids.length !== 4) continue;
@@ -1470,6 +1480,41 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        // 6c. Cramped Small-Text Negative Tracking (v1.1.0): restrict display tracking strictly to headlines >= 32px
+        let crampedTrackingReported = 0;
+        const smallTextEls = Array.from(
+          document.querySelectorAll("h2, h3, h4, h5, h6, button, a, label, strong, span, div, p"),
+        ).filter((el) => {
+          if (!isVisible(el) || el.closest("code, pre, svg")) return false;
+          if (!hasDirectText(el)) return false;
+          const txt = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+          return txt.length >= 6;
+        });
+
+        for (const el of smallTextEls) {
+          if (crampedTrackingReported >= 2) break;
+          const s = window.getComputedStyle(el);
+          const fs = parseFloat(s.fontSize || "16");
+          if (Number.isNaN(fs) || fs <= 0 || fs > 18.5) continue;
+          if (!s.letterSpacing || s.letterSpacing === "normal") continue;
+          const lsPx = parseFloat(s.letterSpacing);
+          if (Number.isNaN(lsPx)) continue;
+          if (lsPx <= -0.45 || lsPx < -0.028 * fs) {
+            crampedTrackingReported += 1;
+            const emVal = (lsPx / fs).toFixed(3);
+            issues.push({
+              id: nextId("type"),
+              severity: "warning",
+              category: "typography",
+              selector: buildSelector(el),
+              message: `Cramped small-text tracking: ${buildSelector(el)} (${Math.round(fs)}px) uses tight negative letter-spacing (${lsPx.toFixed(2)}px / ${emVal}em)`,
+              details: `Tight negative display tracking (-0.03em to -0.05em) squeezes letters together on small UI titles and labels (<= 18px).`,
+              suggestedFix: `Reset letter-spacing: normal (or >= -0.01em) on ${buildSelector(el)}; reserve tight negative tracking strictly for display headlines >= 32px.`,
+              rect: toRect(el.getBoundingClientRect()),
+            });
+          }
+        }
+
         // 7. Layout Geometry & Alignment
         let unevenRowsReported = 0;
         for (const container of allElements) {
@@ -1625,13 +1670,19 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
 
           const competingPrimaryCtas = aboveFoldInteractive.filter((el) => {
+            if (
+              el.closest('[role="tablist"]') !== null ||
+              el.getAttribute("role") === "tab" ||
+              el.getAttribute("role") === "switch"
+            ) {
+              return false;
+            }
             const r = el.getBoundingClientRect();
             if (r.width < 72 || r.height < 30) return false;
             const style = window.getComputedStyle(el);
             const bg = parseColor(style.backgroundColor);
             if (!bg || bg.a < 0.7) return false;
-            const parentBg = el.parentElement ? getEffectiveBg(el.parentElement) : null;
-            if (!parentBg) return true;
+            const parentBg = (el.parentElement ? getEffectiveBg(el.parentElement) : null) ?? pageBaseBg;
             const dist = Math.hypot(bg.r - parentBg.r, bg.g - parentBg.g, bg.b - parentBg.b);
             return dist >= 35;
           });
@@ -2142,6 +2193,119 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
             details: `Tall landing pages without a contrasting dark/light polarity or tonal band feel monotonous.`,
             suggestedFix: `Add at least one full-bleed contrasting showcase band (var(--contrast-bg) or var(--surface-alt)) to create a focal climax.`,
           });
+        }
+
+        // 10b1. Full-Page Section Rhythm & Cookie-Cutter Card Grid Guard (v1.1.0 layout-balance)
+        const docSections = Array.from(document.querySelectorAll("section")).filter((sec) => {
+          if (!isVisible(sec) || sec.closest("header, nav, footer")) return false;
+          const r = sec.getBoundingClientRect();
+          return r.height >= 100 && r.width >= viewportW * 0.5;
+        });
+
+        const isThreeColBoxedCardSection = (sec: Element): boolean => {
+          const secBg = getEffectiveBg(sec) ?? pageBaseBg;
+          const gridCandidates = [sec, ...Array.from(sec.querySelectorAll("div, ul"))].filter(
+            (el) => {
+              if (!isVisible(el) || el.closest("header, nav, footer, table")) return false;
+              const s = window.getComputedStyle(el);
+              return /(flex|grid)/i.test(s.display);
+            },
+          );
+
+          for (const grid of gridCandidates) {
+            const kids = Array.from(grid.children).filter((child) => {
+              if (!isVisible(child)) return false;
+              const cr = child.getBoundingClientRect();
+              if (cr.width < 150 || cr.height < 68) return false;
+              const cs = window.getComputedStyle(child);
+              const bc = parseColor(cs.borderTopColor);
+              const hasFullBorder =
+                parseFloat(cs.borderTopWidth) >= 0.8 &&
+                parseFloat(cs.borderRightWidth) >= 0.8 &&
+                parseFloat(cs.borderBottomWidth) >= 0.8 &&
+                parseFloat(cs.borderLeftWidth) >= 0.8 &&
+                cs.borderTopStyle !== "none" &&
+                bc !== null &&
+                bc.a >= 0.06;
+              const bg = parseColor(cs.backgroundColor);
+              const hasElevatedSurface =
+                (cs.boxShadow !== "none" && cs.boxShadow.trim().length > 0) ||
+                (bg !== null &&
+                  bg.a >= 0.35 &&
+                  Math.hypot(bg.r - secBg.r, bg.g - secBg.g, bg.b - secBg.b) >= 8);
+              return hasFullBorder || hasElevatedSurface;
+            });
+
+            if (kids.length < 3) continue;
+            const rows: Element[][] = [];
+            for (const k of kids) {
+              const top = k.getBoundingClientRect().top;
+              const row = rows.find((r) => Math.abs(r[0].getBoundingClientRect().top - top) <= 16);
+              if (row) row.push(k);
+              else rows.push([k]);
+            }
+
+            const hasThreeColRow = rows.some((row) => {
+              if (row.length !== 3) return false;
+              const widths = row.map((el) => el.getBoundingClientRect().width);
+              return Math.max(...widths) - Math.min(...widths) <= 44;
+            });
+            if (hasThreeColRow) return true;
+          }
+          return false;
+        };
+
+        let runStartEl: Element | null = null;
+        let currentRun = 0;
+        let maxRun = 0;
+        let maxRunStartEl: Element | null = null;
+        for (const sec of docSections) {
+          if (isThreeColBoxedCardSection(sec)) {
+            if (currentRun === 0) runStartEl = sec;
+            currentRun += 1;
+            if (currentRun > maxRun) {
+              maxRun = currentRun;
+              maxRunStartEl = runStartEl;
+            }
+          } else {
+            currentRun = 0;
+            runStartEl = null;
+          }
+        }
+
+        if (!isCompactAppShell && maxRun >= 3 && maxRunStartEl) {
+          issues.push({
+            id: nextId("balance"),
+            severity: "warning",
+            category: "layout-balance",
+            selector: buildSelector(maxRunStartEl),
+            message: `Cookie-cutter lower-page rhythm: ${maxRun} consecutive <section> blocks repeat an identical 3-column boxed card grid`,
+            details: `Stacking three or more consecutive 3-column card grids flattens pacing across lower sections.`,
+            suggestedFix: `Alternate lower-page section rhythms (e.g. full-width product stage -> borderless asymmetric editorial spread -> structured hairline ledger or pricing rail).`,
+            rect: toRect(maxRunStartEl.getBoundingClientRect()),
+          });
+        }
+
+        if (horizontalOverflowPx <= 1) {
+          for (const sec of docSections) {
+            const sr = sec.getBoundingClientRect();
+            if (sr.top + window.scrollY < viewportH) continue;
+            const ss = window.getComputedStyle(sec);
+            if (ss.overflowX !== "visible") continue;
+            if (sec.scrollWidth > Math.max(sec.clientWidth, viewportW) + 8) {
+              issues.push({
+                id: nextId("balance"),
+                severity: "warning",
+                category: "layout-balance",
+                selector: buildSelector(sec),
+                message: `Lower-page section leaks horizontally (${sec.scrollWidth}px > ${Math.round(sr.width)}px)`,
+                details: `A below-the-fold section overflows its container width and may clip when overflow-x is hidden on body.`,
+                suggestedFix: `Constrain child widths inside ${buildSelector(sec)} with max-width: 100% or add an explicit overflow-x: auto scroll wrapper for wide tables.`,
+                rect: toRect(sr),
+              });
+              break;
+            }
+          }
         }
 
         // 10b2. Duplicate Hero/Section Image Reuse (v0.7) + Hotspot & Photo Overlay Clutter (v0.6/v0.7)

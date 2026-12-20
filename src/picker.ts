@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { buildStackTokenSnippet, detectProjectStack } from "./stack.js";
 import type {
+  AccentVariant,
   ColorMode,
   CraftBudget,
   CraftKitRecipes,
   CraftKitRole,
+  CraftKitTsxPrimitives,
   CraftLibrary,
   DesignStyle,
   GetCraftKitInput,
@@ -202,11 +204,91 @@ function fnv1aHash(input: string): number {
   return hash >>> 0;
 }
 
+function lightenHex(hex: string, amount: number): string {
+  const clean = hex.replace(/^#/, "").trim();
+  if (clean.length !== 6) return hex;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const lift = (v: number) => Math.min(255, Math.round(v + (255 - v) * amount));
+  const part = (v: number) => v.toString(16).padStart(2, "0");
+  return `#${part(lift(r))}${part(lift(g))}${part(lift(b))}`.toUpperCase();
+}
+
+function applyAccentVariant(
+  style: DesignStyle,
+  domainTokens: string[],
+  toneTokens: string[],
+  productTokens: string[],
+  seed: string,
+): DesignStyle {
+  const pool = style.accentPool;
+  if (!pool || pool.length === 0) return style;
+
+  let best: { variant: AccentVariant; score: number; tieBreaker: number } | null = null;
+  for (const variant of pool) {
+    let score = 0;
+    for (const token of domainTokens) {
+      if (variant.keywords.includes(token)) score += 24;
+      else if (variant.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 10;
+    }
+    for (const token of productTokens) {
+      if (variant.keywords.includes(token)) score += 18;
+      else if (variant.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 8;
+    }
+    for (const token of toneTokens) {
+      if (variant.keywords.includes(token)) score += 14;
+      else if (variant.keywords.some((kw) => kw.includes(token) || token.includes(kw))) score += 6;
+    }
+    const tieBreaker = fnv1aHash(`${seed}:accent:${variant.id}`) % 1000;
+    if (!best || score > best.score || (score === best.score && tieBreaker > best.tieBreaker)) {
+      best = { variant, score, tieBreaker };
+    }
+  }
+
+  const chosen = best!.variant;
+  const accentUpper = chosen.accent.toUpperCase();
+  const topStop =
+    accentUpper === "#111214"
+      ? "#24262B"
+      : accentUpper === "#F4F5F7"
+        ? "#FFFFFF"
+        : lightenHex(accentUpper, 0.14);
+  const isDark = style.mode === "dark";
+  const baseShadow = isDark ? "0 1px 3px rgba(0, 0, 0, 0.45)" : "0 1px 2px rgba(17, 18, 20, 0.16)";
+  const hoverShadow = isDark ? "0 2px 6px rgba(0, 0, 0, 0.48)" : "0 2px 4px rgba(17, 18, 20, 0.16)";
+  const glowHover = chosen.glowRgba.replace(/0\.\d+\)$/, isDark ? "0.32)" : "0.24)");
+  const glowBase = chosen.glowRgba.replace(/0\.\d+\)$/, isDark ? "0.22)" : "0.16)");
+
+  return {
+    ...style,
+    selectedAccentVariant: chosen.id,
+    palette: {
+      ...style.palette,
+      accent: chosen.accent,
+      accentText: chosen.accentText,
+    },
+    tactileButton: {
+      ...style.tactileButton,
+      recipeCss: `border-radius: 9999px; background: linear-gradient(180deg, ${topStop} 0%, ${chosen.accent} 100%); box-shadow: ${baseShadow}, 0 6px 18px ${glowBase}, inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;`,
+      hoverCss: `transform: translateY(-1px); filter: brightness(1.06); box-shadow: ${hoverShadow}, 0 10px 26px ${glowHover}, inset 0 1px 0 rgba(255, 255, 255, 0.30);`,
+    },
+    ...(style.surfaceCraft
+      ? {
+          surfaceCraft: {
+            ...style.surfaceCraft,
+            ambientGlow: `radial-gradient(58% 44% at 50% 0%, ${chosen.glowRgba}, transparent 72%)`,
+          },
+        }
+      : {}),
+  };
+}
+
 export function generateCssVariables(style: DesignStyle): string {
   const { palette, contrastBand, typography, radii, spacing, motion } = style;
   return [
     `:root {`,
-    `  /* Palette (${style.name}) */`,
+    `  /* Palette (${style.name}${style.selectedAccentVariant ? ` — ${style.selectedAccentVariant}` : ""}) */`,
     `  --bg: ${palette.bg};`,
     `  --surface: ${palette.surface};`,
     `  --surface-alt: ${palette.surfaceAlt};`,
@@ -220,6 +302,13 @@ export function generateCssVariables(style: DesignStyle): string {
     `  --contrast-ink: ${contrastBand.ink};`,
     `  --contrast-muted: ${contrastBand.muted};`,
     `  --contrast-border: ${contrastBand.border};`,
+    ...(style.activeTabTokens
+      ? [
+          `  --seg-track-bg: ${style.activeTabTokens.trackBg};`,
+          `  --seg-active-bg: ${style.activeTabTokens.activeBg};`,
+          `  --seg-active-ink: ${style.activeTabTokens.activeInk};`,
+        ]
+      : []),
     `  --color-bg: ${palette.bg};`,
     `  --color-surface: ${palette.surface};`,
     `  --color-surface-alt: ${palette.surfaceAlt};`,
@@ -348,38 +437,57 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
   }
 
   const chosen = best!;
+  const resolvedStyle = applyAccentVariant(
+    chosen.style,
+    domainTokens,
+    toneTokens,
+    productTokens,
+    seed,
+  );
   const matchedReasons =
     chosen.reasons.length > 0
-      ? Array.from(new Set(chosen.reasons))
-      : [`deterministic-seed:${chosen.style.id}`];
+      ? Array.from(
+          new Set([
+            ...chosen.reasons,
+            ...(resolvedStyle.selectedAccentVariant
+              ? [`accent:${resolvedStyle.selectedAccentVariant}`]
+              : []),
+          ]),
+        )
+      : [
+          `deterministic-seed:${resolvedStyle.id}`,
+          ...(resolvedStyle.selectedAccentVariant
+            ? [`accent:${resolvedStyle.selectedAccentVariant}`]
+            : []),
+        ];
 
-  const cssVariables = generateCssVariables(chosen.style);
-  const tailwindTheme = generateTailwindTheme(chosen.style);
+  const cssVariables = generateCssVariables(resolvedStyle);
+  const tailwindTheme = generateTailwindTheme(resolvedStyle);
   const detectedStack = detectProjectStack(input.projectDir, input.format ?? "auto");
   const tokenSnippet = buildStackTokenSnippet(detectedStack.format, cssVariables, tailwindTheme, {
-    label: chosen.style.name,
-    bg: chosen.style.palette.bg,
-    surface: chosen.style.palette.surface,
-    surfaceAlt: chosen.style.palette.surfaceAlt,
-    ink: chosen.style.palette.text,
-    muted: chosen.style.palette.textMuted,
-    border: chosen.style.palette.border,
-    accent: chosen.style.palette.accent,
-    accentFg: chosen.style.palette.accentText,
-    displayFont: chosen.style.typography.displayFont,
-    bodyFont: chosen.style.typography.bodyFont,
-    monoFont: chosen.style.typography.monoFont,
-    radiusSm: chosen.style.radii.sm,
-    radiusMd: chosen.style.radii.md,
-    radiusLg: chosen.style.radii.lg,
-    containerMax: chosen.style.spacing.containerMax,
+    label: resolvedStyle.name,
+    bg: resolvedStyle.palette.bg,
+    surface: resolvedStyle.palette.surface,
+    surfaceAlt: resolvedStyle.palette.surfaceAlt,
+    ink: resolvedStyle.palette.text,
+    muted: resolvedStyle.palette.textMuted,
+    border: resolvedStyle.palette.border,
+    accent: resolvedStyle.palette.accent,
+    accentFg: resolvedStyle.palette.accentText,
+    displayFont: resolvedStyle.typography.displayFont,
+    bodyFont: resolvedStyle.typography.bodyFont,
+    monoFont: resolvedStyle.typography.monoFont,
+    radiusSm: resolvedStyle.radii.sm,
+    radiusMd: resolvedStyle.radii.md,
+    radiusLg: resolvedStyle.radii.lg,
+    containerMax: resolvedStyle.spacing.containerMax,
   });
 
   const allInputTokens = [...domainTokens, ...toneTokens, ...productTokens];
-  const doNotInclude = buildDoNotInclude(allInputTokens, chosen.style.id);
+  const doNotInclude = buildDoNotInclude(allInputTokens, resolvedStyle.id);
 
   return {
-    style: chosen.style,
+    style: resolvedStyle,
     score: Math.max(0, chosen.score),
     matchedReasons,
     detectedStack,
@@ -388,14 +496,17 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     tailwindTheme,
     doNotInclude,
     implementationRules: [
-      `Load fonts via: ${chosen.style.typography.googleFontsUrl}`,
-      `Maintain >= 4.5:1 text contrast (primary ink ${chosen.style.palette.text} on ${chosen.style.palette.bg}) and apply text-wrap: balance on display headings.`,
-      `Soft rounded concentric geometry: default to pill/rounded buttons (${chosen.style.tactileButton.shape}), ${chosen.style.radii.lg} outer containers, and concentric nested radii (outer = inner + padding). Keep sharp 0px-2px corners ONLY if the user explicitly requests brutalist/print style.`,
-      `Tactile 3D buttons & icons: ${chosen.style.tactileButton.iconSpec} Use top 1px inner specular highlight (inset 0 1px 0 rgba(255,255,255,0.24)), layered soft shadow, frosted translucent secondary buttons, hover lift (-1px), and press scale ${chosen.style.tactileButton.pressScale}.`,
-      `Atmospheric depth & polarity: ${chosen.style.contrastBand.rule} (--contrast-bg: ${chosen.style.contrastBand.bg}). Separate surfaces with OKLCH tonal steps, subtle ambient light washes (8%-12% opacity), and frosted glass (backdrop-filter: blur(16px)) instead of heavy 1px grid borders.`,
+      `Load fonts via: ${resolvedStyle.typography.googleFontsUrl}`,
+      `Maintain >= 4.5:1 text contrast (primary ink ${resolvedStyle.palette.text} on ${resolvedStyle.palette.bg}), apply text-wrap: balance on display headings, and restrict negative tracking (-0.03em to -0.05em) strictly to headlines >= 32px (never <= 18px UI titles).`,
+      `Soft rounded concentric geometry: default to pill/rounded buttons (${resolvedStyle.tactileButton.shape}), ${resolvedStyle.radii.lg} outer containers, and concentric nested radii (outer = inner + padding). Keep sharp 0px-2px corners ONLY if the user explicitly requests brutalist/print style.`,
+      `Tactile 3D buttons & icons: ${resolvedStyle.tactileButton.iconSpec} Use top 1px inner specular highlight (inset 0 1px 0 rgba(255,255,255,0.24)), layered soft shadow, frosted translucent secondary buttons, hover lift (-1px), and press scale ${resolvedStyle.tactileButton.pressScale}.`,
+      ...(resolvedStyle.activeTabTokens
+        ? [`Segmented tabs: ${resolvedStyle.activeTabTokens.rule}`]
+        : []),
+      `Atmospheric depth & polarity: ${resolvedStyle.contrastBand.rule} (--contrast-bg: ${resolvedStyle.contrastBand.bg}). Separate surfaces with OKLCH tonal steps, subtle ambient light washes (8%-12% opacity), and frosted glass (backdrop-filter: blur(16px)) instead of heavy 1px grid borders.`,
       `Domain authenticity & Context Gates: Never force Google Reviews, '+' photo hotspots, or peeking carousels onto off-domain brands. Use unique imagery in every section, preserve a mobile nav trigger on 390x844, and keep the first hero visual above y=560px.`,
       `Write plainspoken human copy: ban 'Two X. One Y.' slogans, 'shaped by' / 'quiet light' / 'tailored to' brochure phrasing, and dot-chained mono eyebrows.`,
-      ...chosen.style.antiPatterns.map((rule) => `Avoid: ${rule}`),
+      ...resolvedStyle.antiPatterns.map((rule) => `Avoid: ${rule}`),
     ],
   };
 }
@@ -539,20 +650,20 @@ function buildCraftRecipes(polarity: ColorMode): CraftKitRecipes {
   const isDark = polarity === "dark";
   return {
     recessedSegmentedControl: isDark
-      ? `.seg-track { display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,0.05); box-shadow: inset 0 1px 2px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.06); } .seg-pill { border-radius: 12px; padding: 6px 14px; transition: transform 220ms cubic-bezier(0.22,1,0.36,1), background-color 180ms ease; } .seg-pill[aria-selected="true"] { background: #F4F7FB; color: #0D1117; box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.7); }`
-      : `.seg-track { display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px; background: rgba(15,19,26,0.05); box-shadow: inset 0 1px 2px rgba(15,19,26,0.10), 0 1px 0 rgba(255,255,255,0.85); } .seg-pill { border-radius: 12px; padding: 6px 14px; transition: transform 220ms cubic-bezier(0.22,1,0.36,1), background-color 180ms ease; } .seg-pill[aria-selected="true"] { background: #FFFFFF; color: #0F131A; box-shadow: 0 2px 8px rgba(15,19,26,0.09), inset 0 1px 0 rgba(255,255,255,0.95); }`,
+      ? `.seg-track { display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px; background: #14171F; box-shadow: inset 0 1px 2px rgba(0,0,0,0.48), 0 1px 0 rgba(255,255,255,0.06); } .seg-pill { border-radius: 12px; padding: 6px 14px; color: #8E95A2; transition: transform 220ms cubic-bezier(0.22,1,0.36,1), background-color 180ms ease, color 180ms ease; } .seg-pill[aria-selected="true"] { background: #232836; color: #F4F5F7; box-shadow: 0 2px 6px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.12); }`
+      : `.seg-track { display: inline-flex; gap: 3px; padding: 4px; border-radius: 16px; background: #F1EFEA; box-shadow: inset 0 1px 2px rgba(17,18,20,0.09), 0 1px 0 rgba(255,255,255,0.88); } .seg-pill { border-radius: 12px; padding: 6px 14px; color: #5A5E66; transition: transform 220ms cubic-bezier(0.22,1,0.36,1), background-color 180ms ease, color 180ms ease; } .seg-pill[aria-selected="true"] { background: #FFFFFF; color: #111214; box-shadow: 0 2px 8px rgba(17,18,20,0.08), inset 0 1px 0 rgba(255,255,255,0.95); }`,
     stackedDepthCard: isDark
       ? `.stacked-card { position: relative; border-radius: 22px; background: #151B24; border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.09); } .stacked-card::after { content: ""; position: absolute; inset: 8px 12px -8px; z-index: -1; border-radius: 20px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05); }`
-      : `.stacked-card { position: relative; border-radius: 22px; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.07); box-shadow: 0 14px 34px rgba(15,19,26,0.08), inset 0 1px 0 rgba(255,255,255,0.92); } .stacked-card::after { content: ""; position: absolute; inset: 8px 12px -8px; z-index: -1; border-radius: 20px; background: rgba(15,19,26,0.03); border: 1px solid rgba(15,19,26,0.05); }`,
+      : `.stacked-card { position: relative; border-radius: 22px; background: #FFFFFF; border: 1px solid rgba(17,18,20,0.07); box-shadow: 0 14px 34px rgba(17,18,20,0.07), inset 0 1px 0 rgba(255,255,255,0.92); } .stacked-card::after { content: ""; position: absolute; inset: 8px 12px -8px; z-index: -1; border-radius: 20px; background: rgba(17,18,20,0.03); border: 1px solid rgba(17,18,20,0.05); }`,
     flutedGlassPanel: isDark
       ? `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 9px), rgba(18,22,28,0.68); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 16px 36px rgba(0,0,0,0.42); }`
-      : `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(15,19,26,0.025) 0px, rgba(15,19,26,0.025) 1px, transparent 1px, transparent 9px), rgba(255,255,255,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 12px 30px rgba(15,19,26,0.08); }`,
+      : `.fluted-glass { border-radius: 20px; background: repeating-linear-gradient(90deg, rgba(17,18,20,0.025) 0px, rgba(17,18,20,0.025) 1px, transparent 1px, transparent 9px), rgba(255,255,255,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 12px 30px rgba(17,18,20,0.08); }`,
     tactileSliderToggle: isDark
-      ? `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #2563EB); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`
-      : `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(15,19,26,0.12); box-shadow: inset 0 1px 3px rgba(15,19,26,0.18); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #2563EB); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 5px rgba(15,19,26,0.18); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`,
+      ? `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #22B8CF); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`
+      : `.tactile-switch { width: 46px; height: 26px; padding: 3px; border-radius: 9999px; background: rgba(17,18,20,0.12); box-shadow: inset 0 1px 3px rgba(17,18,20,0.18); transition: background-color 180ms ease; } .tactile-switch[aria-checked="true"] { background: var(--accent, #111214); } .tactile-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 5px rgba(17,18,20,0.18); transition: transform 200ms cubic-bezier(0.22,1,0.36,1); } .tactile-switch:active .tactile-thumb { transform: scale(0.97); }`,
     calmDataChartTokens: isDark
-      ? `/* Calm Dark Chart Tokens */ --chart-grid: rgba(255,255,255,0.07); --chart-axis: #95A2B8; --chart-primary: var(--accent, #3B82F6); --chart-secondary: rgba(148,163,184,0.35); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`
-      : `/* Calm Light Chart Tokens */ --chart-grid: rgba(15,19,26,0.07); --chart-axis: #556070; --chart-primary: var(--accent, #2563EB); --chart-secondary: rgba(15,19,26,0.14); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`,
+      ? `/* Calm Dark Chart Tokens */ --chart-grid: rgba(255,255,255,0.07); --chart-axis: #8E95A2; --chart-primary: var(--accent, #22B8CF); --chart-secondary: rgba(148,163,184,0.35); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`
+      : `/* Calm Light Chart Tokens */ --chart-grid: rgba(17,18,20,0.07); --chart-axis: #5A5E66; --chart-primary: var(--accent, #111214); --chart-secondary: rgba(17,18,20,0.14); --chart-bar-radius: 6px 6px 2px 2px; font-variant-numeric: tabular-nums;`,
     subtleTactileSound: [
       `let _ac; export function playMicroClick(muted = false) {`,
       `  if (muted || matchMedia("(prefers-reduced-motion: reduce)").matches) return;`,
@@ -565,6 +676,142 @@ function buildCraftRecipes(polarity: ColorMode): CraftKitRecipes {
     ].join("\n"),
     springTokens: `/* CSS */ --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1); /* Motion/React */ const SPRING = { type: "spring", stiffness: 380, damping: 30 }; /* Guard */ @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }`,
   };
+}
+
+function buildInstallCommands(selected: CraftLibrary[]): string[] {
+  const cmds: string[] = ["npm install motion lucide-react"];
+  const ids = new Set(selected.map((lib) => lib.id));
+  if (ids.has("coss-ui") || ids.has("animate-ui")) {
+    cmds.push("npm install @base-ui-components/react");
+  }
+  if (ids.has("evil-charts")) {
+    cmds.push("npm install recharts");
+  }
+  if (ids.has("animate-ui") || ids.has("smooth-ui") || ids.has("kobra") || ids.has("cult-ui")) {
+    cmds.push("npx shadcn@latest init");
+  }
+  return cmds;
+}
+
+function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
+  const isDark = polarity === "dark";
+
+  const trackCls = isDark
+    ? "bg-[#14171F] shadow-[inset_0_1px_2px_rgba(0,0,0,0.48),0_1px_0_rgba(255,255,255,0.06)]"
+    : "bg-[#F1EFEA] shadow-[inset_0_1px_2px_rgba(17,18,20,0.09),0_1px_0_rgba(255,255,255,0.88)]";
+  const activeThumbCls = isDark
+    ? "bg-[#232836] shadow-[0_2px_6px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.12)]"
+    : "bg-white shadow-[0_2px_6px_rgba(17,18,20,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]";
+  const activeTextCls = isDark ? "text-[#F4F5F7]" : "text-[#111214]";
+  const idleTextCls = isDark
+    ? "text-[#8E95A2] hover:text-[#F4F5F7]"
+    : "text-[#5A5E66] hover:text-[#111214]";
+
+  const SlidingSegmentedControl = [
+    `import { motion } from "motion/react";`,
+    ``,
+    `export function SlidingSegmentedControl<T extends string>({`,
+    `  options, value, onChange, label = "View mode",`,
+    `}: { options: Array<{ value: T; label: string }>; value: T; onChange: (v: T) => void; label?: string }) {`,
+    `  return (`,
+    `    <div role="tablist" aria-label={label} className="inline-flex gap-1 rounded-[16px] p-1 ${trackCls}">`,
+    `      {options.map((opt) => {`,
+    `        const active = opt.value === value;`,
+    `        return (`,
+    `          <button`,
+    `            key={opt.value}`,
+    `            type="button"`,
+    `            role="tab"`,
+    `            aria-selected={active}`,
+    `            onClick={() => onChange(opt.value)}`,
+    `            className={\`relative min-h-[36px] rounded-[12px] px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] \${active ? "${activeTextCls}" : "${idleTextCls}"}\`}`,
+    `          >`,
+    `            {active && (`,
+    `              <motion.span`,
+    `                layoutId="ad-seg-pill"`,
+    `                transition={{ type: "spring", stiffness: 380, damping: 30 }}`,
+    `                className="absolute inset-0 rounded-[12px] ${activeThumbCls}"`,
+    `              />`,
+    `            )}`,
+    `            <span className="relative z-10">{opt.label}</span>`,
+    `          </button>`,
+    `        );`,
+    `      })}`,
+    `    </div>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
+  const switchTrackOff = isDark ? "bg-white/10" : "bg-[#111214]/12";
+  const switchLabelInk = isDark ? "text-[#F4F5F7]" : "text-[#111214]";
+  const TactileSwitch = [
+    `import { motion } from "motion/react";`,
+    ``,
+    `export function TactileSwitch({`,
+    `  checked, onChange, label, soundEnabled = false,`,
+    `}: { checked: boolean; onChange: (next: boolean) => void; label: string; soundEnabled?: boolean }) {`,
+    `  const handleClick = () => {`,
+    `    if (soundEnabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {`,
+    `      const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();`,
+    `      const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime;`,
+    `      osc.type = "triangle"; osc.frequency.setValueAtTime(620, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.018);`,
+    `      gain.gain.setValueAtTime(0.035, t); gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);`,
+    `      osc.connect(gain).connect(ctx.destination); osc.start(t); osc.stop(t + 0.018);`,
+    `    }`,
+    `    onChange(!checked);`,
+    `  };`,
+    `  return (`,
+    `    <button`,
+    `      type="button"`,
+    `      role="switch"`,
+    `      aria-checked={checked}`,
+    `      onClick={handleClick}`,
+    `      className="group inline-flex min-h-[44px] items-center gap-3 rounded-full px-1 text-[13.5px] font-medium ${switchLabelInk} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"`,
+    `    >`,
+    `      <span className={\`relative inline-flex h-[26px] w-[46px] items-center rounded-full p-[3px] shadow-[inset_0_1px_3px_rgba(0,0,0,0.35)] transition-colors \${checked ? "bg-[var(--accent)]" : "${switchTrackOff}"}\`}>`,
+    `        <motion.span`,
+    `          layout`,
+    `          transition={{ type: "spring", stiffness: 420, damping: 30 }}`,
+    `          className={\`h-5 w-5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.28)] group-active:scale-[0.95] \${checked ? "ml-auto" : "mr-auto"}\`}`,
+    `        />`,
+    `      </span>`,
+    `      <span>{label}</span>`,
+    `    </button>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
+  const stageOuter = isDark
+    ? "bg-[#111318] border border-white/[0.09] shadow-[0_28px_70px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.10)]"
+    : "bg-white border border-[#E5E2DA] shadow-[0_24px_60px_rgba(17,18,20,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]";
+  const stageInner = isDark ? "bg-[#0D0F14]" : "bg-[#FAF9F6]";
+  const stageFade = isDark
+    ? "from-[#090A0D] via-[#090A0D]/35 to-transparent"
+    : "from-[#FAF9F6] via-[#FAF9F6]/35 to-transparent";
+  const stageGlow = isDark
+    ? "bg-[radial-gradient(60%_50%_at_50%_0%,rgba(255,255,255,0.08),transparent_72%)]"
+    : "bg-[radial-gradient(60%_50%_at_50%_0%,rgba(17,18,20,0.06),transparent_72%)]";
+
+  const AppStageFrame = [
+    `import type { ReactNode } from "react";`,
+    ``,
+    `export function AppStageFrame({ toolbar, children }: { toolbar?: ReactNode; children: ReactNode }) {`,
+    `  return (`,
+    `    <div className="relative mx-auto w-full max-w-[1160px]">`,
+    `      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-10 -top-12 h-48 ${stageGlow}" />`,
+    `      <div data-hero-stage className="relative rounded-[22px] p-2 ${stageOuter}">`,
+    `        <div className="relative overflow-hidden rounded-[14px] ${stageInner}">`,
+    `          {toolbar && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 text-[12px]">{toolbar}</div>}`,
+    `          <div className="relative">{children}</div>`,
+    `          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${stageFade}" />`,
+    `        </div>`,
+    `      </div>`,
+    `    </div>`,
+    `  );`,
+    `}`,
+  ].join("\n");
+
+  return { SlidingSegmentedControl, TactileSwitch, AppStageFrame };
 }
 
 const AI_QUERY_TOKENS = new Set([
@@ -729,6 +976,8 @@ export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
     totalSelected: selected.length,
     recommended: selected,
     recommendedByRole,
+    installCommands: buildInstallCommands(selected),
+    tsxPrimitives: buildTsxPrimitives(polarity),
     recipes: buildCraftRecipes(polarity),
     craftBudget,
   };

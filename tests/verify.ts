@@ -262,6 +262,83 @@ const UNIFIED_HTML_STAGE_PAGE = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const UNIFIED_DARK_STAGE_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kestrel — AI Research Synthesis Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' rx='4' fill='%23E56B38'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="Kestrel — AI Research Synthesis Workspace" />
+  <meta property="og:description" content="Index field notes, extract cited patterns, and keep synthesis streams calm on obsidian dark." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #E56B38; outline-offset: 2px; }
+    body { background: #090A0D; color: #F4F5F7; font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+    header { position: sticky; top: 0; z-index: 20; height: 60px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(9,10,13,0.82); backdrop-filter: blur(14px); border-bottom: 1px solid #232732; }
+    .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; color: #F4F5F7; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+    nav { display: flex; gap: 20px; align-items: center; }
+    nav a { color: #8E95A2; text-decoration: none; font-size: 14px; padding: 6px 4px; }
+    button { font-family: inherit; }
+    .mob-btn { display: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #232732; background: #111318; color: #F4F5F7; cursor: pointer; }
+    main { max-width: 1160px; margin: 0 auto; padding: 36px 24px 56px; }
+    .hero-head { max-width: 680px; margin: 0 auto; text-align: center; }
+    h1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 54px; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
+    .lead { margin: 14px auto 0; max-width: 52ch; color: #8E95A2; }
+    .cta { margin-top: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 9999px; border: none; background: linear-gradient(180deg, #ED7C4D 0%, #E56B38 100%); color: #090A0D; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(229,107,56,0.24), inset 0 1px 0 rgba(255,255,255,0.28); transition: transform 160ms ease, filter 160ms ease; }
+    .cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .stage-frame { margin-top: 28px; padding: 8px; border-radius: 22px; background: #111318; border: 1px solid #232732; box-shadow: 0 24px 60px rgba(0,0,0,0.52); }
+    .stage-inner { border-radius: 14px; background: #090A0D; overflow: hidden; }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #232732; font-size: 12px; color: #8E95A2; }
+    .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: #14171F; }
+    .tab-btn { min-height: 36px; padding: 0 12px; border-radius: 12px; border: none; background: transparent; color: #8E95A2; font-size: 12px; cursor: pointer; }
+    .tab-btn[aria-selected="true"] { background: #232836; color: #F4F5F7; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.12); }
+    .stage-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .pane { padding: 20px; font-size: 13px; }
+    .pane + .pane { border-left: 1px solid #232732; }
+    @media (max-width: 480px) {
+      nav { display: none; }
+      .mob-btn { display: inline-flex; align-items: center; justify-content: center; }
+      main { padding: 20px 16px 40px; }
+      h1 { font-size: 32px; }
+      .tab-btn { min-height: 40px; }
+      .stage-grid { grid-template-columns: 1fr; }
+      .pane + .pane { border-left: none; border-top: 1px solid #232732; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Kestrel</a>
+    <nav><a href="#stage">Corpus</a><a href="#stage">Citations</a><a href="#stage">Export</a></nav>
+    <button type="button" class="mob-btn" id="dark-mob-toggle" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true')">Menu</button>
+  </header>
+  <main>
+    <div class="hero-head">
+      <h1>Synthesize research corpuses with line-level citations.</h1>
+      <p class="lead">Cross-reference papers, lab notebooks, and interview audio inside one obsidian workspace with verifiable quotes.</p>
+      <button type="button" class="cta" id="dark-cta" onclick="document.getElementById('dark-pane-out').textContent='Verified 28 cited claims across 4 benchmark runs'">Run synthesis pass</button>
+    </div>
+    <div id="stage" class="stage-frame" data-hero-stage>
+      <div class="stage-inner">
+        <div class="stage-top">
+          <span>corpus / acoustics-v4</span>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true">Claims</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="this.setAttribute('aria-selected','true');document.getElementById('dark-pane-out').textContent='Showing 28 pinned source excerpts'">Sources</button>
+          </div>
+        </div>
+        <div class="stage-grid">
+          <div class="pane"><strong>Boundary diffraction shift</strong><p style="margin-top:6px;color:#8E95A2;">Observed across 11 anechoic sweeps at 4.2 kHz crossover.</p></div>
+          <div class="pane"><strong id="dark-pane-out">Synthesis draft ready for review</strong><p style="margin-top:6px;color:#8E95A2;">Every paragraph links back to timestamped measurement logs.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>`;
+
 async function startFixtureServer(): Promise<{
   server: Server;
   baseUrl: string;
@@ -289,6 +366,11 @@ async function startFixtureServer(): Promise<{
     if (reqPath === "/unified-html-stage") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(UNIFIED_HTML_STAGE_PAGE);
+      return;
+    }
+    if (reqPath === "/unified-dark-stage") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(UNIFIED_DARK_STAGE_PAGE);
       return;
     }
 
@@ -491,22 +573,70 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   assert.ok(obsidianMin, "obsidian-minimal preset must exist");
   assert.equal(obsidianMin.palette.bg, "#090A0D");
   assert.equal(obsidianMin.mode, "dark");
+  assert.equal(obsidianMin.activeTabTokens?.activeBg, "#232836");
 
-  // v1.0 get_craft_kit strict domain routing & anti-circus cap verification
+  // v1.1.0 domain-adaptive brand accent engine: 3 distinct SaaS/product queries must yield 3 distinct brand accents
+  const aiResearchPick = pickStyle({
+    product: "AI research workspace",
+    domain: "ai",
+    mode: "dark",
+  });
+  const telemetrySaasPick = pickStyle({
+    product: "developer telemetry platform",
+    domain: "saas",
+    mode: "dark",
+  });
+  const fintechLightPick = pickStyle({
+    product: "fintech treasury app",
+    domain: "fintech",
+  });
+  const editorialDesignPick = pickStyle({
+    product: "Editorial design studio tool",
+    domain: "design",
+  });
+  assert.equal(aiResearchPick.style.id, "obsidian-minimal");
+  assert.equal(aiResearchPick.style.palette.accent, "#E56B38", "AI research workspace should pick warm-ember accent");
+  assert.equal(telemetrySaasPick.style.id, "obsidian-minimal");
+  assert.equal(telemetrySaasPick.style.palette.accent, "#22B8CF", "Developer telemetry SaaS should pick mineral-cyan accent");
+  assert.equal(fintechLightPick.style.id, "tactile-minimal");
+  assert.equal(fintechLightPick.style.palette.accent, "#15803D", "Fintech treasury app should pick deep-forest accent");
+  assert.equal(editorialDesignPick.style.id, "tactile-minimal");
+  assert.equal(editorialDesignPick.style.mode, "light", "Editorial design tool should prefer warm light tactile-minimal");
+  assert.equal(editorialDesignPick.style.palette.accent, "#111214");
+  const distinctAccents = new Set([
+    aiResearchPick.style.palette.accent,
+    telemetrySaasPick.style.palette.accent,
+    fintechLightPick.style.palette.accent,
+    editorialDesignPick.style.palette.accent,
+  ]);
+  assert.equal(distinctAccents.size, 4, `Expected 4 distinct adaptive accents, got: ${Array.from(distinctAccents).join(", ")}`);
+  assert.ok(aiResearchPick.cssVariables.includes("--seg-active-bg: #232836;"), "Dark obsidian-minimal must emit machined-graphite active tab token");
+
+  // v1.0 / v1.1.0 get_craft_kit strict domain routing, installCommands, & drop-in TSX primitives
   const aiKit = getCraftKit({ query: "AI agent copilot", polarity: "dark" });
   assert.ok(aiKit.totalSelected >= 3 && aiKit.totalSelected <= 4, `Expected 3-4 picks, got ${aiKit.totalSelected}`);
   assert.equal(aiKit.polarity, "dark");
   assert.ok(aiKit.recommended.some((l) => l.name === "affectUI"), `AI kit must recommend affectUI: ${aiKit.recommended.map((l) => l.name).join(", ")}`);
   assert.ok(aiKit.recommended.some((l) => l.name === "Libraries.dev"), "AI kit must recommend Libraries.dev");
   assert.equal(aiKit.craftBudget.maxAmbientEffects, 1);
+  assert.ok(aiKit.installCommands.includes("npm install motion lucide-react"), "installCommands must include verified motion + lucide-react");
+  assert.ok(
+    aiKit.tsxPrimitives.SlidingSegmentedControl.includes('layoutId="ad-seg-pill"') &&
+      aiKit.tsxPrimitives.SlidingSegmentedControl.includes("#232836"),
+    "Dark SlidingSegmentedControl must use motion layoutId and machined-graphite #232836 active fill",
+  );
+  assert.ok(aiKit.tsxPrimitives.TactileSwitch.includes('role="switch"') && aiKit.tsxPrimitives.TactileSwitch.includes("min-h-[44px]"));
+  assert.ok(aiKit.tsxPrimitives.AppStageFrame.includes("data-hero-stage") && aiKit.tsxPrimitives.AppStageFrame.includes("max-w-[1160px]"));
   assert.ok(aiKit.recipes.subtleTactileSound.includes("AudioContext") && aiKit.recipes.subtleTactileSound.includes("prefers-reduced-motion"));
-  assert.ok(aiKit.recipes.recessedSegmentedControl.includes(".seg-track"));
+  assert.ok(aiKit.recipes.recessedSegmentedControl.includes("#232836"));
   assert.ok(aiKit.recipes.flutedGlassPanel.includes("backdrop-filter"));
 
   const analyticsKit = getCraftKit({ query: "SaaS analytics dashboard", styleId: "tactile-minimal" });
   assert.ok(analyticsKit.totalSelected >= 3 && analyticsKit.totalSelected <= 4);
   assert.ok(analyticsKit.recommended.some((l) => l.name === "Evil Charts"), "Analytics kit must recommend Evil Charts");
   assert.ok(analyticsKit.recommended.some((l) => l.name === "Arc UI"), "Analytics kit must recommend Arc UI");
+  assert.ok(analyticsKit.installCommands.includes("npm install recharts"), "Evil Charts pick must include verified recharts install command");
+  assert.ok(analyticsKit.tsxPrimitives.SlidingSegmentedControl.includes("bg-white"));
 
   const consumerKit = getCraftKit({ query: "consumer startup landing page" });
   assert.ok(consumerKit.totalSelected >= 3 && consumerKit.totalSelected <= 4);
@@ -532,9 +662,9 @@ async function testExtractor(baseUrl: string): Promise<void> {
   assert.equal(result.mode, "light", "demo-after.html must be detected as light mode");
   assert.ok(
     /^#F[4-9A-F][0-9A-F]{4}$/i.test(result.palette.bg),
-    `Expected airy light neutral bg near #F8F9FB, got ${result.palette.bg}`,
+    `Expected warm light alabaster bg near #FAF9F6, got ${result.palette.bg}`,
   );
-  assert.equal(result.palette.accent, "#2563EB", `Expected accent #2563EB, got ${result.palette.accent}`);
+  assert.equal(result.palette.accent, "#111214", `Expected obsidian carbon accent #111214 (zero #2563EB), got ${result.palette.accent}`);
   assert.equal(result.detectedStack.format, "tailwind-v3");
   assert.ok(result.tokenSnippet.includes("theme: {"));
   assert.equal(result.styleContract.length, 5);
@@ -657,10 +787,11 @@ async function testCalibrationAndCheckerV10(
       "visual-rhythm",
       "overlay-clutter",
       "brand-craft",
+      "layout-balance",
     ] as const) {
       assert.ok(
         categories.has(cat),
-        `Expected v1.0 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
+        `Expected v1.1 category "${cat}" in fixture-bad issues, got: ${Array.from(categories).join(", ")}`,
       );
     }
 
@@ -714,10 +845,18 @@ async function testCalibrationAndCheckerV10(
       uxIssues.some((i) => i.message.toLowerCase().includes(":focus-visible ring is suppressed")),
       `Expected suppressed :focus-visible catch, got: ${JSON.stringify(uxIssues)}`,
     );
-    // v1.0.1 checks: unreadable miniature SVG diagram, LLM placeholder cliché cast, and shipping metadata/favicon
+    // v1.0.1 + v1.1.0 checks: miniature SVG diagram, placeholder cliché cast, shipping metadata, cramped small-text tracking, cookie-cutter lower-page rhythm
     assert.ok(
       badResult.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("miniature svg diagram")),
       `Expected unreadable miniature SVG diagram catch on desktop, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "typography"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "typography" && i.message.toLowerCase().includes("cramped small-text tracking")),
+      `Expected v1.1.0 cramped small-text negative tracking catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "typography"))}`,
+    );
+    assert.ok(
+      badResult.issues.some((i) => i.category === "layout-balance" && i.message.toLowerCase().includes("cookie-cutter lower-page rhythm")),
+      `Expected v1.1.0 cookie-cutter lower-page 3-column card grid catch, got: ${JSON.stringify(badResult.issues.filter((i) => i.category === "layout-balance"))}`,
     );
     assert.ok(
       badResult.issues.some((i) => i.category === "copy-slop" && i.message.toLowerCase().includes("placeholder cliché cast")),
@@ -815,15 +954,40 @@ async function testCalibrationAndCheckerV10(
     `Real [data-hero-stage] HTML window must satisfy mobile hero framing (<= 560px), got ${unifiedMobile.metrics.mobileFirstVisualY}`,
   );
 
-  // 7. Verify demo-after.html passes 100/100 (0 errors) on desktop AND mobile with clean metadata and responsive HTML chart ticks
+  // 6b. Verify unified dark obsidian-minimal [data-hero-stage] page (adaptive #E56B38 accent + #232836 machined graphite tab) passes >= 95/100 on desktop + mobile
+  const unifiedDarkDesktop = await checkUi({
+    url: `${baseUrl}/unified-dark-stage`,
+    viewportPreset: "desktop",
+    styleId: "obsidian-minimal",
+  });
+  assert.equal(unifiedDarkDesktop.summary.errors, 0, `unified-dark-stage desktop errors: ${JSON.stringify(unifiedDarkDesktop.issues)}`);
+  assert.ok(
+    unifiedDarkDesktop.score >= 95,
+    `unified-dark-stage desktop must score >= 95/100 under obsidian-minimal, got ${unifiedDarkDesktop.score}: ${JSON.stringify(unifiedDarkDesktop.issues)}`,
+  );
+
+  const unifiedDarkMobile = await checkUi({
+    url: `${baseUrl}/unified-dark-stage`,
+    viewportPreset: "mobile",
+    styleId: "obsidian-minimal",
+  });
+  assert.equal(unifiedDarkMobile.summary.errors, 0, `unified-dark-stage mobile errors: ${JSON.stringify(unifiedDarkMobile.issues)}`);
+  assert.ok(
+    unifiedDarkMobile.score >= 95,
+    `unified-dark-stage mobile must score >= 95/100 under obsidian-minimal, got ${unifiedDarkMobile.score}: ${JSON.stringify(unifiedDarkMobile.issues)}`,
+  );
+
+  // 7. Verify rebuilt unified warm-light tactile-minimal demo-after.html passes 100/100 (0 errors) on desktop AND mobile
   const afterAudit = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewport: { width: 1280, height: 800 },
+    styleId: "tactile-minimal",
   });
   assert.equal(afterAudit.summary.errors, 0, `demo-after desktop errors: ${JSON.stringify(afterAudit.issues)}`);
-  assert.ok(
-    afterAudit.score >= 95,
-    `demo-after desktop must score >= 95/100, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
+  assert.equal(
+    afterAudit.score,
+    100,
+    `demo-after desktop must score 100/100 under tactile-minimal, got ${afterAudit.score}: ${JSON.stringify(afterAudit.issues)}`,
   );
   assert.equal(afterAudit.metrics.hasVisualCenterpiece, true);
   assert.equal(afterAudit.metrics.hasHoverTransition, true);
@@ -831,14 +995,16 @@ async function testCalibrationAndCheckerV10(
   const afterMobile = await checkUi({
     url: `${baseUrl}/demo-after.html`,
     viewportPreset: "mobile",
+    styleId: "tactile-minimal",
   });
   assert.equal(afterMobile.summary.errors, 0, `demo-after mobile errors: ${JSON.stringify(afterMobile.issues)}`);
-  assert.ok(
-    afterMobile.score >= 95,
-    `demo-after mobile must score >= 95/100, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
+  assert.equal(
+    afterMobile.score,
+    100,
+    `demo-after mobile must score 100/100 under tactile-minimal, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v1.0.1 passed: diff +${secondRun.diff.scoreDelta} pts, unified-html-stage=${unifiedDesktop.score}/${unifiedMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
+    `Checker v1.1.0 passed: diff +${secondRun.diff.scoreDelta} pts, unified-light=${unifiedDesktop.score}/${unifiedMobile.score}, unified-dark=${unifiedDarkDesktop.score}/${unifiedDarkMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
   );
 }
 
@@ -863,7 +1029,7 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
     );
     const extractJson = JSON.parse(extractOut) as { palette: { bg: string; accent: string } };
     assert.ok(/^#F[4-9A-F][0-9A-F]{4}$/i.test(extractJson.palette.bg));
-    assert.equal(extractJson.palette.accent, "#2563EB");
+    assert.equal(extractJson.palette.accent, "#111214");
 
     const { stdout: craftOut } = await execFileAsync(
       process.execPath,
@@ -873,11 +1039,16 @@ async function testCliInitAndJson(baseUrl: string): Promise<void> {
     const craftJson = JSON.parse(craftOut) as {
       totalSelected: number;
       recommended: Array<{ name: string }>;
+      installCommands: string[];
+      tsxPrimitives: { SlidingSegmentedControl: string; TactileSwitch: string; AppStageFrame: string };
       craftBudget: { maxAmbientEffects: number };
       recipes: { subtleTactileSound: string };
     };
     assert.ok(craftJson.totalSelected >= 3 && craftJson.totalSelected <= 4);
     assert.ok(craftJson.recommended.some((r) => r.name === "affectUI"));
+    assert.ok(craftJson.installCommands.includes("npm install motion lucide-react"));
+    assert.ok(craftJson.tsxPrimitives.SlidingSegmentedControl.includes("layoutId"));
+    assert.ok(craftJson.tsxPrimitives.AppStageFrame.includes("data-hero-stage"));
     assert.equal(craftJson.craftBudget.maxAmbientEffects, 1);
     assert.ok(craftJson.recipes.subtleTactileSound.includes("AudioContext"));
 
@@ -998,7 +1169,7 @@ async function generateBeforeAfterComposite(baseUrl: string): Promise<void> {
     <div class="panel">
       <div class="label-row">
         <span class="tag"><span class="dot good"></span>With art-director</span>
-        <span class="meta">tactile-minimal + specular pills &amp; frosted console</span>
+        <span class="meta">tactile-minimal + unified product stage</span>
       </div>
       <div class="frame good"><img src="${afterDataUri}" alt="With art-director" /></div>
     </div>
@@ -1104,7 +1275,7 @@ async function main(): Promise<void> {
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v1.0.1 verification checks passed.");
+    log("All v1.1.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

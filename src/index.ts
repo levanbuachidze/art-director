@@ -328,6 +328,8 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
             url: lib.url,
             summary: lib.summary,
           })),
+          installCommands: result.installCommands,
+          tsxPrimitives: result.tsxPrimitives,
           craftBudget: result.craftBudget,
           recipes: result.recipes,
         }
@@ -338,7 +340,9 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
     const picks = result.recommended.map(
       (lib) => `- [${lib.role}] ${lib.name} (${lib.url}): ${lib.summary}`,
     );
-    process.stdout.write(`${[header, ...picks].join("\n")}\n`);
+    const installLine = `Install: ${result.installCommands.join(" ; ")}`;
+    const primLine = `TSX Primitives: ${Object.keys(result.tsxPrimitives).join(", ")} (pass --json to copy snippets)`;
+    process.stdout.write(`${[header, ...picks, installLine, primLine].join("\n")}\n`);
   } else {
     const lines: string[] = [
       `art-director Craft Kit`,
@@ -350,6 +354,11 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
       ...result.recommended.map(
         (lib) => `  - [${lib.roleLabel}] ${lib.name} (${lib.url}) — ${lib.summary}`,
       ),
+      "",
+      `Install Commands:`,
+      ...result.installCommands.map((cmd) => `  ${cmd}`),
+      "",
+      `Drop-In TSX Primitives Included (${Object.keys(result.tsxPrimitives).join(", ")}): run with --json to output full copy-ready snippets.`,
       "",
       `Sound Policy: ${result.craftBudget.soundPolicy}`,
       `Banned Combinations:`,
@@ -364,7 +373,7 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
 async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "art-director",
-    version: "1.0.1",
+    version: "1.1.0",
   });
 
   server.registerTool(
@@ -372,7 +381,7 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic, minimalist tactile design system (including tactile-minimal) with rounded concentric radii, 3D specular primary + frosted secondary button recipes, surfaceCraft ambient/glass tokens, motionSignature, domain-tailored doNotInclude bans, and stack-aware token output.",
+        "Select a deterministic, domain-adaptive minimalist tactile design system (including tactile-minimal & obsidian-minimal with adaptive brand accent pools and calm machined-graphite dark segmented tabs), rounded concentric radii, 3D specular primary + frosted secondary button recipes, surfaceCraft ambient/glass tokens, motionSignature, domain-tailored doNotInclude bans, and stack-aware token output.",
       inputSchema: {
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
@@ -461,9 +470,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "get_craft_kit",
     {
-      title: "Get Domain-Routed UI Craft Kit & Micro-Primitive Recipes",
+      title: "Get Domain-Routed UI Craft Kit & Drop-In TSX Primitives",
       description:
-        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal modern UI/motion libraries (from coss ui, Design Minis, affectUI, Evil Charts, React Bits, Cult UI, etc.), polarity-aware copy-ready micro-primitive recipes (recessed segmented control, stacked depth card, fluted glass, tactile slider, calm chart tokens, subtle Web Audio micro-click, spring tokens), and a strict Anti-Circus Craft Budget.",
+        "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal modern UI/motion libraries, verified npm/CLI installCommands, 3 copy-ready drop-in React/TSX tactile primitives (SlidingSegmentedControl with machined-graphite dark active tab, TactileSwitch, AppStageFrame), polarity-aware CSS recipes, and a strict Anti-Circus Craft Budget.",
       inputSchema: {
         query: z
           .string()
@@ -484,9 +493,9 @@ async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_ui",
     {
-      title: "Audit Rendered UI Hygiene, Functional UX Integrity & Anti-Circus Craft",
+      title: "Audit Rendered UI Hygiene, Functional UX Integrity & Full-Page Craft",
       description:
-        "Audit a URL or local HTML file in headless Chromium for technical hygiene, functional UX integrity (placebo/no-op buttons, dead href='#', Escape modal dismissal, keyboard :focus-visible rings), Effect Circus Guard, sharp/flat primary CTA depth, concentric radii, duplicate section photography (media-reuse), LLM copy clichés (copy-slop), photo overlay clutter, heading orphans, mobile nav/framing, live :hover physics, smart styleId compliance, and a 5-point Red-Team Art-Direction Gate.",
+        "Audit a URL or local HTML file in headless Chromium for technical hygiene, functional UX integrity (placebo/no-op buttons, dead href='#', Escape modal dismissal, keyboard :focus-visible rings), cramped small-text negative tracking (<= 18px), cookie-cutter lower-page 3-column card grid fatigue (layout-balance), Effect Circus Guard, sharp/flat primary CTA depth, concentric radii, duplicate section photography (media-reuse), LLM copy clichés (copy-slop), unreadable miniature SVG diagrams, shipping metadata/favicon, mobile nav/framing, live :hover physics, smart styleId compliance, and a 5-point Red-Team Art-Direction Gate.",
       inputSchema: {
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z

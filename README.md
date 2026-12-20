@@ -1,12 +1,12 @@
 # art-director
 
-[![npm version](https://img.shields.io/npm/v/%40levanbuachidze%2Fart-director?style=flat-square&color=2563EB)](https://www.npmjs.com/package/@levanbuachidze/art-director)
+[![npm version](https://img.shields.io/npm/v/%40levanbuachidze%2Fart-director?style=flat-square&color=111214)](https://www.npmjs.com/package/@levanbuachidze/art-director)
 [![CI](https://img.shields.io/github/actions/workflow/status/levanbuachidze/art-director/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/levanbuachidze/art-director/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F131A?style=flat-square)](./LICENSE)
 
-**Fixes how AI-built websites look AND how they actually work — zero generic templates, zero effect circus, zero placebo buttons.**
+**Fixes how AI-built websites look AND how they actually work — domain-adaptive palettes, drop-in tactile TSX primitives, zero effect circus, zero placebo buttons.**
 
-`art-director` is an open-source MCP server + CLI for coding agents (Claude Code, Cursor, Antigravity, Codex, Windsurf). It replaces sterile Tailwind wireframes, neon AI slop, and dead mock UI with minimalist tactile craft (`tactile-minimal` + 9 domain presets), flagship layout archetypes, a domain-routed UI library orchestrator (`get_craft_kit`), live URL token extraction (`extract_style`), and real Playwright visual + functional UX integrity auditing (`check_ui`).
+`art-director` is an open-source MCP server + CLI for coding agents (Claude Code, Cursor, Antigravity, Codex, Windsurf). It eliminates Linear-clone monoculture, sterile Tailwind wireframes, neon AI slop, and dead mock UI with domain-adaptive tactile palettes (`tactile-minimal`, `obsidian-minimal`, + 9 domain presets), unified full-width product stage archetypes, copy-ready React/TSX tactile primitives (`get_craft_kit`), live URL token extraction (`extract_style`), and full-page Playwright visual + functional UX integrity auditing (`check_ui`).
 
 ![Before and after using art-director](./assets/before-after.png)
 
@@ -16,11 +16,11 @@
 
 | Tool | Inputs | What It Gives Your Agent |
 | :--- | :--- | :--- |
-| `pick_style` | `product`, `domain?`, `tone?`, `mode?`, `projectDir?`, `format?` | 11 curated tactile presets (`tactile-minimal`, `obsidian-minimal`, `anodized-hardware`, `organic-studio`, `swiss-editorial`, `architectural-mono`, `obsidian-terminal`, etc.) with rounded concentric radii, 3D specular primary + frosted secondary button recipes, `surfaceCraft` OKLCH/glass tokens, `motionSignature`, stack-aware `tokenSnippet` (`tailwind-v4`, `tailwind-v3`, `css`), and domain-tailored `doNotInclude` bans |
+| `pick_style` | `product`, `domain?`, `tone?`, `mode?`, `projectDir?`, `format?` | 11 curated tactile presets with a **domain-adaptive brand accent engine** (distinct accents across AI, telemetry, fintech, commerce, and editorial tools instead of cloning `#5E6AD2` or Tailwind `#2563EB`), calm machined-graphite dark segmented tabs (`#232836`), rounded concentric radii, 3D specular primary + frosted secondary button recipes, `surfaceCraft` OKLCH/glass tokens, stack-aware `tokenSnippet` (`tailwind-v4`, `tailwind-v3`, `css`), and domain-tailored `doNotInclude` bans |
 | `get_layout` | `pageType`, `product?`, `density?` | Anti-wireframe compositional archetypes (`product-stage-unified`, `hardware-cinema`, `editorial-poster`, `studio-split-asymmetric`, `saas`, `docs`, `portfolio`, `ecommerce`, `dashboard`) with strict `contextGates`, `doNotInclude` bans, honest `interactiveCenterpiece` specs, wireframe, and copy-ready `tailwindSkeleton` |
-| `get_craft_kit` | `query`, `polarity?`, `styleId?` | Routes strictly by domain to return ONLY the **top 3–4** highest-signal UI/motion libraries (across `coss ui`, `Animate UI`, `SmoothUI`, `beUI`, `Design Minis`, `Kobra`, `Bencho`, `Motion Primitives`, `Transitions.dev`, `Fancy Components`, `affectUI`, `Libraries.dev`, `Board UI`, `Evil Charts`, `Arc UI`, `React Bits`, `HorizonX`, `Cult UI`, `Magic UI`, `Aceternity UI`), 7 polarity-aware micro-primitive recipes (recessed segmented control, stacked-depth card, fluted glass, tactile slider toggle, calm chart tokens, optional muted Web Audio micro-click, spring tokens), and a strict **Anti-Circus Craft Budget** (`maxAmbientEffects: 1`) |
+| `get_craft_kit` | `query`, `polarity?`, `styleId?` | Routes strictly by domain to return ONLY the **top 3–4** highest-signal UI/motion libraries, verified npm/CLI **`installCommands`**, **3 drop-in React/TSX primitives** (`SlidingSegmentedControl`, `TactileSwitch`, `AppStageFrame` with `motion/react` spring physics and calm dark-mode active pill contrast), 7 CSS micro-primitive recipes, and a strict **Anti-Circus Craft Budget** (`maxAmbientEffects: 1`) |
 | `extract_style` | `url`, `viewport?`, `projectDir?`, `format?` | Visual-area weighted computed-style extraction from any live URL or local HTML file in headless Chromium: hex palette roles, loaded typography via `document.fonts`, geometry, stack-aware `tokenSnippet`, and a 5-rule style contract |
-| `check_ui` | `url`, `viewport?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `cleanScreenshotPath?`, `annotate?`, `fullPage?` | Honest `Technical Hygiene: X/100 (HYGIENE PASS — NOT art-direction approval)` audit across `desktop` (`1440x900`), `tablet` (`768x1024`), and `mobile` (`390x844`): real click probes catching **placebo/no-op buttons**, dead `href="#"` links, **`Escape`-trapped modals**, suppressed keyboard **`:focus-visible`** rings, **Effect Circus Guard**, sharp/flat primary CTAs, broken concentric radii, unreadable miniature inline SVG diagrams (`< 9px`), shipping metadata/favicon (`vite.svg` / generic `<title>` / missing OG), LLM placeholder persona clichés, duplicate section photography (`media-reuse`), `[data-hero-stage]` HTML product stage framing, live `:hover` physics, session `diff`, pristine clean previews, and a 5-point Red-Team Art-Direction Gate |
+| `check_ui` | `url`, `viewport?`, `styleId?`, `expectedTokens?`, `screenshotPath?`, `cleanScreenshotPath?`, `annotate?`, `fullPage?` | Honest `Technical Hygiene: X/100 (HYGIENE PASS — NOT art-direction approval)` audit across `desktop` (`1440x900`), `tablet` (`768x1024`), and `mobile` (`390x844`): real click probes catching **placebo/no-op buttons**, dead `href="#"` links, **`Escape`-trapped modals**, suppressed keyboard **`:focus-visible`** rings, **cramped small-text negative tracking (`<= 18px`)**, **cookie-cutter lower-page 3-column card grid fatigue (`layout-balance`)**, **Effect Circus Guard**, sharp/flat primary CTAs, broken concentric radii, unreadable miniature inline SVG diagrams (`< 9px`), shipping metadata/favicon (`vite.svg` / generic `<title>` / missing OG), LLM placeholder persona clichés, duplicate section photography (`media-reuse`), `[data-hero-stage]` mobile framing, live `:hover` physics, session `diff`, pristine clean previews, and a 5-point Red-Team Art-Direction Gate |
 
 ## Quick Setup
 
@@ -80,11 +80,11 @@ Point your MCP client at `node /path/to/art-director/dist/index.js`.
 ## CLI Usage
 
 ```bash
-# Domain-routed UI craft kit (returns top 3-4 libraries + recipes + Anti-Circus Budget)
+# Domain-routed UI craft kit (top 3-4 libraries + installCommands + drop-in TSX primitives)
 npx -y @levanbuachidze/art-director --craft-kit "AI agent copilot" --polarity dark --compact
 npx -y @levanbuachidze/art-director --craft-kit "SaaS analytics dashboard" --style tactile-minimal --json
 
-# Visual + functional UX hygiene audit (desktop & mobile)
+# Full-page visual + functional UX hygiene audit (desktop & mobile)
 npx -y @levanbuachidze/art-director --check http://localhost:3000 --style tactile-minimal --out ./audit.png --clean-out ./preview.png
 npx -y @levanbuachidze/art-director --check https://linear.app --compact
 npx -y @levanbuachidze/art-director --check ./dist/index.html --viewport mobile --json --compact
