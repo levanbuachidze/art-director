@@ -132,6 +132,45 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "avatar-inspector",
+      "type": "registry:block",
+      "title": "Avatar Inspector",
+      "description": "Name the robot and supply three matching stills and captions. Render a WebGL2 portrait on demand with pressed view buttons. Swap to the stills when the context is unavailable or lost.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/avatar-inspector.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "prismatic-pricing-band",
+      "type": "registry:block",
+      "title": "Prismatic Pricing Band",
+      "description": "Pair one plan and billing terms with one action link. Pass prismatic only for a single opted-in primary CTA. Keep the section solid.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/prismatic-pricing-band.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editorial-contact-sheet",
+      "type": "registry:block",
+      "title": "Editorial Contact Sheet",
+      "description": "Pair a narrow text column with one large photograph. Use labeled thumbnail buttons to change the selected image, alt text and caption.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/blocks/editorial-contact-sheet.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

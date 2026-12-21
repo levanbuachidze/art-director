@@ -4,27 +4,27 @@
     "name": "Visual Cinema Hero + Bento Media Showcase",
     "pageType": "landing",
     "keywords": ["cloud", "hosting", "deploy", "infra", "infrastructure", "edge", "compute", "network", "security", "launch", "ai", "model", "video", "cinema", "3d", "spatial", "devtools", "containers", "orchestration", "rook"],
-    "summary": "Full-bleed atmospheric hero anchored by bespoke generated artwork, looping video/GIF, or a living interactive WebGL/Canvas shader scene behind a crisp editorial lockup, followed by visual Bento cards instead of text-only coded dashboard boxes.",
+    "summary": "Full-bleed atmospheric hero anchored by bespoke generated artwork, user-controlled video, or a living interactive WebGL/Canvas shader scene behind a crisp editorial lockup, followed by visual Bento cards instead of text-only coded dashboard boxes.",
     "gridSystem": "Full-bleed 92svh atmospheric visual hero + 12-column asymmetric Bento grid (28px gutter, max-width 1240px) pairing bespoke media tiles with crisp 2-line copy.",
-    "aboveTheFoldRule": "Render a real visual centerpiece (generated artwork/3D render, looping video, or living <canvas> light-field/shader >= 240x160) visibly inside the first desktop (1440x900) and mobile (390x844, y < 560px) viewports alongside a balanced H1 and crisp ivory/carbon primary pill CTA.",
+    "aboveTheFoldRule": "Render a real visual centerpiece (generated artwork/3D render, user-controlled video, or living <canvas> light-field/shader >= 240x160) visibly inside the first desktop (1440x900) and mobile (390x844, y < 560px) viewports alongside a balanced H1 and crisp ivory/carbon primary pill CTA.",
     "contextGates": [
-      "Ban text-only coded fake dashboard / monospace log-table boxes as the sole hero visual: the hero MUST showcase real visual craft (bespoke art/3D render, looping video/GIF, photography, or living interactive Canvas/WebGL visual).",
+      "Ban text-only coded fake dashboard / monospace log-table boxes as the sole hero visual: the hero MUST showcase real visual craft (bespoke art/3D render, user-controlled video, photography, or living interactive Canvas/WebGL visual).",
       "Dark-mode CTA restraint: use crisp architectural ivory (#F4F5F7 bg / #090A0D ink) or deep tonal glass for primary buttons; never glowing neon cyan, lime, or magenta CTA pills.",
       "Real brand ecosystem marks: render authentic crisp brand SVGs (Discord, Telegram, Slack, GitHub, Docker, Node.js, Python, Stripe) instead of bare gray text pills.",
       "Google Reviews / star ratings: BANNED on cloud, infrastructure, AI, and developer software."
     ],
     "visualMediaPlan": [
-      "Hero visual: 1 authentic domain visual artifact (interactive Old-Way vs New-Way config/CLI diff, looping real product film, art-directed photography, or active <LivingAtmosphereCanvas /> + architectural vector topology) — NEVER a generic floating glass cube, dark monolith, or glowing 3D puck.",
-      "Lower visual Bento grid: 3 to 4 asymmetric <VisualBentoCard /> panels where each card pairs a distinct visual artifact (cropped artwork, mini animated canvas, brand integration SVG cluster, or real chart) with 2 lines of copy.",
+      "Hero visual: 1 authentic domain visual artifact (interactive Old-Way vs New-Way config/CLI diff, user-started product film, art-directed photography, or active <LivingAtmosphereCanvas /> + architectural vector topology) — NEVER a generic floating glass cube, dark monolith, or glowing 3D puck.",
+      "Lower visual Bento grid: 3 to 4 asymmetric <VisualBentoCard /> panels where each card pairs a distinct visual artifact (cropped artwork, inspectable canvas, brand integration SVG cluster, or real chart) with 2 lines of copy.",
       "Ecosystem strip: authentic inline SVG brand marks (e.g. GitHub, Docker, Discord, Telegram, Stripe) paired with 16px Lucide icons."
     ],
     "interactiveCenterpiece": {
       "id": "living-cinema-stage",
-      "name": "Bespoke Visual Art / Looping Video + Living Atmosphere Canvas",
+      "name": "Bespoke Visual Art / On-demand Film + Canvas",
       "libraryHint": "Pair bespoke generated art/3D/video with <LivingAtmosphereCanvas /> (pure React + HTML5 canvas with prefers-reduced-motion static fallback) and 1 focused interactive mode toggle.",
       "polarity": "full-bleed",
       "interactionModel": "Mode toggles subtly shift visual stage state, artwork focus, or region topology while keeping motion smooth and calm.",
-      "fallbackRule": "Honor prefers-reduced-motion by rendering a static high-craft canvas frame and pausing looping background video."
+      "fallbackRule": "Honor prefers-reduced-motion by rendering a static high-craft canvas frame and showing a video poster."
     },
     "experiencePatterns": [
       {
@@ -81,7 +81,7 @@
     "name": "Bento Craft Showcase (Visual Media + Brand Ecosystem)",
     "pageType": "landing",
     "keywords": ["consumer", "app", "startup", "productivity", "mobile", "creator", "creative", "social", "notes", "calendar", "design", "collab", "community", "bento", "ecosystem", "integrations", "bot", "discord", "slack", "telegram"],
-    "summary": "Crisp editorial hero paired with an asymmetric visual Bento grid (2-col + 3-col rhythm) mixing real artwork/photography, animated visual cards, authentic brand ecosystem SVG marks, and one focused tactile control.",
+    "summary": "Crisp editorial hero paired with an asymmetric visual Bento grid (2-col + 3-col rhythm) mixing real artwork/photography, interactive visual cards, authentic brand ecosystem SVG marks, and one focused tactile control.",
     "gridSystem": "12-column asymmetric Bento showcase (24px gutter, max-width 1220px) alternating open hero typography with media-first Bento modules.",
     "aboveTheFoldRule": "Balanced H1 + crisp tactile pill CTA above an asymmetric Bento preview whose top visual media tile (image, video, or active canvas) sits comfortably above the fold on desktop and above y=560px on mobile.",
     "contextGates": [
@@ -90,7 +90,7 @@
       "Dark-mode CTA restraint: use crisp ivory (#F4F5F7) primary CTA on dark canvases or carbon (#111214) on light; ban neon cyan/lime/magenta CTA fills."
     ],
     "visualMediaPlan": [
-      "Hero visual anchor: bespoke editorial product render, looping GIF/MP4 micro-demo, or interactive <LivingAtmosphereCanvas /> stage inside the primary Bento feature tile.",
+      "Hero visual anchor: bespoke editorial product render, user-controlled video micro-demo, or interactive <LivingAtmosphereCanvas /> stage inside the primary Bento feature tile.",
       "Asymmetric Bento grid (7/5 + 4/4/4): combine 2+ unique visual media cards (<VisualBentoCard />), 1 authentic brand-icon ecosystem cluster, and 1 interactive tactile switch/segmented control.",
       "Mobile framing: keep the first visual media tile visible above y=560px on 390x844 with an accessible header drawer button."
     ],
@@ -155,7 +155,7 @@
     "name": "Editorial Media Split (55/45 Rich Visual Frame)",
     "pageType": "landing",
     "keywords": ["media", "brand", "fintech", "payments", "commerce", "marketplace", "health", "climate", "education", "publishing", "editorial-media", "story", "showcase", "treasury", "banking"],
-    "summary": "Asymmetric 55/45 editorial split pairing crisp balanced typography on one side with a rich media frame (bespoke 3D artwork, photography, looping video/GIF, or interactive shader canvas with subtle floating glass highlights) on the other, banning text-only terminal boxes.",
+    "summary": "Asymmetric 55/45 editorial split pairing crisp balanced typography on one side with a rich media frame (bespoke 3D artwork, photography, user-controlled video, or interactive shader canvas with subtle floating glass highlights) on the other, banning text-only terminal boxes.",
     "gridSystem": "12-column asymmetric split (5.5fr editorial copy / 6.5fr rich visual media frame, max-width 1240px) followed by varied tonal media spreads.",
     "aboveTheFoldRule": "Balanced H1 (>= 52px), concise grounded lead, crisp tactile primary CTA, and a genuine rich media frame (artwork/photo/video/active canvas) visible in the first desktop screen and above y=560px on 390x844 mobile.",
     "contextGates": [
@@ -164,7 +164,7 @@
       "Unique visuals per section: never reuse the hero visual in lower sections."
     ],
     "visualMediaPlan": [
-      "Hero visual (6.5fr): bespoke 3D/editorial illustration, high-res photograph, looping MP4/GIF demo, or active rendered <canvas> stage with 1 subtle frosted glass readout overlay.",
+      "Hero visual (6.5fr): bespoke 3D/editorial illustration, high-res photograph, user-controlled video demo, or active rendered <canvas> stage with 1 subtle frosted glass readout overlay.",
       "Lower section rhythm: alternate open borderless editorial narrative with a contrasting visual media spread or interactive tier ledger.",
       "Ecosystem trust: clean monochrome customer/integration SVG marks rather than text pills."
     ],
@@ -978,5 +978,159 @@
       "Dense text walls inside feature cards or bare 3-anchor demo headers"
     ],
     "tailwindSkeleton": "<div class=\"min-h-screen bg-[var(--bg)] text-[var(--ink)]\">\n  <!-- Use PlatformDropdownNav for the responsive drawer and Escape handling. -->\n  <header class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 border-b bg-white px-6 py-4\">\n    <a href=\"/\" class=\"text-lg font-bold\">Studio</a>\n    <nav aria-label=\"Primary\" class=\"flex flex-wrap items-center gap-5\">\n      <details class=\"relative\"><summary>Product</summary><div class=\"absolute z-10 grid gap-3 rounded-xl border bg-white p-4 shadow-lg\"><a href=\"#workflows\">Workflows</a><a href=\"#benefits\">Features</a></div></details>\n      <a href=\"#reviews\">Reviews</a><a href=\"/pricing\">Pricing</a><a href=\"/login\">Sign in</a>\n      <a href=\"/start\" class=\"rounded-full bg-[var(--accent)] px-5 py-3 text-[color:var(--accent-fg)]\">Start free</a>\n    </nav>\n  </header>\n  <main>\n    <section class=\"pb-14\">\n      <div data-photo-hero class=\"relative overflow-hidden bg-[#0F1117] px-8 py-16 text-white lg:py-24\">\n        <img src=\"/images/consumer-hero.jpg\" alt=\"Studio portrait edit showcase\" class=\"absolute inset-0 h-full w-full object-cover opacity-45\" />\n        <div class=\"relative z-10 max-w-[560px]\">\n          <h1 class=\"font-[var(--font-display)] text-4xl sm:text-5xl font-bold leading-[1.04] tracking-[-0.02em] [word-spacing:0.02em] [text-wrap:balance] lg:text-6xl\">Clean studio photo edits without opening layers</h1>\n          <p class=\"mt-4 max-w-[44ch] text-base text-white/85\">Remove distractions, match studio lighting, and export print-ready shots in seconds.</p>\n          <div class=\"mt-7 flex flex-wrap items-center gap-4\">\n            <a href=\"/start\" class=\"inline-flex min-h-[44px] items-center rounded-full bg-white px-6 text-sm font-semibold text-[#0F1117] shadow-lg\">Start editing free</a>\n            <span class=\"text-sm text-white/85\"><!-- Insert verified rating and source here --></span>\n          </div>\n        </div>\n      </div>\n    </section>\n    <section id=\"workflows\" class=\"mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-6 py-14 lg:grid-cols-12\">\n      <div class=\"space-y-3 lg:col-span-5\" role=\"tablist\" aria-label=\"Photo tools\" aria-orientation=\"vertical\">\n        <button type=\"button\" role=\"tab\" id=\"replace\" aria-controls=\"edit-preview\" aria-selected=\"true\" class=\"w-full rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 text-left\"><strong class=\"block text-base\">Replace backgrounds</strong><span class=\"mt-1 block text-sm text-[var(--muted)]\">Swap cluttered rooms for clean daylight backdrops while preserving hair edges.</span></button>\n        <button type=\"button\" id=\"remove\" role=\"tab\" tabindex=\"-1\" aria-selected=\"false\" aria-controls=\"edit-preview\" class=\"w-full p-5 text-left\">Remove objects</button>\n        <button type=\"button\" id=\"add\" role=\"tab\" tabindex=\"-1\" aria-selected=\"false\" aria-controls=\"edit-preview\" class=\"w-full p-5 text-left\">Add lighting</button>\n      </div>\n      <div role=\"tabpanel\" id=\"edit-preview\" aria-labelledby=\"replace\" class=\"relative overflow-hidden rounded-[22px] lg:col-span-7\">\n        <img src=\"/images/edit-preview.jpg\" alt=\"Interactive background cleanup preview\" class=\"aspect-[16/10] w-full object-cover\" />\n        <div class=\"absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 p-1.5 text-xs font-medium text-[#0F1117] shadow-lg backdrop-blur-md\">\n          <button type=\"button\" class=\"rounded-full bg-[#0F1117] px-3 py-1.5 text-white\">Replace</button>\n          <button type=\"button\" class=\"rounded-full px-3 py-1.5\">Remove</button>\n          <button type=\"button\" class=\"rounded-full px-3 py-1.5\">Add</button>\n        </div>\n      </div>\n    </section>\n    <section id=\"benefits\" class=\"mx-auto grid max-w-[1240px] gap-6 px-6 py-16 md:grid-cols-4\">\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">Daylight</span></div>\n        <h3 class=\"mt-4 font-semibold\">Lighting</h3><p class=\"text-sm text-[var(--muted)]\">Balance the exposure</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">4:5</span></div>\n        <h3 class=\"mt-4 font-semibold\">Crop</h3><p class=\"text-sm text-[var(--muted)]\">Frame a portrait</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">Ivory</span></div>\n        <h3 class=\"mt-4 font-semibold\">Backdrop</h3><p class=\"text-sm text-[var(--muted)]\">Replace the background</p>\n      </article>\n      <article class=\"rounded-[20px] bg-white p-3 shadow-[var(--shadow-card)]\">\n        <div class=\"grid min-h-36 place-items-center rounded-xl bg-[var(--surface)]\"><span class=\"rounded-full bg-white px-4 py-2 shadow-sm\">PNG</span></div>\n        <h3 class=\"mt-4 font-semibold\">Export</h3><p class=\"text-sm text-[var(--muted)]\">Keep transparent edges</p>\n      </article>\n    </section>\n    <section id=\"reviews\" aria-label=\"Customer reviews\" class=\"mx-auto flex max-w-[1240px] gap-6 overflow-x-auto px-6 py-16\">\n      <!-- Render one figure per verified review, with a quote, author and source link. -->\n    </section>\n    <section id=\"faq\" class=\"mx-auto grid max-w-[1240px] gap-10 px-6 py-16 md:grid-cols-2\">\n      <h2 class=\"text-3xl font-bold\">Frequently asked questions</h2>\n      <div><details class=\"border-b py-5\"><summary>Which formats can I export?</summary><p>PNG and JPEG</p></details></div>\n    </section>\n  </main>\n  <footer class=\"mx-auto grid max-w-[1240px] gap-8 px-6 py-12 sm:grid-cols-3\">\n    <a href=\"/\">Studio</a><nav class=\"grid\"><a href=\"#benefits\">Features</a><a href=\"/pricing\">Pricing</a></nav>\n    <nav class=\"grid\"><a href=\"#faq\">FAQ</a><a href=\"/support\">Support</a></nav>\n  </footer>\n</div>"
+  },
+  {
+    "id": "avatar-inspector",
+    "name": "Character turntable",
+    "pageType": "landing",
+    "summary": "Show the named character and the corresponding in-product response.",
+    "gridSystem": "5:7 action and object stage, single column on mobile",
+    "aboveTheFoldRule": "Inspect a named character. Pair one primary action with the artifact.",
+    "contextGates": [
+      "Use a named subject and a factual caption.",
+      "Use captioned stills of the same views."
+    ],
+    "visualMediaPlan": [
+      "Select a view or expression.",
+      "Show the named character and the corresponding in-product response.",
+      "Use captioned stills of the same views."
+    ],
+    "interactiveCenterpiece": {
+      "id": "avatar-inspector",
+      "name": "Character turntable",
+      "libraryHint": "get_section_block",
+      "polarity": "light-band",
+      "interactionModel": "Select a view or expression.",
+      "fallbackRule": "Use captioned stills of the same views."
+    },
+    "experiencePatterns": [
+      {
+        "id": "avatar-inspector",
+        "name": "Inspect a named character",
+        "summary": "Show the named character and the corresponding in-product response.",
+        "implementationHint": "Use keyboard accessible view buttons with aria-pressed. Keep a still until activation."
+      }
+    ],
+    "sections": [
+      {
+        "id": "opening",
+        "name": "Inspect a named character",
+        "grid": "asymmetric split",
+        "purpose": "Show the named character and the corresponding in-product response.",
+        "antiClicheRule": "Keep telemetry outside the hero.",
+        "elements": [
+          "Platform navigation",
+          "h1 and primary action",
+          "avatar-inspector"
+        ]
+      },
+      {
+        "id": "evidence",
+        "name": "Command and response transcript",
+        "grid": "full-width ledger",
+        "purpose": "Confirm one decision with source evidence.",
+        "antiClicheRule": "No repeated benefit cards.",
+        "elements": [
+          "Subject",
+          "Source",
+          "Observable result"
+        ]
+      },
+      {
+        "id": "purchase",
+        "name": "Offer and terms",
+        "grid": "single horizontal band",
+        "purpose": "Explain a purchase in context.",
+        "antiClicheRule": "Use solid surfaces.",
+        "elements": [
+          "Price and conditions",
+          "Action link",
+          "Directory footer"
+        ]
+      }
+    ],
+    "avoid": [
+      "Rotating objects on idle",
+      "Decorative telemetry",
+      "Identical feature grids"
+    ],
+    "tailwindSkeleton": "<main class=\"bg-[var(--bg)] text-[color:var(--ink)]\">\n  <section class=\"grid items-center gap-8 md:grid-cols-[5fr_7fr]\"><div><h1>{title}</h1>{action}</div><AvatarInspector name={characterName} views={views} /></section>\n  <section>{evidence}</section>\n  <PrismaticPricingBand {...offer} />\n</main>"
+  },
+  {
+    "id": "editorial-contact-sheet",
+    "name": "Material contact sheet",
+    "pageType": "landing",
+    "summary": "Pair the full subject with a captioned crop that reveals one identifiable feature.",
+    "gridSystem": "4:7 text and full-size photograph, details underneath on mobile",
+    "aboveTheFoldRule": "Read the material at two scales. Pair one primary action with the artifact.",
+    "contextGates": [
+      "Use a named subject and a factual caption.",
+      "Show the hero still and a descriptive caption."
+    ],
+    "visualMediaPlan": [
+      "Select a detail photograph.",
+      "Pair the full subject with a captioned crop that reveals one identifiable feature.",
+      "Show the hero still and a descriptive caption."
+    ],
+    "interactiveCenterpiece": {
+      "id": "editorial-contact-sheet",
+      "name": "Material contact sheet",
+      "libraryHint": "get_section_block",
+      "polarity": "light-band",
+      "interactionModel": "Select a detail photograph.",
+      "fallbackRule": "Show the hero still and a descriptive caption."
+    },
+    "experiencePatterns": [
+      {
+        "id": "editorial-contact-sheet",
+        "name": "Read the material at two scales",
+        "summary": "Pair the full subject with a captioned crop that reveals one identifiable feature.",
+        "implementationHint": "Use keyboard accessible view buttons with aria-pressed. Keep a still until activation."
+      }
+    ],
+    "sections": [
+      {
+        "id": "opening",
+        "name": "Read the material at two scales",
+        "grid": "asymmetric split",
+        "purpose": "Pair the full subject with a captioned crop that reveals one identifiable feature.",
+        "antiClicheRule": "Keep telemetry outside the hero.",
+        "elements": [
+          "Platform navigation",
+          "h1 and primary action",
+          "editorial-contact-sheet"
+        ]
+      },
+      {
+        "id": "evidence",
+        "name": "Material, origin and dimensions",
+        "grid": "full-width ledger",
+        "purpose": "Confirm one decision with source evidence.",
+        "antiClicheRule": "No repeated benefit cards.",
+        "elements": [
+          "Subject",
+          "Source",
+          "Observable result"
+        ]
+      },
+      {
+        "id": "purchase",
+        "name": "Offer and terms",
+        "grid": "single horizontal band",
+        "purpose": "Explain a purchase in context.",
+        "antiClicheRule": "Use solid surfaces.",
+        "elements": [
+          "Price and conditions",
+          "Action link",
+          "Directory footer"
+        ]
+      }
+    ],
+    "avoid": [
+      "Rotating objects on idle",
+      "Decorative telemetry",
+      "Identical feature grids"
+    ],
+    "tailwindSkeleton": "<main class=\"bg-[var(--bg)] text-[color:var(--ink)]\">\n  <h1>{title}</h1>\n  <EditorialContactSheet subject={subject} introduction={description} photos={photos} />\n  <section>{evidence}</section>\n  <PrismaticPricingBand {...offer} />\n</main>"
   }
 ]

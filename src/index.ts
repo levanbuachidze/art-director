@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { InitTarget } from "./init.js";
 import type { AssetInput } from "./assets.js";
-import type { ColorMode, ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
+import type { DirectionOptions, ColorMode, ExtractViewportPreset, TokenFormat, ViewportPreset } from "./types.js";
 
 // Keep the stdin hook path independent of Playwright, Zod and MCP startup.
 if (process.argv[2] === "--hook-lint") process.exit(runHook());
@@ -17,7 +17,12 @@ const { assetSchema, sourceCommercialAssets } = await import("./assets.js");
 const { blockNames, getSectionBlock } = await import("./registry.js");
 const { z } = await import("zod");
 
-function parseCliArgs(argv: string[]): {
+const directionSchema = {
+  motionMode: z.enum(["click-only", "tactile"]).optional().describe("Click-only keeps idle views still and allows explicit activation, tabs, modal and inspection states."),
+  accentMode: z.enum(["brand", "ink", "prismatic"]).optional().describe("Prismatic opts in to one primary CTA or 1px border only."),
+};
+
+function parseCliArgs(argv: string[]): DirectionOptions & {
   assetInput?: AssetInput;
   hooks?: boolean;
   depth?: "tokens" | "anatomy";
@@ -55,6 +60,11 @@ function parseCliArgs(argv: string[]): {
   const getFlagValue = (flag: string): string | undefined => {
     const idx = argv.indexOf(flag);
     return idx !== -1 && idx + 1 < argv.length && !argv[idx + 1].startsWith("--") ? argv[idx + 1] : undefined;
+  };
+
+  const direction = {
+    motionMode: directionSchema.motionMode.parse(getFlagValue("--motion-mode")),
+    accentMode: directionSchema.accentMode.parse(getFlagValue("--accent-mode")),
   };
 
   if (argv.includes("--assets")) {
@@ -127,6 +137,7 @@ function parseCliArgs(argv: string[]): {
       polRaw === "dark" ? "dark" : polRaw === "light" ? "light" : undefined;
 
     return {
+      ...direction,
       mode: "brief",
       query: argv[briefIdx + 1],
       domain: getFlagValue("--domain"),
@@ -144,6 +155,7 @@ function parseCliArgs(argv: string[]): {
       polRaw === "dark" ? "dark" : polRaw === "light" ? "light" : undefined;
 
     return {
+      ...direction,
       mode: "craft-kit",
       query: argv[craftIdx + 1],
       polarity,
@@ -162,6 +174,7 @@ function parseCliArgs(argv: string[]): {
       vpRaw === "desktop" || vpRaw === "tablet" || vpRaw === "mobile" ? vpRaw : undefined;
 
     return {
+      ...direction,
       mode: "check",
       referenceUrl: getFlagValue("--reference-url") ?? getFlagValue("--reference"),
       captureTiles: argv.includes("--capture-tiles"),
@@ -229,6 +242,7 @@ async function runCliCheck(args: ReturnType<typeof parseCliArgs>): Promise<void>
     cleanScreenshotPath: args.cleanOut,
     annotate: args.annotate,
     fullPage: args.fullPage,
+    motionMode: args.motionMode, accentMode: args.accentMode,
     styleId: args.styleId,
     referenceUrl: args.referenceUrl, captureTiles: args.captureTiles, includeImages: args.includeImages,
   });
@@ -388,6 +402,7 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
   const result = getCraftKit({
     query: args.query,
     polarity: args.polarity,
+    motionMode: args.motionMode, accentMode: args.accentMode,
     styleId: args.styleId,
   });
 
@@ -396,6 +411,9 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
       ? {
           query: result.query,
           polarity: result.polarity,
+          motionMode: result.motionMode, motionRule: result.motionRule,
+          accentMode: result.accentMode, accentRule: result.accentRule,
+          heroArtifact: result.heroArtifact,
           totalSelected: result.totalSelected,
           recommended: result.recommended.map((lib) => ({
             id: lib.id,
@@ -419,11 +437,13 @@ function runCliCraftKit(args: ReturnType<typeof parseCliArgs>): void {
     );
     const installLine = `Install: ${result.installCommands.join(" ; ")}`;
     const primLine = `TSX Primitives: ${Object.keys(result.tsxPrimitives).join(", ")} (pass --json to copy snippets)`;
-    process.stdout.write(`${[header, ...picks, installLine, primLine].join("\n")}\n`);
+    process.stdout.write(`${[header, result.heroArtifact.name, result.motionRule, result.accentRule, ...picks, installLine, primLine].join("\n")}\n`);
   } else {
     const lines: string[] = [
       `art-director Craft Kit`,
       `Query:    ${result.query}`,
+      `Hero artifact: ${result.heroArtifact.name}. ${result.heroArtifact.proof}`,
+      result.motionRule, result.accentRule,
       `Polarity: ${result.polarity}${result.styleId ? ` (style: ${result.styleId})` : ""}`,
       `Budget:   maxAmbientEffects=${result.craftBudget.maxAmbientEffects} | maxInteractiveShowcases=${result.craftBudget.maxInteractiveShowcases} | maxAccentColors=${result.craftBudget.maxAccentColors}`,
       "",
@@ -456,6 +476,7 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
   }
 
   const result = getCreativeBrief({
+    motionMode: args.motionMode, accentMode: args.accentMode,
     query: args.query,
     domain: args.domain,
     tone: args.tone,
@@ -467,6 +488,8 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
   } else if (args.compact) {
     const lines: string[] = [
       `creative-brief (track=${result.track} | ${result.matchedDomain} | ${result.recommendedPolarity} | arc=${result.narrativeArc.id} | voice=${result.copyDirection.voiceArchetype}): ${result.query}`,
+      `Hero artifact: ${result.heroArtifact.name}. ${result.heroArtifact.proof}`,
+      result.motionRule, result.accentRule,
       `Visual medium: ${result.visualDirection.mediumName}`,
       `Typography: ${result.recommendedTypographyPairing}`,
       `Styles: ${result.recommendedStyleIds.join(", ")} | Layout: ${result.recommendedLayoutId}`,
@@ -481,6 +504,8 @@ function runCliBrief(args: ReturnType<typeof parseCliArgs>): void {
       `Domain:      ${result.matchedDomain} (${result.recommendedPolarity})`,
       `Narrative:   ${result.narrativeArc.name} [${result.narrativeArc.id}]`,
       `Voice:       ${result.copyDirection.voiceArchetype}`,
+      `Hero artifact: ${result.heroArtifact.name}. ${result.heroArtifact.proof}`,
+      result.motionRule, result.accentRule,
       `Visual:      ${result.visualDirection.mediumName}`,
       `Typography:  ${result.recommendedTypographyPairing}`,
       `Styles:      ${result.recommendedStyleIds.join(", ")}`,
@@ -506,7 +531,7 @@ async function startMcpServer(): Promise<void> {
   const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
   const server = new McpServer({
     name: "art-director",
-    version: "3.0.0",
+    version: "3.1.0",
   });
 
   server.registerTool("source_commercial_assets", {
@@ -530,8 +555,9 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Dual-Track Creative, Visual, Copy & Platform Direction",
       description:
-        "Call FIRST before pick_style or building UI. Routes each product into Track 1 (commercial-product-led: crisp #FFFFFF commercial product web, real photography/micro-UI miniatures, multi-item dropdown nav, mid-page #0E1015 dark gallery band, banning code consoles/TOML diffs on non-CLI tools) OR Track 2 (technical-studio-editorial: dev-infra artifacts, editorial materiality, hardware photography, fintech ledgers), returning authentic visualDirection, voice archetype, anti-template narrativeArc, platformRealism checklist, and 7 rejection questions.",
+        "Call FIRST. Implement the named heroArtifact, its action, proof and fallback before building the page. Routes each product into Track 1 (commercial-product-led: crisp #FFFFFF commercial product web, real photography/micro-UI miniatures, multi-item dropdown nav, mid-page #0E1015 dark gallery band, banning code consoles/TOML diffs on non-CLI tools) OR Track 2 (technical-studio-editorial: dev-infra artifacts, editorial materiality, hardware photography, fintech ledgers), returning authentic visualDirection, voice archetype, anti-template narrativeArc, platformRealism checklist, and 7 rejection questions.",
       inputSchema: {
+        ...directionSchema,
         query: z
           .string()
           .min(1)
@@ -550,8 +576,8 @@ async function startMcpServer(): Promise<void> {
           .describe("Optional preferred light or dark polarity (defaults to balanced domain routing)"),
       },
     },
-    async ({ query, domain, tone, polarity }) => {
-      const result = getCreativeBrief({ query, domain, tone, polarity });
+    async input => {
+      const result = getCreativeBrief(input);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
@@ -563,8 +589,10 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Pick Design System",
       description:
-        "Select a deterministic design system from 15 presets across commercial product-led web (commercial-product #FFFFFF + electric blue/cobalt/emerald + mid-page #0E1015 dark gallery band, consumer-editorial photography-first light web) and technical/studio systems across 6 Google Fonts pairings, -0.025em max display tracking + word-spacing, and stack-aware token output.",
+        "Select a deterministic design system from 17 presets across commercial product-led web (commercial-product #FFFFFF + electric blue/cobalt/emerald + mid-page #0E1015 dark gallery band, consumer-editorial photography-first light web) and technical/studio systems across 6 Google Fonts pairings, -0.025em max display tracking + word-spacing, and stack-aware token output.",
       inputSchema: {
+        ...directionSchema,
+        styleId: z.string().optional().describe("Optional explicit preset, including avatar-studio or field-catalogue."),
         product: z.string().min(1).describe("Product name or short description"),
         domain: z
           .string()
@@ -585,8 +613,8 @@ async function startMcpServer(): Promise<void> {
           .describe("Output token format (default: auto)"),
       },
     },
-    async ({ product, domain, tone, mode, projectDir, format }) => {
-      const result = pickStyle({ product, domain, tone, mode, projectDir, format });
+    async input => {
+      const result = pickStyle(input);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
@@ -631,8 +659,9 @@ async function startMcpServer(): Promise<void> {
     {
       title: "Get Compositional Archetype Blueprint",
       description:
-        "Return a visual-first compositional archetype (commercial-action-hero, consumer-showcase-split, studio-split-asymmetric, visual-cinema-hero, bento-craft-showcase, editorial-media-split, hardware-cinema, editorial-poster, product-stage-unified, saas, docs, portfolio, ecommerce, dashboard) with visualMediaPlan, contextGates, domain doNotInclude bans, interactiveCenterpiece, wireframe, and copy-ready Tailwind skeleton.",
+        "Return a visual-first compositional archetype (avatar-inspector, editorial-contact-sheet, commercial-action-hero, consumer-showcase-split, studio-split-asymmetric, visual-cinema-hero, bento-craft-showcase, editorial-media-split, hardware-cinema, editorial-poster, product-stage-unified, saas, docs, portfolio, ecommerce, dashboard) with visualMediaPlan, contextGates, domain doNotInclude bans, interactiveCenterpiece, wireframe, and copy-ready Tailwind skeleton.",
       inputSchema: {
+        ...directionSchema,
         pageType: z
           .string()
           .min(1)
@@ -644,8 +673,8 @@ async function startMcpServer(): Promise<void> {
           .describe("Vertical spacing density"),
       },
     },
-    async ({ pageType, product, density }) => {
-      const result = getLayout({ pageType, product, density });
+    async input => {
+      const result = getLayout(input);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
@@ -659,6 +688,7 @@ async function startMcpServer(): Promise<void> {
       description:
         "Route strictly by product/domain query to return ONLY the top 3-4 highest-signal UI/motion libraries, verified npm/CLI installCommands, 9 drop-in React/TSX primitives (PlatformDropdownNav, PhotoActionHero, MicroUICard, DarkGalleryBand, SlidingSegmentedControl, TactileSwitch, AppStageFrame, LivingAtmosphereCanvas, VisualBentoCard), mediaBlueprint, polarity-aware CSS recipes, and restraint budget.",
       inputSchema: {
+        ...directionSchema,
         query: z
           .string()
           .min(1)
@@ -667,8 +697,8 @@ async function startMcpServer(): Promise<void> {
         styleId: z.string().optional().describe("Optional styleId from pick_style for polarity and domain alignment"),
       },
     },
-    async ({ query, polarity, styleId }) => {
-      const result = getCraftKit({ query, polarity, styleId });
+    async input => {
+      const result = getCraftKit(input);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
@@ -682,6 +712,7 @@ async function startMcpServer(): Promise<void> {
       description:
         "Audit a URL or local HTML file in headless Chromium for holistic AI-slop and UX defects: repetitive period-ending AI headline cadence, boilerplate SaaS phrases ('No surprise bills', 'Built to keep', 'Scale effortlessly'), the predictable 6-section SaaS skeleton (logo strip + 2x2 bento + 3-col 'Most popular' pricing + FAQ), crushed display word-spacing (< -0.032em), real visual media / interactive domain artifact presence, garish neon dark-mode CTAs, live functional UX probes (placebo buttons, dead href='#', Escape modal dismissal, :focus-visible), mobile nav/framing, contrast, and a 7-point Creative Director Rejection Pass.",
       inputSchema: {
+        ...directionSchema,
         url: z.string().min(1).describe("HTTP(S) URL, file:// URL, or local HTML file path"),
         viewport: z
           .enum(["desktop", "tablet", "mobile"])
@@ -754,6 +785,7 @@ async function main(): Promise<void> {
         "  art-director --assets <kind> <query> [--count 1..6] [--aspect-ratio wide|square|portrait]",
         "    [--icon-family lucide|phosphor|tabler] [--polarity light|dark|both] [--palette-hex <hex,...>] [--download-dir <path>] [--offline]",
         "  art-director --hook-lint                     Read a Claude Edit or Write event on stdin",
+        "For --brief, --craft-kit and --check: --motion-mode click-only|tactile --accent-mode brand|ink|prismatic",
         "Options for --brief:",
         "  --domain <name>    Optional industry or category hint",
         "  --tone <tone>      Optional voice/aesthetic tone",

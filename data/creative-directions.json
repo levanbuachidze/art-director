@@ -35,7 +35,7 @@
       "authenticVisuals": [
         "Interactive Old-Way vs New-Way diff (e.g. 40 lines of brittle Dockerfile/systemd/cron glue vs a real 4-line config with live mode switching)",
         "Real runnable CLI snippet, live protocol trace, or interactive latency/region simulator with deterministic state updates",
-        "Architectural Swiss grid diagram or high-craft vector topology (>= 180x120, >= 12px legible text) paired with a subtle ambient <LivingAtmosphereCanvas />",
+        "Architectural Swiss grid diagram or high-craft vector topology (>= 180x120, >= 12px legible text) paired with a labeled input and result",
         "Authentic brand ecosystem SVGs (GitHub, Docker, Discord, Telegram, Slack, Node.js, Go, Rust, Python, Postgres) instead of bare text pills"
       ],
       "bannedGeneric3DRenders": [
@@ -443,13 +443,98 @@
     "copyClarityRule": "Explain what the buyer gets in under 5 seconds using plain, human, conversion-clear language; pair 2 short lines per card with airy simplified UI miniatures rather than dense technical paragraphs.",
     "darkContrastBandRule": "On pure #FFFFFF commercial pages, drop ONE intentional mid-page dark spotlight/gallery band (#0E1015, data-contrast-band='dark') to make visual outputs pop before returning cleanly to #FFFFFF."
   },
+  "heroArtifacts": {
+    "bot": {
+      "name": "Bot command inspector",
+      "kind": "avatar-stage",
+      "block": "avatar-inspector",
+      "action": "Select a command for a named bot and inspect its avatar.",
+      "proof": "Show the command, corresponding Discord reply and acknowledged gateway event from a real or labeled sample session.",
+      "fallback": "Pair a still avatar with a transcript of one command and its reply."
+    },
+    "avatar": {
+      "name": "Character turntable",
+      "kind": "avatar-stage",
+      "block": "avatar-inspector",
+      "action": "Select a view or expression.",
+      "proof": "Show the named character and the corresponding in-product response.",
+      "fallback": "Use captioned stills of the same views."
+    },
+    "hosting": {
+      "name": "Gateway handoff rehearsal",
+      "kind": "interactive-widget",
+      "block": "split-product-hero",
+      "action": "Select a bot release and replay a reconnect.",
+      "proof": "Show the selected release, acknowledged gateway event and recovery result from a real or labeled sample session.",
+      "fallback": "Show one annotated event sequence with release and outcome."
+    },
+    "editorial": {
+      "name": "Material contact sheet",
+      "kind": "editorial-photography",
+      "block": "editorial-contact-sheet",
+      "action": "Select a detail photograph.",
+      "proof": "Pair the full subject with a captioned crop that reveals one identifiable feature.",
+      "fallback": "Show the hero still and a descriptive caption."
+    },
+    "hardware": {
+      "name": "Exploded assembly study",
+      "kind": "hardware-specimen",
+      "block": "editorial-contact-sheet",
+      "action": "Select a component close-up.",
+      "proof": "Show the component in context with a verified dimension or material.",
+      "fallback": "Use a labeled still of the assembled product."
+    },
+    "creative": {
+      "name": "Source and finished frame",
+      "kind": "interactive-widget",
+      "block": "photo-overlay-feature",
+      "action": "Choose a source or edited view.",
+      "proof": "Render the corresponding crop or output from the same project.",
+      "fallback": "Show the two images with captions."
+    },
+    "technical": {
+      "name": "Release change preview",
+      "kind": "interactive-widget",
+      "block": "split-product-hero",
+      "action": "Select a revision.",
+      "proof": "Show an actual changed value and the resulting behavior.",
+      "fallback": "Show an annotated before and after comparison."
+    },
+    "finance": {
+      "name": "Settlement reconciliation",
+      "kind": "interactive-widget",
+      "block": "split-product-hero",
+      "action": "Select a transaction.",
+      "proof": "Show fees, settlement amount and reconciliation status.",
+      "fallback": "Use a labeled sample ledger row."
+    },
+    "research": {
+      "name": "Citation inspection",
+      "kind": "interactive-widget",
+      "block": "split-product-hero",
+      "action": "Select a citation.",
+      "proof": "Reveal its source passage and the claim it supports.",
+      "fallback": "Pair a quotation and its source."
+    },
+    "general": {
+      "name": "First task walkthrough",
+      "kind": "interactive-widget",
+      "block": "split-product-hero",
+      "action": "Select an example input from the product.",
+      "proof": "Show its corresponding output and the next action a buyer can take.",
+      "fallback": "Provide a captioned sample result."
+    }
+  },
   "sharedBannedVisualCliches": [
+    "Dot-world maps with region latency strips as a substitute for product proof",
+    "Uniform icon, heading and paragraph grids repeated across the page",
     "Floating glass cubes, translucent prisms, or glossy crystalline shapes on black",
     "Abstract dark server monoliths or glowing titanium pucks that could belong to any startup",
     "Generic AI neon brains, swirling orbs, or rectangular stock renders showing dark seam edges",
     "Text-only fake monospace log boxes reciting synthetic commits ('commit 8a4f2c1', '0ms dropped', 'Supervisor armed')"
   ],
   "sharedAntiTemplateLaws": [
+    "Name the hero artifact, its source, user action, observable result and static fallback before choosing a layout.",
     "NEVER default to the 6-section AI SaaS skeleton (Header -> 2-col Hero -> Logo Bar -> 2x2 Bento -> 3-col Pricing with 'Most popular' -> 5-item FAQ -> Footer).",
     "NEVER end every section headline with a period in the same 2-line cadence; vary structure across sections (statement, contrast, question, concrete spec).",
     "NEVER default every tech/AI/SaaS query to pitch-black #090A0D + Plus Jakarta Sans + DM Sans; use the type pairing and canvas recommended for the buyer and product.",

@@ -832,8 +832,8 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   }
 
   const layouts = loadLayouts();
-  assert.equal(layouts.length, 14);
-  assert.equal(loadStyles().length, 15);
+  assert.equal(layouts.length, 16);
+  assert.equal(loadStyles().length, 17);
   for (const bp of layouts) {
     assert.ok(bp.tailwindSkeleton.includes("var(--bg)"));
     assert.ok(bp.interactiveCenterpiece && bp.interactiveCenterpiece.id.length > 0);
@@ -1102,7 +1102,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
     "Unconstrained cloud/dev query must not blindly default to pitch-black dark mode",
   );
 
-  // v3.0.0: Dual-track commercial product-led brief routing, presets, layouts, and 9 TSX primitives
+  // v3.1.0: Dual-track commercial product-led brief routing, presets, layouts, and 9 TSX primitives
   for (const query of [
     "AI creative app", "consumer tools", "SaaS platform", "marketplace", "creative agency",
     "e-commerce storefront", "mainstream cloud hosting", "web hosting for small businesses",
@@ -1180,7 +1180,7 @@ async function testPickerLayoutsAndStacks(): Promise<void> {
   assert.ok(aiKit.tsxPrimitives.MicroUICard.includes("rounded-[20px]") && aiKit.tsxPrimitives.MicroUICard.includes("#F6F7FA"));
   assert.ok(aiKit.tsxPrimitives.DarkGalleryBand.includes('data-contrast-band="dark"') && aiKit.tsxPrimitives.DarkGalleryBand.includes("#0E1015"));
 
-  log("Picker, v3.0.0 dual-track creative brief, commercial presets/layouts, and 9 TSX primitives passed.");
+  log("Picker, v3.1.0 dual-track creative brief, commercial presets/layouts, and 9 TSX primitives passed.");
 }
 
 async function testExtractor(baseUrl: string): Promise<void> {
@@ -1202,7 +1202,7 @@ async function testExtractor(baseUrl: string): Promise<void> {
   assert.equal(result.styleContract.length, 5);
   assert.ok(result.anatomy && typeof result.anatomy.styleId === "string");
 
-  // v3.0.0: Commercial anatomy extraction against real commercial product fixture
+  // v3.1.0: Commercial anatomy extraction against real commercial product fixture
   const commExtracted = await extractStyle({
     url: `${baseUrl}/commercial-product`,
     viewport: "desktop",
@@ -1611,7 +1611,7 @@ async function testCalibrationAndCheckerV10(
     `warm-charcoal-diff mobile must score 100/100 under warm-charcoal, got ${warmDiffMobile.score}: ${JSON.stringify(warmDiffMobile.issues)}`,
   );
 
-  // 6f. v3.0.0 Commercial Product Web fixture (#FFFFFF + photo hero + #2563EB CTA + dropdown nav + micro-UI cards + #0E1015 dark gallery + 2-col FAQ) passes 100/100 on desktop & mobile
+  // 6f. v3.1.0 Commercial Product Web fixture (#FFFFFF + photo hero + #2563EB CTA + dropdown nav + micro-UI cards + #0E1015 dark gallery + 2-col FAQ) passes 100/100 on desktop & mobile
   const commDesktop = await checkUi({
     url: `${baseUrl}/commercial-product`,
     viewportPreset: "desktop",
@@ -1646,7 +1646,7 @@ async function testCalibrationAndCheckerV10(
   assert.ok(extra.issues.some(i => i.category === "style-drift" && i.message.includes("polarity")));
   const behind = await checkUi({ url: baseUrl + "/bar-behind" });
   assert.ok(!behind.issues.some(i => i.message.includes("Sticky bottom overlay")));
-  // 6g. v3.0.0 Sticky bottom overlay collision check (opengen.ai real UX bug)
+  // 6g. v3.1.0 Sticky bottom overlay collision check (opengen.ai real UX bug)
   const stickyCollision = await checkUi({
     url: `${baseUrl}/sticky-bottom-collision`,
     viewportPreset: "desktop",
@@ -1685,7 +1685,7 @@ async function testCalibrationAndCheckerV10(
     `demo-after mobile must score 100/100 under paper-atelier, got ${afterMobile.score}: ${JSON.stringify(afterMobile.issues)}`,
   );
   log(
-    `Checker v3.0.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, commercial=${commDesktop.score}/${commMobile.score}, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
+    `Checker v3.1.0 passed: diff +${secondRun.diff.scoreDelta} pts, saas-cliche=${saasClicheV2.score}/100, commercial=${commDesktop.score}/${commMobile.score}, warm-charcoal=${warmDiffDesktop.score}/${warmDiffMobile.score}, demo-after=${afterAudit.score}/${afterMobile.score}`,
   );
 }
 
@@ -2096,8 +2096,78 @@ async function testRealism(baseUrl: string) {
     assert.ok(other.referenceDeltas!.mediaAreaRatio > 0);
     assert.equal(other.tiles, undefined);
 
-    assert.equal(blockNames.length, 10);
-    assert.equal(new Set(blockNames).size, 10);
+    const request = { query: "Managed Discord bot hosting with MCP", motionMode: "click-only", accentMode: "prismatic" } as const;
+    const signature = getCreativeBrief(request);
+    assert.equal(signature.track, "commercial-product-led");
+    assert.equal(signature.recommendedStyleIds[0], "avatar-studio");
+    assert.equal(signature.heroArtifact.block, "avatar-inspector");
+    assert.match(signature.heroArtifact.proof, /Discord reply/);
+    const darkAvatar = "Dark minimalist avatar creator";
+    assert.equal(pickStyle({ product: darkAvatar }).style.id, "obsidian-minimal");
+    assert.equal(getCreativeBrief({ query: darkAvatar }).recommendedStyleIds[0], "obsidian-minimal");
+    const layout = getLayout({ pageType: "landing", product: request.query, motionMode: "click-only" });
+    assert.equal(layout.layout.id, signature.recommendedLayoutId);
+    assert.equal(layout.heroArtifact.name, signature.heroArtifact.name);
+    const cinema = getLayout({ pageType: "visual-cinema-hero", product: "Infrastructure CLI", motionMode: "click-only" });
+    assert.doesNotMatch(JSON.stringify(cinema), /looping|hover:-translate/i);
+    assert.deepEqual(cinema.layout.visualMediaPlan, cinema.visualMediaPlan);
+    assert.match(layout.tailwindSkeleton, /AvatarInspector/);
+    assert.match(signature.accentRule, /one primary CTA/);
+    const themed = pickStyle({ ...request, product: request.query });
+    assert.equal(themed.style.id, "avatar-studio");
+    assert.match(themed.cssVariables, /--prismatic-accent/);
+    assert.doesNotMatch(themed.style.tactileButton.hoverCss, /transform/);
+    const print = pickStyle({ product: "Ceramics lookbook", accentMode: "ink" });
+    assert.equal(print.style.id, "field-catalogue");
+    assert.equal(print.style.palette.text, print.style.palette.accent);
+    assert.doesNotMatch(print.cssVariables, /prismatic/);
+    assert.equal(pickStyle({ product: "Store", styleId: "field-catalogue" }).style.id, "field-catalogue");
+    assert.equal(getCreativeBrief({ query: "CNC hardware" }).heroArtifact.kind, "hardware-specimen");
+    assert.equal(getCreativeBrief({ query: "AI photo editor" }).heroArtifact.kind, "interactive-widget");
+    assert.equal(getCreativeBrief({ query: "Ceramics lookbook" }).heroArtifact.kind, "editorial-photography");
+    const kit = getCraftKit(request);
+    assert.equal(kit.craftBudget.maxAmbientEffects, 0);
+    assert.ok(kit.recommended.every(item => item.role !== "atmosphere"));
+    assert.doesNotMatch(JSON.stringify(kit.tsxPrimitives), /requestAnimationFrame|hover:-translate/);
+    assert.equal(getCraftKit({ query: request.query }).craftBudget.maxAmbientEffects, 1);
+    const cliBrief = await cli("--brief", request.query, "--motion-mode", "click-only", "--accent-mode", "prismatic");
+    assert.deepEqual(cliBrief.heroArtifact, signature.heroArtifact);
+    assert.equal(cliBrief.motionMode, "click-only");
+    assert.equal(cliBrief.accentMode, "prismatic");
+
+    const spectrum = "linear-gradient(90deg, red, orange, lime, blue, violet)";
+    const map = '<div class="dotted-world-map" style="width:300px;height:150px"></div><p>Four regions. EU-1 14ms EU-2 19ms US-1 22ms AP-1 31ms</p>';
+    const grid = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' +
+      Array.from({ length: 6 }, (_, i) => '<article style="height:138px"><h3>Capability ' + i + '</h3><p>Standard coverage</p></article>').join("") + '</div>';
+    const sample = join(dir, "signature.html");
+    async function auditSignature(body: string, prismatic = true) {
+      writeFileSync(sample, '<!doctype html><html><head><title>Signature test</title>' +
+        '<style>@keyframes drift{to{transform:translateY(3px)}}button{height:48px;min-width:110px;border-radius:8px;background:black;color:white}</style>' +
+        '</head><body><main><section><h1>Choose a region</h1>' + body + '</section></main></body></html>');
+      return checkUi({ url: sample, motionMode: "click-only", accentMode: prismatic ? "prismatic" : "brand" });
+    }
+    const action = '<button data-primary style="background-image:' + spectrum + '">Start</button>';
+    const generic = await auditSignature(map + grid + '<div style="animation:drift 2s infinite;background:' + spectrum + '">Full panel</div>');
+    for (const pattern of [/map and region latency/i, /uniform SaaS cards/i, /Prismatic accent/, /Automatic motion/]) {
+      assert.ok(generic.issues.some(i => pattern.test(i.message) && i.severity === "warning"), pattern.toString());
+    }
+    const evidence = '<output data-product-proof>Release 312 acknowledged the gateway reconnect</output>';
+    const grounded = await auditSignature(map + evidence + action + grid.replaceAll("<p>", "<button>Inspect</button><p>"));
+    assert.ok(!grounded.issues.some(i => /uniform SaaS cards|map and region|Prismatic|gradient|hover physics|Automatic motion/i.test(i.message)));
+    const repeated = await auditSignature(action + action);
+    assert.ok(repeated.issues.some(i => /Prismatic accent/.test(i.message)));
+    const unapproved = await auditSignature(action, false);
+    assert.ok(unapproved.issues.some(i => /Prismatic accent/.test(i.message)));
+    const edge = await auditSignature('<div style="height:1px;background:' + spectrum + '"></div>');
+    assert.ok(!edge.issues.some(i => /Prismatic accent|gradient/.test(i.message)));
+    const masked = await auditSignature('<div style="border:1px solid transparent;background:linear-gradient(white,white) padding-box,' + spectrum + ' border-box">Detail</div>');
+    assert.ok(!masked.issues.some(i => /Prismatic accent|gradient/.test(i.message)));
+    const card = await auditSignature('<article data-hero-artifact="" style="background:linear-gradient(oklch(70% .19 10),oklch(70% .19 140),oklch(70% .19 260))">A card</article>');
+    assert.ok(card.issues.some(i => /Prismatic accent/.test(i.message)));
+    assert.ok(card.issues.some(i => /Unnamed hero artifact/.test(i.message)));
+
+    assert.equal(blockNames.length, 13);
+    assert.equal(new Set(blockNames).size, 13);
     assert.throws(() => getSectionBlock("../package.json"));
     for (const name of blockNames) {
       const item = getSectionBlock(name);
@@ -2185,7 +2255,7 @@ async function testMcpStdio(): Promise<void> {
           return;
         }
       }
-      if (responses.length >= 4) {
+      if (responses.length >= 5) {
         clearTimeout(timer);
         resolvePromise();
       }
@@ -2214,7 +2284,8 @@ async function testMcpStdio(): Promise<void> {
 
   for (const [id, name, args] of [
     [3, "source_commercial_assets", { kind: "art_brief", query: "Studio portrait", allowNetwork: false }],
-    [4, "get_section_block", { name: "photo-prompt-hero" }],
+    [4, "get_section_block", { name: "avatar-inspector" }],
+    [5, "get_creative_brief", { query: "A commercial mascot creator", motionMode: "click-only", accentMode: "prismatic" }],
   ]) {
     child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }) + "\n");
   }
@@ -2229,12 +2300,16 @@ async function testMcpStdio(): Promise<void> {
     | undefined;
   assert.ok(listResp?.result?.tools, "tools/list must return registered tools");
 
-  for (const id of [3, 4]) {
+  for (const id of [3, 4, 5]) {
     const response = responses.find(r => r.id === id)?.result as { content: Array<{ type: string; text: string }> };
     assert.ok(response && !("structuredContent" in response));
     assert.equal(response.content[0].type, "text");
     const payload = JSON.parse(response.content[0].text);
-    assert.ok(id === 3 ? payload.artDirectionPrompt : payload.shadcnInstallCmd);
+    if (id === 5) {
+      assert.equal(payload.motionMode, "click-only");
+      assert.equal(payload.accentMode, "prismatic");
+      assert.equal(payload.heroArtifact.block, "avatar-inspector");
+    } else assert.ok(id === 3 ? payload.artDirectionPrompt : payload.shadcnInstallCmd);
   }
   const toolNames = listResp.result.tools.map((t) => t.name).sort();
   assert.deepEqual(toolNames, [
@@ -2261,7 +2336,7 @@ async function main(): Promise<void> {
     await testCliInitAndJson(baseUrl);
     await generateBeforeAfterComposite(baseUrl);
     await testMcpStdio();
-    log("All v3.0.0 verification checks passed.");
+    log("All v3.1.0 verification checks passed.");
   } finally {
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }

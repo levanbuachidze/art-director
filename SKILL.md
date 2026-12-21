@@ -3,11 +3,21 @@ name: art-director
 description: Choose a commercial or technical direction, source assets, extract DESIGN.md, install React sections and audit the rendered UI with Playwright.
 ---
 
-# art-director v3.0.0
+# art-director v3.1.0
 
 ## Step 1. Two-World Decision Rule
 
 Call `get_creative_brief` first. Identify the buyer and what they want to do. Use the returned track, visual direction and recommended IDs throughout the build.
+
+### Name the hero artifact before building
+
+Use the returned `heroArtifact` as a required brief. Specify the actual subject and source, the action, the visible result and the fallback. Choose an inspectable avatar or object, an editorial photograph, an interactive widget, or a hardware specimen. Put the subject name in a heading or caption and mark its container with `data-hero-artifact="Subject name"`. For a hosted bot, show a named avatar and the event it handled, or a labeled replay of a release and reconnect. A dotted map with four region times only explains location. Put location selection beside the task. Never imply that sample timings are live measurements.
+
+Use `avatar-studio` with `avatar-inspector` for a character stage. Supply three matching fallback stills and captions. Use `field-catalogue` with `editorial-contact-sheet` for an asymmetric full view and material details. Follow the opening with a different scale or format such as a ledger or one attributed result. Replace repeated rows of identical icon and copy cards.
+
+Carry `accentMode` and `motionMode` through the brief, style, layout, craft kit and audit. Default to `brand` or use `ink` for a solid action. Only an explicit `prismatic` request permits rainbow color. Spend it once on a single primary CTA or 1px border, never on backgrounds, cards, text, or a row of actions. Keep the `prismatic-pricing-band` prop off unless this is the chosen action. Check text contrast at every stop.
+
+Use `motionMode: "click-only"` when motion must follow user input. Allow pressed states, keyboard activation, tab changes, modal transitions and explicit 3D inspection. Keep idle, hover and scroll views still. Disable autoplay, floating loops, entry animations, auto-orbit and parallax. In `tactile` mode keep feedback brief. Respect reduced motion in both modes.
 
 ### Commercial Product-Led Web
 
@@ -15,7 +25,7 @@ Default to this track for creative AI apps, consumer tools, SaaS platforms, mark
 
 - Choose `commercial-product` for a working input and CTA in a rounded photo hero. Pair Plus Jakarta Sans with Inter on #FFFFFF. Use #F6F7FA preview stages, soft shadows and one brand CTA with its matching foreground. Reserve #C6F135 for tiny step labels.
 - Choose `consumer-editorial` for photography, DM Sans and Inter, ink or iris/mint pills, and a vertical selector beside a photo. Dock one frosted Replace / Remove / Add widget in a corner.
-- Build multi-item dropdown navigation with Sign in and a mobile drawer. Give the hero a contrast scrim and one clear action. Show three or four airy miniatures, each with two short lines of copy.
+- Build multi-item dropdown navigation with Sign in and a mobile drawer. Give the hero a contrast scrim and one clear action. Use compact previews when each one illustrates a distinct product action.
 - Place one #0E1015 gallery between white sections. Use distinct outputs, attributable reviews or verified integrations, a spacious two-column FAQ and a multi-column footer. Never invent ratings or endorsements.
 
 ### Technical / Studio Editorial
@@ -46,7 +56,7 @@ Keep developer infrastructure, editorial AI, fintech operations and studio produ
 2. **Demo Tell / Skeleton Check**: Does it look like a bare 3-link single-page demo or the lifeless 6-section AI SaaS boilerplate (`Logo strip + text-only 2x2 bento + 'Most popular' pricing + FAQ`)?
 3. **Visual Authenticity**: Are there meaningless floating AI 3D cubes/monoliths, misplaced code terminals on a consumer product, or unblended dark seam edges?
 4. **Headline Cadence & Copy Slop**: Are 3+ section headlines ending in periods with the same slogan cadence, or using `"No surprise bills"` / `"Built to keep"` / fake commit logs?
-5. **Typography & Contrast Rhythm**: Is display tracking clean (`-0.02em` to `-0.025em`), is pure white `#FFFFFF` / mid-page `#0E1015` contrast intentional, and are dark-canvas buttons free of garish neon fills?
+5. **Typography & Contrast Rhythm**: Is display tracking clean (`-0.02em` to `-0.025em`), is the chosen surface contrast intentional, and are dark-canvas buttons free of garish neon fills?
 6. **Airy Micro-UI & Brand Craft**: Do commercial cards pair 2 short human lines with simplified UI miniatures, and do real platforms render authentic brand SVGs?
 7. **Mobile & Live Functional Reality**: On `390x844` and `1440x900`, is hero media immediate, do dropdowns/tabs/modals/`Escape` work cleanly, and are zero sticky overlays blocking clicks?
 

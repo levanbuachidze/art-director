@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { measure, compareReference, captureAuditTiles, settleEntrances } from "./aesthetics.js";
 import { chromium } from "playwright";
-import { getStyleById } from "./picker.js";
+import { getStyleById, isCommercialStyle } from "./picker.js";
 import type {
   AestheticMetrics,
   AuditCategory,
@@ -12,6 +12,7 @@ import type {
   CheckUiMetrics,
   CheckUiOptions,
   CheckUiResult,
+  DirectionOptions,
   ExpectedDesignTokens,
 } from "./types.js";
 
@@ -225,7 +226,7 @@ function resolveCompliance(
   return {
     styleName: style?.name ?? "custom-tokens",
     isCommercialLightPreset:
-      style?.id === "commercial-product" || style?.id === "consumer-editorial",
+      !!style && isCommercialStyle(style.id),
     allowedColors: Array.from(
       new Set([...styleColors, ...(expectedTokens?.allowedColors ?? [])].map((c) => c.toUpperCase())),
     ),
@@ -317,7 +318,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
     }
 
     const rawAudit = await page.evaluate(
-      ({ complianceSpec }: { complianceSpec: ResolvedCompliance | null }): RawDomAudit => {
+      ({ complianceSpec, accentMode, motionMode }: DirectionOptions & { complianceSpec: ResolvedCompliance | null }): RawDomAudit => {
         type Rgba = { r: number; g: number; b: number; a: number };
 
         const issues: AuditIssue[] = [];
@@ -925,17 +926,125 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           }
         }
 
+        const hasLargeVisual = (root: Element, minWidth: number, minHeight: number) =>
+          Array.from(root.querySelectorAll("img, video, canvas, svg, figure, div, [style*=background]")).some(media => {
+            const r = media.getBoundingClientRect();
+            return r.width >= minWidth && r.height >= minHeight && isVisible(media) &&
+              (media.matches("img, video, canvas, svg") || getComputedStyle(media).backgroundImage.includes("url("));
+          });
+        // Judge a cluster of visible signals, never a map, a region picker or a card in isolation.
+        const signatureWarning = (el: Element, message: string, details: string, suggestedFix: string) => {
+          issues.push({
+            id: nextId("signature"), severity: "warning", category: "ai-slop",
+            selector: buildSelector(el), message, details, suggestedFix, rect: toRect(el.getBoundingClientRect()),
+          });
+        };
+        const heading = allElements.find(el => el.matches("h1"));
+        const opening = heading?.closest("section, [data-hero], .hero, header") ?? heading?.parentElement;
+        if (opening) {
+          const visible = (selector: string) => Array.from(opening.querySelectorAll(selector)).filter(isVisible);
+          const map = visible("img, svg, canvas, figure, [class], [id], [aria-label], [data-map]").find(el => {
+            const r = el.getBoundingClientRect();
+            if (r.width < 140 || r.height < 74) return false;
+            const labels = ["id", "class", "alt", "aria-label", "src", "data-map"].map(k => el.getAttribute(k)).join(" ");
+            return /(?:^|[\W_])(?:map|world|globe|dotmap|worldmap)(?:$|[\W_])/i.test(labels) ||
+              (el.matches("svg") && el.querySelectorAll("circle").length > 60);
+          });
+          const text = (opening as HTMLElement).innerText ?? "";
+          const samples = text.match(/\b\d{1,4}(?:\.\d+)?\s*ms\b/gi)?.length ?? 0;
+          const unnamed = [opening, ...visible("[data-hero-artifact]")].find(el =>
+            el.hasAttribute("data-hero-artifact") && !el.getAttribute("data-hero-artifact")?.trim());
+          const renderedProof = visible("video, [data-product-proof], [data-hero-artifact], output, [role=status], pre, table, figure").some(el => {
+            if (el === unnamed || (map && el.contains(map))) return false;
+            if (el.matches("video[src], video:has(source), figure:has(figcaption)") &&
+                (el.matches("video") || hasLargeVisual(el, 120, 80))) return true;
+            const evidence = el.textContent?.trim() ?? "";
+            return evidence.length >= 16 && (el.matches("[data-product-proof], [data-hero-artifact]") ||
+              /\b(release|deployed|commit|trace|handshake|acknowledged|benchmark|sampled|measured|request id)\b/i.test(evidence));
+          });
+          const hasRegions = /\b(regions?|latency|ping|locations?|[a-z]{2}-\d)\b/i.test(text);
+          if (map && samples >= 4 && hasRegions && !renderedProof) {
+            signatureWarning(map, "Generic map and region latency strip without visible product proof",
+              samples + " latency values accompany a map. A location selector alone cannot demonstrate the product outcome.",
+              "Show a named task with its input and result, such as a gateway reconnect and acknowledged event. Keep regional data in a secondary selector.");
+          } else if (unnamed) {
+            signatureWarning(unnamed, "Unnamed hero artifact", "The hero declares an artifact without a name.",
+              "Give data-hero-artifact the subject name and render its view or result.");
+          }
+        }
+
+        // Repeated editorial grids, product lists, plan rows and working previews are legitimate.
+        const families = new Map<string, { first: Element; count: number }>();
+        for (const grid of allElements) {
+          if (grid.children.length < 3 || !grid.matches("main, section, div, ul") ||
+              grid.closest("nav, header, footer, aside, [role=listbox], [role=tablist], [data-pricing]")) continue;
+          if (!/grid|flex/.test(getComputedStyle(grid).display)) continue;
+          const cards = Array.from(grid.children).filter(isVisible);
+          if (cards.length < 3) continue;
+          const first = cards[0].getBoundingClientRect();
+          if (first.width < 140 || first.height < 78) continue;
+          const pattern = (el: Element) => Array.from(el.children).map(child => child.tagName).join("/");
+          const shape = pattern(cards[0]);
+          const uniform = cards.every(card => {
+            const rect = card.getBoundingClientRect();
+            return Math.abs(rect.width - first.width) <= 4 && Math.abs(rect.height - first.height) <= 12 &&
+              pattern(card) === shape && card.querySelector("h2,h3,h4") && card.querySelector("p") &&
+              !card.querySelector("a, button, input, select, output, details, video, canvas, table, blockquote") &&
+              !hasLargeVisual(card, 90, 58) && !/[$€£]\s*\d/.test(card.textContent ?? "");
+          });
+          if (!uniform) continue;
+          const family = families.get(shape) ?? { first: grid, count: 0 };
+          family.count += cards.length;
+          families.set(shape, family);
+          if (family.count >= 6) {
+            signatureWarning(family.first, "Repetitive uniform SaaS cards", family.count +
+              " matching heading and paragraph cards have no substantial media or interactive task.",
+              "Replace one grid with a working example, annotated photograph or comparison. Combine redundant claims.");
+            break;
+          }
+        }
+
         // 5. AI-Slop v1 + v2 Aesthetic Detectors
         // 5a. Purple/indigo AI-template gradients
         let slopGradientReported = 0;
-        for (const el of allElements) {
-          if (slopGradientReported >= 2) break;
-          const bgImg = window.getComputedStyle(el).backgroundImage;
-          if (!bgImg || !bgImg.includes("gradient(")) continue;
-
-          const rgbMatches = Array.from(
-            bgImg.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/gi),
-          );
+        let prismaticUses = 0;
+        let prismaticReported = false;
+        for (const el of [document.body, ...allElements]) {
+          const style = getComputedStyle(el);
+          const paint = style.backgroundImage + " " + style.borderImageSource;
+          if (!paint.includes("gradient(")) continue;
+          const rgbMatches = Array.from(paint.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:,\s*([\d.]+))?/gi));
+          const hues = new Set<number>();
+          for (const match of rgbMatches) {
+            const [h, s, l] = rgbToHsl(Number(match[1]), Number(match[2]), Number(match[3]));
+            if (Number(match[4] ?? 1) >= 0.5 && s > 40 && l > 12 && l < 92) hues.add(Math.round(h / 60) % 6);
+          }
+          for (const [, lightness, chroma, hue, alpha] of paint.matchAll(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/gi)) {
+            if (Number(alpha ?? 1) >= 0.5 && +chroma > 0.075 && +lightness > 0.2 && +lightness < 0.97)
+              hues.add(Math.round(+hue / 60) % 6);
+          }
+          if (hues.size >= 3 || el.hasAttribute("data-prismatic")) {
+            const rect = el.getBoundingClientRect();
+            const primary = el.matches("a[href],button,[role=button]") && rect.height <= 96 &&
+              el.matches("[data-primary], .primary, .cta, [class*=primary], [data-prismatic=cta]");
+            const widths = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].map(parseFloat);
+            // A solid padding-box layer can mask the center of a 1px gradient border.
+            const masked = style.backgroundClip === "padding-box, border-box" &&
+              /^linear-gradient\((rgb\([^)]+\)), \1\), /.test(style.backgroundImage);
+            const border = Math.max(...widths) === 1 && (masked ||
+              (style.borderImageSource.includes("gradient(") && !style.backgroundImage.includes("gradient(")));
+            const hairline = Math.min(rect.width, rect.height) <= 1 || border;
+            const optedIn = accentMode === "prismatic" || (!accentMode && el.hasAttribute("data-prismatic"));
+            prismaticUses++;
+            if ((!optedIn || (!primary && !hairline) || prismaticUses > 1) && !prismaticReported) {
+              prismaticReported = true;
+              signatureWarning(el, "Prismatic accent exceeds its permitted scope",
+                "Only one opted-in primary action or 1px hairline may use a spectrum.",
+                "Keep full surfaces, cards and repeated controls solid. Set accentMode to prismatic for a single accent.");
+            }
+            continue;
+          }
+          if (slopGradientReported >= 2) continue;
           let hasPurpleViolet = false;
           let hasVividSecondary = false;
 
@@ -1888,12 +1997,6 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
         }
 
         // 9. Style Compliance / Token Drift Mode
-        const hasLargeVisual = (root: Element, minWidth: number, minHeight: number) =>
-          Array.from(root.querySelectorAll("img, video, canvas, svg, figure, div, [style*=background]")).some(media => {
-            const r = media.getBoundingClientRect();
-            return r.width >= minWidth && r.height >= minHeight && isVisible(media) &&
-              (media.matches("img, video, canvas, svg") || getComputedStyle(media).backgroundImage.includes("url("));
-          });
         const darkSections = allElements.filter(el => {
           if (!el.matches('section, [data-contrast-band="dark"]') || el.closest("header, footer") ||
               el.querySelector("h1") || el.parentElement?.closest('[data-contrast-band="dark"]')) return false;
@@ -3306,6 +3409,22 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           // Ignore stylesheet read errors
         }
 
+        if (motionMode === "click-only") {
+          const loop = document.getAnimations().find(animation =>
+            animation.playState === "running" && animation.effect instanceof KeyframeEffect &&
+            animation.effect.target && isVisible(animation.effect.target) &&
+            (animation.effect.getTiming().iterations === Infinity || animation.timeline !== document.timeline));
+          const target = loop?.effect instanceof KeyframeEffect ? loop.effect.target :
+            allElements.find(el => el.matches("video[autoplay], marquee"));
+          if (target) issues.push({
+            id: nextId("motion"), severity: "warning", category: "motion-craft",
+            selector: buildSelector(target), rect: toRect(target.getBoundingClientRect()),
+            message: "Automatic motion in click-only mode",
+            details: "An idle animation, scroll timeline or autoplaying media is active.",
+            suggestedFix: "Render a still first. Change views on click or keyboard activation.",
+          });
+        }
+
         let animatedElementCount = 0;
         for (const el of allElements) {
           const s = window.getComputedStyle(el);
@@ -3558,7 +3677,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
           },
         };
       },
-      { complianceSpec: compliance },
+      { complianceSpec: compliance, accentMode: options.accentMode, motionMode: options.motionMode },
     );
 
     const aesthetics = await measure(page);
@@ -3569,7 +3688,7 @@ export async function checkUi(options: CheckUiOptions): Promise<CheckUiResult> {
       ? await captureAuditTiles(context, targetUrl, timeoutMs) : undefined;
 
     // 10c. Real Playwright :hover physics test on primary CTA
-    if (rawAudit.primaryCta) {
+    if (rawAudit.primaryCta && options.motionMode !== "click-only") {
       const cta = rawAudit.primaryCta;
       let hoverChanged = false;
       try {

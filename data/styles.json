@@ -1500,5 +1500,237 @@
       "Interactive vertical tab showcase pairing plain 2-line explanations with real photography + 1 docked frosted micro-UI widget",
       "Clean 4-column micro-UI benefit row, horizontal pastel-washed review cards, and spacious 2-column FAQ"
     ]
+  },
+  {
+    "id": "avatar-studio",
+    "name": "Avatar Studio",
+    "tagline": "Character turntable on cool porcelain with a vermilion action and close-up detail inset.",
+    "domains": [
+      "avatar",
+      "character",
+      "mascot",
+      "gaming",
+      "discord",
+      "community"
+    ],
+    "tones": [
+      "playful",
+      "graphic",
+      "sculptural"
+    ],
+    "mode": "light",
+    "palette": {
+      "bg": "#F3F5FB",
+      "surface": "#E4E9F5",
+      "surfaceAlt": "#DCE3F1",
+      "text": "#191F33",
+      "textMuted": "#46546C",
+      "border": "#CBD3E1",
+      "accent": "#B72F12",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#059669"
+    },
+    "contrastBand": {
+      "bg": "#0E1015",
+      "surface": "#171A22",
+      "ink": "#F8FAFC",
+      "muted": "#94A3B8",
+      "border": "#262B38",
+      "rule": "Reserve a single dark band for a full-size detail view if the work benefits from it."
+    },
+    "tactileButton": {
+      "shape": "rounded",
+      "iconSpec": "One 16px line icon beside the action.",
+      "hoverCss": "filter: brightness(0.94);",
+      "pressScale": "0.98",
+      "recipeCss": "background: #B72F12; color: white; border-radius: 12px;"
+    },
+    "motionSignature": {
+      "activePillCss": "Mark the selected view with an ink underline.",
+      "staggerEntranceCss": "none",
+      "iconSystem": "Lucide 16px-18px icons (stroke-width: 1.75) paired with authentic ecosystem/model badges."
+    },
+    "accentPool": [
+      {
+        "id": "house",
+        "name": "House color",
+        "accent": "#B72F12",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(0,0,0,0.08)",
+        "keywords": [
+          "avatar",
+          "character",
+          "mascot",
+          "gaming",
+          "discord",
+          "community"
+        ]
+      },
+      {
+        "id": "ink",
+        "name": "Printed ink",
+        "accent": "#191F33",
+        "accentText": "#F3F5FB",
+        "glowRgba": "rgba(0,0,0,0.06)",
+        "keywords": [
+          "ink",
+          "monochrome"
+        ]
+      }
+    ],
+    "typography": {
+      "displayFont": "Space Grotesk",
+      "bodyFont": "Inter",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.02em",
+      "wordSpacingDisplay": "0.02em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap"
+    },
+    "radii": {
+      "sm": "4px",
+      "md": "12px",
+      "lg": "12px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "96px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Keep the stage still until the visitor changes a view."
+    },
+    "antiPatterns": [
+      "Generic latency dashboard as a hero",
+      "Repeating the same card grid across sections",
+      "Automatic orbit or scroll reveals"
+    ],
+    "signatureDetails": [
+      "Inspect a named avatar at rest. Pair the selected view with its actual command or expression.",
+      "Keep a single action adjacent to the evidence. Vary the next section with an index or comparison."
+    ]
+  },
+  {
+    "id": "field-catalogue",
+    "name": "Field Catalogue",
+    "tagline": "Warm paper contact sheet with an offset portrait crop, ink captions and a pine action.",
+    "domains": [
+      "catalogue",
+      "outdoors",
+      "fashion",
+      "textile",
+      "ceramics",
+      "maker",
+      "atelier"
+    ],
+    "tones": [
+      "print",
+      "warm",
+      "documentary"
+    ],
+    "mode": "light",
+    "palette": {
+      "bg": "#FFFCF4",
+      "surface": "#F4EFDF",
+      "surfaceAlt": "#ECE3CB",
+      "text": "#24281F",
+      "textMuted": "#565C4D",
+      "border": "#D8D0BD",
+      "accent": "#125B44",
+      "accentText": "#FFFFFF",
+      "danger": "#DC2626",
+      "success": "#059669"
+    },
+    "contrastBand": {
+      "bg": "#0E1015",
+      "surface": "#171A22",
+      "ink": "#F8FAFC",
+      "muted": "#94A3B8",
+      "border": "#262B38",
+      "rule": "Reserve a single dark band for a full-size detail view if the work benefits from it."
+    },
+    "tactileButton": {
+      "shape": "rounded",
+      "iconSpec": "One 16px line icon beside the action.",
+      "hoverCss": "filter: brightness(0.94);",
+      "pressScale": "0.98",
+      "recipeCss": "background: #125B44; color: white; border-radius: 6px;"
+    },
+    "motionSignature": {
+      "activePillCss": "Mark the selected view with an ink underline.",
+      "staggerEntranceCss": "none",
+      "iconSystem": "Lucide 16px-18px icons (stroke-width: 1.75) paired with authentic ecosystem/model badges."
+    },
+    "accentPool": [
+      {
+        "id": "house",
+        "name": "House color",
+        "accent": "#125B44",
+        "accentText": "#FFFFFF",
+        "glowRgba": "rgba(0,0,0,0.08)",
+        "keywords": [
+          "catalogue",
+          "outdoors",
+          "fashion",
+          "textile",
+          "ceramics",
+          "maker",
+          "atelier"
+        ]
+      },
+      {
+        "id": "ink",
+        "name": "Printed ink",
+        "accent": "#24281F",
+        "accentText": "#FFFCF4",
+        "glowRgba": "rgba(0,0,0,0.06)",
+        "keywords": [
+          "ink",
+          "monochrome"
+        ]
+      }
+    ],
+    "typography": {
+      "displayFont": "Newsreader",
+      "bodyFont": "Inter",
+      "monoFont": "JetBrains Mono",
+      "displayWeight": "700",
+      "trackingDisplay": "-0.02em",
+      "wordSpacingDisplay": "0.02em",
+      "scaleRatio": 1.38,
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:wght@600;700&display=swap"
+    },
+    "radii": {
+      "sm": "4px",
+      "md": "6px",
+      "lg": "6px",
+      "pill": "9999px"
+    },
+    "spacing": {
+      "baseUnit": "8px",
+      "sectionY": "96px",
+      "containerMax": "1240px"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durationFast": "150ms",
+      "durationBase": "260ms",
+      "philosophy": "Keep the stage still until the visitor changes a view."
+    },
+    "antiPatterns": [
+      "Generic latency dashboard as a hero",
+      "Repeating the same card grid across sections",
+      "Automatic orbit or scroll reveals"
+    ],
+    "signatureDetails": [
+      "Use an asymmetric photo and caption spread. Pair one material close-up with a full product view and a sourced measurement.",
+      "Keep a single action adjacent to the evidence. Vary the next section with an index or comparison."
+    ]
   }
 ]

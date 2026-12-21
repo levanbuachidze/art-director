@@ -1,6 +1,6 @@
 {
   "name": "@levanbuachidze/art-director",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Commercial asset sourcing, design tokens, installable React sections and Playwright UI audits for AI coding agents (MCP + CLI).",
   "type": "module",
   "main": "dist/index.js",

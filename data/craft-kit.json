@@ -127,7 +127,7 @@
       "url": "https://libraries.dev",
       "role": "ai-native",
       "roleLabel": "AI-Native Product & Agent Interfaces",
-      "summary": "Thinking orbs, soft ambient AI state indicators, and calm reasoning progress visuals.",
+      "summary": "AI state indicators for explicit request, pending, completion and failure states.",
       "bestFor": ["AI copilots", "streaming reasoning states", "minimalist AI assistants"],
       "keywords": ["ai", "agent", "copilot", "llm", "thinking", "orb", "reasoning", "streaming", "assistant", "prompt", "chat", "model"],
       "installHint": "Use Libraries.dev soft state indicators for thinking/streaming status without neon clutter."
@@ -160,10 +160,10 @@
       "url": "https://arcui.dev",
       "role": "data-charts",
       "roleLabel": "Dashboards, Calm Data Blocks & Charts",
-      "summary": "Calm animated data blocks, subtle holo cards, and crisp global telemetry globes.",
+      "summary": "Data blocks for inspecting measured values and comparing individual events.",
       "bestFor": ["analytics workspaces", "global network/infrastructure metrics", "fintech/SaaS overview blocks"],
       "keywords": ["dashboard", "analytics", "data", "saas", "fintech", "globe", "metrics", "telemetry", "infrastructure", "cloud", "calm", "cards"],
-      "installHint": "Use Arc UI calm data blocks; if using a globe, keep it as the single focal showcase."
+      "installHint": "Pair a measured value with its source and an inspectable event. Reserve geographic views for spatial tasks."
     },
     {
       "id": "react-bits",

@@ -168,7 +168,33 @@ export interface LayoutBlueprint {
   tailwindSkeleton: string;
 }
 
-export interface PickStyleInput {
+export type AccentMode = "brand" | "ink" | "prismatic";
+export type MotionMode = "click-only" | "tactile";
+
+export interface DirectionOptions {
+  accentMode?: AccentMode;
+  motionMode?: MotionMode;
+}
+
+export interface HeroArtifact {
+  name: string;
+  kind: "avatar-stage" | "editorial-photography" | "hardware-specimen" | "interactive-widget";
+  block: string;
+  action: string;
+  proof: string;
+  fallback: string;
+}
+
+export interface SignatureDirection {
+  heroArtifact: HeroArtifact;
+  accentMode: AccentMode;
+  accentRule: string;
+  motionMode: MotionMode;
+  motionRule: string;
+}
+
+export interface PickStyleInput extends DirectionOptions {
+  styleId?: string;
   product: string;
   domain?: string;
   tone?: string;
@@ -177,7 +203,7 @@ export interface PickStyleInput {
   format?: TokenFormat;
 }
 
-export interface PickStyleResult {
+export interface PickStyleResult extends SignatureDirection {
   style: DesignStyle;
   score: number;
   matchedReasons: string[];
@@ -189,7 +215,7 @@ export interface PickStyleResult {
   implementationRules: string[];
 }
 
-export interface GetLayoutInput {
+export interface GetLayoutInput extends DirectionOptions {
   pageType: string;
   product?: string;
   density?: "airy" | "balanced" | "compact";
@@ -250,13 +276,13 @@ export interface CraftMediaBlueprint {
   sectionMediaRule: string;
 }
 
-export interface GetCraftKitInput {
+export interface GetCraftKitInput extends DirectionOptions {
   query: string;
   polarity?: ColorMode;
   styleId?: string;
 }
 
-export interface GetCraftKitResult {
+export interface GetCraftKitResult extends SignatureDirection {
   query: string;
   polarity: ColorMode;
   styleId?: string;
@@ -335,14 +361,14 @@ export interface NarrativeArcSpec {
   explicitlyOmittedCliches: string[];
 }
 
-export interface GetCreativeBriefInput {
+export interface GetCreativeBriefInput extends DirectionOptions {
   query: string;
   domain?: string;
   tone?: string;
   polarity?: ColorMode;
 }
 
-export interface GetCreativeBriefResult {
+export interface GetCreativeBriefResult extends SignatureDirection {
   query: string;
   track: CreativeTrack;
   matchedDomain: CreativeDomain;
@@ -359,7 +385,7 @@ export interface GetCreativeBriefResult {
   rejectionQuestions: string[];
 }
 
-export interface GetLayoutResult {
+export interface GetLayoutResult extends SignatureDirection {
   layout: LayoutBlueprint;
   score: number;
   matchedReasons: string[];
@@ -437,7 +463,7 @@ export interface ExpectedDesignTokens {
 
 export type ViewportPreset = "desktop" | "tablet" | "mobile";
 
-export interface CheckUiOptions {
+export interface CheckUiOptions extends DirectionOptions {
   referenceUrl?: string;
   captureTiles?: boolean;
   includeImages?: boolean;

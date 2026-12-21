@@ -14,6 +14,9 @@ import type {
   CreativeTrack,
   CreativeVisualDirection,
   DesignStyle,
+  DirectionOptions,
+  HeroArtifact,
+  SignatureDirection,
   GetCraftKitInput,
   GetCraftKitResult,
   GetCreativeBriefInput,
@@ -33,6 +36,7 @@ const craftKitUrl = new URL("../data/craft-kit.json", import.meta.url);
 const creativeDirectionsUrl = new URL("../data/creative-directions.json", import.meta.url);
 
 interface CreativeDirectionsData {
+  heroArtifacts: Record<string, HeroArtifact>;
   visualDirections: CreativeVisualDirection[];
   copyVoices: CreativeCopyDirection[];
   narrativeArcs: NarrativeArcSpec[];
@@ -166,10 +170,9 @@ function buildDoNotInclude(
     layoutId === "dashboard-operational";
 
   const isCommercialProduct =
-    styleId === "commercial-product" ||
-    styleId === "consumer-editorial" ||
+    (styleId && isCommercialStyle(styleId)) ||
     layoutId === "commercial-action-hero" ||
-    layoutId === "consumer-showcase-split";
+    layoutId === "consumer-showcase-split" || layoutId === "avatar-inspector" || layoutId === "editorial-contact-sheet";
 
   const bans: string[] = [];
 
@@ -192,7 +195,7 @@ function buildDoNotInclude(
     bans.push("Timid 50/50 split hero on washed-out gray (#EAECEF) with dual stacked black+white rectangular CTA boxes");
     bans.push("4-column spec strips and forced peeking carousels reusing the hero photo");
   } else if (isDevOrEnterprise) {
-    bans.push("Text-only coded fake dashboard / log-table box as sole hero visual (include bespoke artwork, photography, looping video/GIF, or an active rendered <canvas>)");
+    bans.push("Text-only coded fake dashboard / log-table box as sole hero visual (include bespoke artwork, photography, user-controlled video, or a rendered <canvas>)");
     bans.push("Glowing neon-cyan, neon-lime, or magenta primary CTA pills on dark backgrounds (use crisp architectural ivory #F4F5F7 / #090A0D ink)");
     bans.push("Plain gray text pills where real brand SVG icons belong (Discord, Telegram, GitHub, Slack, Node, Python, Stripe)");
     bans.push("White hero with pasted black side-card + abrupt cut to a pitch-black band (use one unified polarity world)");
@@ -254,6 +257,12 @@ function routeIntent(text: string, mode?: ColorMode): CreativeDomain | undefined
   const words = text.toLowerCase().replace(/[-_]/g, " ").replace(
     /\b(?:no|without|avoid|non) (?:a )?(?:cli|terminal|code console)(?: (?:or|and) (?:cli|terminal|code console))?\b/g, "",
   );
+  const commercialRequest = /\b(commercial|product led|mainstream|managed hosting)\b/.test(words);
+  if (mode !== "dark" && !darkMinimalPattern.test(words) &&
+      !/\b(cli|terminal|dark mode|command line|code tool|runtime|workers?|infrastructure|sdk|kubernetes|docker)\b/.test(words) &&
+      (signaturePreset(words) || (commercialRequest && /\b(hosting|cloud|bot|bots|mcp)\b/.test(words)))) {
+    return "commercial-product";
+  }
   if (/\b(cli|terminal|command line|code editor|code tool|developer tools?|devtools|devops|sdk|kubernetes|docker|containers?|bots?|runtime|telemetry|observability|webhooks?|workers?|backend|mcp|database)\b/.test(words)) return "dev-infra";
   const broadCloud = /\b(mainstream|broad|small businesses|render|digitalocean)\b/.test(words) &&
     /\b(cloud|hosting|render|digitalocean)\b/.test(words);
@@ -277,8 +286,68 @@ function commercialArcId(text: string) {
     ? "visual-platform-showcase" : "commercial-product-led";
 }
 
-function isCommercialStyle(id: string): boolean {
-  return id === "commercial-product" || id === "consumer-editorial";
+const signaturePresets = {
+  "avatar-studio": "avatar",
+  "field-catalogue": "editorial",
+} as const;
+
+function signaturePreset(text: string) {
+  if (/\b(?:avatars?|mascots?|character creator|avatar[- ]studio|bot hosting|hosting for discord bots)\b/i.test(text)) return "avatar-studio";
+  if (/\b(?:field[- ]catalogue|ceramics|textiles?|lookbook|fashion|outdoor gear)\b/i.test(text)) return "field-catalogue";
+}
+
+function signature(text: string, input: DirectionOptions, styleId?: string): SignatureDirection {
+  const heroes = loadCreativeDirections().heroArtifacts;
+  const domain = routeIntent(text);
+  const preset = styleId ?? (domain === "commercial-product" ? signaturePreset(text) : undefined);
+  function selectArtifact() {
+    if (preset === "avatar-studio" && /\bbots?\b/i.test(text)) return "bot";
+    if (preset && Object.hasOwn(signaturePresets, preset)) return signaturePresets[preset as keyof typeof signaturePresets];
+    if (domain === "consumer-hardware") return "hardware";
+    if (domain === "fintech-ops") return "finance";
+    if (domain === "editorial-ai") return "research";
+    if (/\b(?:hosting|gateway|cloud|uptime|latency)\b/i.test(text)) return "hosting";
+    if (domain === "dev-infra") return "technical";
+    if (/\b(?:photo|video|image|creative|editor|retouch)\b/i.test(text)) return "creative";
+    if (/\b(?:shop|e-commerce|storefront|agency|fashion|photography)\b/i.test(text)) return "editorial";
+    return "general";
+  }
+  const accentMode = input.accentMode ?? "brand";
+  const motionMode = input.motionMode ?? "tactile";
+  return {
+    heroArtifact: { ...heroes[selectArtifact()] },
+    accentMode,
+    accentRule: accentMode === "prismatic"
+      ? "Opt in on exactly one primary CTA or one 1px hairline border. Keep ink legible throughout. Never fill backgrounds, cards or repeated controls with a rainbow."
+      : accentMode === "ink" ? "Use solid primary ink on the action with canvas-colored type. No rainbow."
+        : "Use a single solid brand accent and its matching foreground. No rainbow.",
+    motionMode,
+    motionRule: motionMode === "click-only"
+      ? "Only click or keyboard activation changes the view. Allow tab, modal, press and 3D inspection states. No hover motion, ambient loops, autoplay or scroll animation. Honor reduced motion."
+      : "Use brief press and hover feedback. Keep inspection user-controlled and honor reduced motion.",
+  };
+}
+
+function applyControls(style: DesignStyle, direction: SignatureDirection): DesignStyle {
+  const result = structuredClone(style);
+  if (direction.accentMode === "ink") {
+    const palette = result.palette;
+    palette.accent = palette.text;
+    palette.accentText = palette.bg;
+    result.selectedAccentVariant = "ink";
+    result.tactileButton.recipeCss = 'background: var(--ink); color: var(--bg); border-radius: var(--radius);';
+    if (result.surfaceCraft) result.surfaceCraft.ambientGlow = "none";
+  }
+  if (direction.motionMode === "click-only") {
+    result.motion.philosophy = direction.motionRule;
+    result.tactileButton.hoverCss = "";
+    if (result.motionSignature) result.motionSignature.staggerEntranceCss = "none";
+  }
+  return result;
+}
+
+export function isCommercialStyle(id: string): boolean {
+  return id === "commercial-product" || id === "consumer-editorial" || Object.hasOwn(signaturePresets, id);
 }
 
 function fnv1aHash(input: string): number {
@@ -340,7 +409,7 @@ function applyAccentVariant(
       palette: { ...style.palette, accent: chosen.accent, accentText: chosen.accentText },
       tactileButton: {
         ...style.tactileButton,
-        recipeCss: `border-radius: 9999px; background: ${chosen.accent}; color: ${chosen.accentText}; box-shadow: 0 6px 16px ${chosen.glowRgba}; transition: transform 180ms ease;`,
+        recipeCss: `border-radius: ${style.tactileButton.shape === "pill" ? style.radii.pill : style.radii.md}; background: ${chosen.accent}; color: ${chosen.accentText}; box-shadow: 0 6px 16px ${chosen.glowRgba}; transition: transform 180ms ease;`,
         hoverCss: "transform: translateY(-1px);",
       },
     };
@@ -391,7 +460,7 @@ function applyAccentVariant(
 export function generateCssVariables(style: DesignStyle): string {
   const { palette, contrastBand, typography, radii, spacing, motion } = style;
   const ctaBg =
-    style.id === "obsidian-minimal"
+    style.selectedAccentVariant === "ink" ? palette.accent : style.id === "obsidian-minimal"
       ? "#F4F5F7"
       : style.id === "warm-charcoal"
         ? "#F3F1EC"
@@ -399,7 +468,7 @@ export function generateCssVariables(style: DesignStyle): string {
           ? "#111214"
           : palette.accent;
   const ctaFg =
-    style.id === "obsidian-minimal"
+    style.selectedAccentVariant === "ink" ? palette.accentText : style.id === "obsidian-minimal"
       ? "#090A0D"
       : style.id === "warm-charcoal"
         ? "#111110"
@@ -520,11 +589,13 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
   let best: { style: DesignStyle; score: number; reasons: string[]; tieBreaker: number } | null = null;
 
   const intent = routeIntent([input.product, input.domain, input.tone].join(" "), input.mode);
-  const commercialId = commercialArcId(seed) === "visual-platform-showcase"
-    ? "consumer-editorial" : "commercial-product";
+  const requested = input.styleId ? getStyleById(input.styleId) : undefined;
+  if (input.styleId && !requested) throw new Error("Unknown style: " + input.styleId);
+  const commercialId = signaturePreset(seed) ?? (commercialArcId(seed) === "visual-platform-showcase"
+    ? "consumer-editorial" : "commercial-product");
   for (const style of styles) {
-    if (intent === "commercial-product" ? style.id !== commercialId : isCommercialStyle(style.id)) continue;
-    if (darkMinimalPattern.test(seed) && input.mode !== "light" && style.id !== "obsidian-minimal") continue;
+    if (requested ? style !== requested : intent === "commercial-product" ? style.id !== commercialId : isCommercialStyle(style.id)) continue;
+    if (!requested && darkMinimalPattern.test(seed) && input.mode !== "light" && style.id !== "obsidian-minimal") continue;
     let score = 0;
     const reasons: string[] = [];
 
@@ -590,13 +661,14 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
   }
 
   const chosen = best!;
-  const resolvedStyle = applyAccentVariant(
+  const direction = signature(seed, input, chosen.style.id);
+  const resolvedStyle = applyControls(applyAccentVariant(
     chosen.style,
     domainTokens,
     toneTokens,
     productTokens,
     seed,
-  );
+  ), direction);
   const matchedReasons =
     chosen.reasons.length > 0
       ? Array.from(
@@ -614,7 +686,10 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
             : []),
         ];
 
-  const cssVariables = generateCssVariables(resolvedStyle);
+  const accentCss = direction.accentMode === "prismatic"
+    ? "\n[data-prismatic] { --prismatic-accent: linear-gradient(100deg, #f7aaab, #ffe284, #75efd0, #9dc7ff, #dfabff); }"
+    : "";
+  const cssVariables = generateCssVariables(resolvedStyle) + accentCss;
   const tailwindTheme = generateTailwindTheme(resolvedStyle);
   const detectedStack = detectProjectStack(input.projectDir, input.format ?? "auto");
   const tokenSnippet = buildStackTokenSnippet(detectedStack.format, cssVariables, tailwindTheme, {
@@ -640,6 +715,7 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
   const doNotInclude = buildDoNotInclude(allInputTokens, resolvedStyle.id);
 
   return {
+    ...direction,
     style: resolvedStyle,
     score: Math.max(0, chosen.score),
     matchedReasons,
@@ -649,9 +725,11 @@ export function pickStyle(input: PickStyleInput): PickStyleResult {
     tailwindTheme,
     doNotInclude,
     implementationRules: [
+      direction.motionRule, direction.accentRule, direction.heroArtifact.proof,
       `Load fonts via: ${resolvedStyle.typography.googleFontsUrl}`,
       `Maintain >= 4.5:1 text contrast (primary ink ${resolvedStyle.palette.text} on ${resolvedStyle.palette.bg}), apply text-wrap: balance on display headings, cap display tracking cleanly at -0.02em to -0.025em with word-spacing: 0.02em (never < -0.032em on headings and never negative tracking on <= 18px UI titles).`,
       `Soft rounded concentric geometry: default to pill/rounded buttons (${resolvedStyle.tactileButton.shape}), ${resolvedStyle.radii.lg} outer containers, and concentric nested radii (outer = inner + padding). Keep sharp 0px-2px corners ONLY if the user explicitly requests brutalist/print style.`,
+      direction.motionMode === "click-only" ? "Use :active and visible focus feedback. Keep idle and hover states still." :
       `Tactile 3D buttons & icons: ${resolvedStyle.tactileButton.iconSpec} Use top 1px inner specular highlight (inset 0 1px 0 rgba(255,255,255,0.24)), layered soft shadow, frosted translucent secondary buttons, hover lift (-1px), and press scale ${resolvedStyle.tactileButton.pressScale}.`,
       ...(resolvedStyle.activeTabTokens
         ? [`Segmented tabs: ${resolvedStyle.activeTabTokens.rule}`]
@@ -718,13 +796,14 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
   const ecosystem = productTokens.some(t => ["ecosystem", "integrations", "bento"].includes(t)) ||
     productTokens.filter(t => ["discord", "slack", "telegram"].includes(t)).length >= 2;
   const commercialLanding = !explicit && normalizedPageType === "landing" &&
-    intent === "commercial-product" && !ecosystem;
+    intent === "commercial-product" && (!ecosystem || !!signaturePreset(seed));
   const targetId = explicit ? directAliasId : commercialLanding
     ? getCreativeBrief({ query: input.product! }).recommendedLayoutId
     : undefined;
 
   for (const layout of layouts) {
     if (targetId && layout.id !== targetId) continue;
+    if (!targetId && ["avatar-inspector", "editorial-contact-sheet"].includes(layout.id)) continue;
     if (!targetId && intent !== "commercial-product" &&
         ["commercial-action-hero", "consumer-showcase-split"].includes(layout.id)) continue;
     let score = 0;
@@ -789,8 +868,12 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
     chosen.layout.id,
   );
 
-  const visualMediaPlan =
-    chosen.layout.visualMediaPlan && chosen.layout.visualMediaPlan.length > 0
+  const preset = chosen.layout.id === "avatar-inspector" ? "avatar-studio" :
+    chosen.layout.id === "editorial-contact-sheet" ? "field-catalogue" : undefined;
+  const direction = signature(input.product ?? input.pageType, input, preset);
+  const visualMediaPlan = direction.motionMode === "click-only" ? [
+    direction.heroArtifact.action, direction.heroArtifact.proof, direction.heroArtifact.fallback, direction.motionRule,
+  ] : chosen.layout.visualMediaPlan && chosen.layout.visualMediaPlan.length > 0
       ? chosen.layout.visualMediaPlan
       : [
           "Hero visual: include at least 1 real visual artifact (bespoke generated artwork/photography, looping MP4/GIF, active rendered <canvas>, or rich non-icon SVG chart/visual).",
@@ -798,15 +881,21 @@ export function getLayout(input: GetLayoutInput): GetLayoutResult {
           "Ecosystem icons: render authentic brand SVGs (Discord, Telegram, Slack, GitHub, Stripe, Docker) rather than plain gray text pills.",
         ];
 
+  const layout = direction.motionMode === "click-only" ? {
+    ...chosen.layout,
+    visualMediaPlan,
+    tailwindSkeleton: chosen.layout.tailwindSkeleton.replaceAll("hover:-translate-y-0.5", "active:scale-95"),
+  } : chosen.layout;
   return {
-    layout: chosen.layout,
+    ...direction,
+    layout,
     score: Math.max(0, chosen.score),
     matchedReasons,
-    wireframe: buildWireframe(chosen.layout, density),
-    tailwindSkeleton: chosen.layout.tailwindSkeleton,
-    interactiveCenterpiece: chosen.layout.interactiveCenterpiece,
-    experiencePatterns: chosen.layout.experiencePatterns,
-    contextGates: chosen.layout.contextGates ?? [],
+    wireframe: buildWireframe(layout, density),
+    tailwindSkeleton: layout.tailwindSkeleton,
+    interactiveCenterpiece: layout.interactiveCenterpiece,
+    experiencePatterns: layout.experiencePatterns,
+    contextGates: layout.contextGates ?? [],
     visualMediaPlan,
     doNotInclude,
   };
@@ -863,7 +952,7 @@ function buildInstallCommands(selected: CraftLibrary[]): string[] {
   return cmds;
 }
 
-function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
+function buildTsxPrimitives(polarity: ColorMode, clickOnly: boolean): CraftKitTsxPrimitives {
   const isDark = polarity === "dark";
 
   const trackCls = isDark
@@ -992,8 +1081,10 @@ function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
     `  useEffect(() => {`,
     `    const canvas = ref.current; if (!canvas) return;`,
     `    const ctx = canvas.getContext("2d"); if (!ctx) return;`,
-    `    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;`,
-    `    let raf = 0, t = 0;`,
+    ...(clickOnly ? [`    const t = 0;`] : [
+      `    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;`,
+      `    let raf = 0, t = 0;`,
+    ]),
     `    const resize = () => {`,
     `      const dpr = Math.min(window.devicePixelRatio || 1, 2);`,
     `      canvas.width = Math.max(320, Math.round(canvas.clientWidth * dpr));`,
@@ -1008,10 +1099,10 @@ function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
     `      const g2 = ctx.createRadialGradient(w * (0.68 + Math.cos(t * 0.8) * 0.07), h * 0.42, 0, w * 0.68, h * 0.42, w * 0.46);`,
     `      g2.addColorStop(0, "${orbB}"); g2.addColorStop(1, "transparent");`,
     `      ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);`,
-    `      if (!reduced) { t += 0.004; raf = requestAnimationFrame(draw); }`,
+    ...(!clickOnly ? [`      if (!reduced) { t += 0.004; raf = requestAnimationFrame(draw); }`] : []),
     `    };`,
     `    resize(); draw(); window.addEventListener("resize", resize);`,
-    `    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };`,
+    `    return () => { ${clickOnly ? "" : "cancelAnimationFrame(raf); "}window.removeEventListener("resize", resize); };`,
     `  }, []);`,
     `  return <canvas ref={ref} aria-hidden="true" className={className} />;`,
     `}`,
@@ -1051,6 +1142,7 @@ function buildTsxPrimitives(polarity: ColorMode): CraftKitTsxPrimitives {
     `}`,
   ].join("\n");
 
+  const buttonMotion = clickOnly ? "motion-safe:active:scale-95" : "motion-safe:hover:-translate-y-0.5";
   const PlatformDropdownNav = `"use client";
 import { useId, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -1111,7 +1203,7 @@ export function PlatformDropdownNav({
           <a href={signInHref} onClick={close} className="py-3">Sign in</a>
         </nav>
         <button type="button" onClick={() => { close(); onCtaClick(); }}
-          className="min-h-11 shrink-0 rounded-full bg-[var(--accent,#2563EB)] px-5 text-sm font-semibold text-[color:var(--accent-fg,#FFFFFF)] shadow-md motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
+          className="min-h-11 shrink-0 rounded-full bg-[var(--accent,#2563EB)] px-5 text-sm font-semibold text-[color:var(--accent-fg,#FFFFFF)] shadow-md motion-safe:transition-transform ${buttonMotion}">
           {ctaLabel}
         </button>
       </div>
@@ -1138,7 +1230,7 @@ export function PlatformDropdownNav({
     `          <p className="mx-auto mt-4 max-w-[48ch] text-[15.5px] leading-relaxed text-white/85">{subtitle}</p>`,
     `          <form onSubmit={(e) => { e.preventDefault(); onSubmit(value.trim()); }} className="mx-auto mt-7 flex max-w-[540px] flex-col gap-2 rounded-[18px] bg-white sm:flex-row sm:items-center sm:rounded-full p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.28)]">`,
     `            <input type="text" required value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-h-[44px] min-w-0 flex-1 rounded-full bg-transparent px-4 text-sm text-[#0F172A] placeholder:text-[#526071] focus-visible:outline-2 focus-visible:outline-blue-600" />`,
-    `            <button type="submit" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent,#2563EB)] px-5 text-sm font-semibold text-[color:var(--accent-fg,#FFFFFF)] motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"><span>{ctaLabel}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>`,
+    `            <button type="submit" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--accent,#2563EB)] px-5 text-sm font-semibold text-[color:var(--accent-fg,#FFFFFF)] motion-safe:transition-transform ${buttonMotion}"><span>{ctaLabel}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>`,
     `          </form>`,
     `          {trustNote && <p className="mt-4 text-xs font-medium text-white/80">{trustNote}</p>}`,
     `        </div>`,
@@ -1278,7 +1370,10 @@ const ATMOSPHERE_TOKENS = new Set([
 ]);
 
 export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
-  const { libraries, craftBudget } = loadCraftKit();
+  const { libraries, craftBudget: defaults } = loadCraftKit();
+  const direction = signature(input.query, input, input.styleId);
+  const clickOnly = direction.motionMode === "click-only";
+  const craftBudget = { ...defaults, maxAmbientEffects: clickOnly ? 0 : defaults.maxAmbientEffects };
   const queryTokens = tokenize(input.query);
   const style = input.styleId ? getStyleById(input.styleId) : undefined;
   const styleTokens = style ? tokenize(`${style.id} ${style.domains.join(" ")} ${style.tones.join(" ")}`) : [];
@@ -1376,7 +1471,19 @@ export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
     recommendedByRole[lib.role] = bucket;
   }
 
+  const commercial = style ? isCommercialStyle(style.id) : routeIntent(input.query, polarity) === "commercial-product";
+  const media = commercial ? loadCraftKit().commercialMedia : buildMediaBlueprint(polarity);
+  const artifact = direction.heroArtifact;
+  const preset = style?.id ?? signaturePreset(input.query);
+  const useSignature = clickOnly || (commercial && !!preset && Object.hasOwn(signaturePresets, preset));
+  const mediaBlueprint = useSignature ? {
+    ...media,
+    heroVisualTiers: [artifact.name + ". " + artifact.action, artifact.proof, artifact.fallback],
+    sectionMediaRule: "Follow the specimen with a different scale or structure. Use an annotated detail, a ledger or a single result.",
+  } : media;
+
   return {
+    ...direction,
     query: input.query,
     polarity,
     ...(style ? { styleId: style.id } : input.styleId ? { styleId: input.styleId } : {}),
@@ -1384,10 +1491,8 @@ export function getCraftKit(input: GetCraftKitInput): GetCraftKitResult {
     recommended: selected,
     recommendedByRole,
     installCommands: buildInstallCommands(selected),
-    tsxPrimitives: buildTsxPrimitives(polarity),
-    mediaBlueprint: (style ? isCommercialStyle(style.id) : routeIntent(input.query, polarity) === "commercial-product")
-      ? loadCraftKit().commercialMedia
-      : buildMediaBlueprint(polarity),
+    tsxPrimitives: buildTsxPrimitives(polarity, clickOnly),
+    mediaBlueprint,
     recipes: buildCraftRecipes(polarity),
     craftBudget,
   };
@@ -1490,17 +1595,37 @@ export function getCreativeBrief(input: GetCreativeBriefInput): GetCreativeBrief
     narrativeArc.recommendedTypographyPairing = "Bricolage Grotesque + Inter (obsidian-minimal)";
   }
 
+  const preset = track === "commercial-product-led" ? signaturePreset(seed) : undefined;
+  const direction = signature(seed, input, preset);
+  if (preset) {
+    const style = getStyleById(preset)!;
+    const hero = direction.heroArtifact;
+    narrativeArc.recommendedLayoutId = hero.block;
+    narrativeArc.name = hero.name;
+    narrativeArc.summary = style.tagline;
+    narrativeArc.recommendedStyleIds = [preset, ...narrativeArc.recommendedStyleIds];
+    narrativeArc.recommendedTypographyPairing = style.typography.displayFont + " + " + style.typography.bodyFont;
+    narrativeArc.sectionSequence = [
+      "Product navigation and account access", hero.name + ". " + hero.action,
+      hero.proof, "One documented case or source detail", "Plan comparison and buying questions",
+    ];
+    visualDirection.summary = style.tagline;
+    visualDirection.mediumName = hero.kind;
+    visualDirection.authenticVisuals = [hero.proof, hero.fallback];
+  }
+
   const bannedVisualCliches = Array.from(
     new Set([...chosenVisual.bannedGeneric3DRenders, ...data.sharedBannedVisualCliches]),
   );
 
   return {
+    ...direction,
     query: input.query,
     track,
     matchedDomain,
     recommendedPolarity,
     recommendedStyleIds: narrativeArc.recommendedStyleIds,
-    recommendedLayoutId: chosenArc.recommendedLayoutId,
+    recommendedLayoutId: narrativeArc.recommendedLayoutId,
     recommendedTypographyPairing: narrativeArc.recommendedTypographyPairing,
     visualDirection,
     copyDirection,

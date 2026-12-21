@@ -5,7 +5,7 @@
 [![license](https://img.shields.io/badge/license-MIT-111214?style=flat-square)](./LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-111214?style=flat-square)](./package.json)
 
-**v3.0.0** helps coding agents source assets, adapt a reference into DESIGN.md, install commercial sections and compare rendered pages in Chromium. Use the MCP server or CLI with Node 20 or newer.
+**v3.1.0** helps coding agents source assets, adapt a reference into DESIGN.md, install commercial sections and compare rendered pages in Chromium. Use the MCP server or CLI with Node 20 or newer.
 
 ![A white Reelcraft video studio with a photo action bar alongside Spool's warm charcoal configuration diff](./assets/showcase.png)
 
@@ -17,6 +17,8 @@ Start with `get_creative_brief`. The same product prompt can lead to different d
 | --- | --- | --- |
 | AI video generator for creators | Photo hero, working prompt, three miniature previews, one dark gallery | `commercial-product` + `commercial-action-hero` |
 | Consumer photo editor | Full-bleed photograph, frosted controls, vertical tabs and reviews | `consumer-editorial` + `consumer-showcase-split` |
+| Managed Discord bot hosting | Inspect a named bot and replay a command with its reply | `avatar-studio` + `avatar-inspector` |
+| Ceramics lookbook | Select a detail photograph to inspect glaze and texture | `field-catalogue` + `editorial-contact-sheet` |
 | CLI for Discord workers | Interactive worker manifest and deployment diff | `warm-charcoal` + `visual-cinema-hero` |
 
 Commercial routing covers creative apps, consumer tools, SaaS platforms, agencies, marketplaces, e-commerce and broad cloud hosting. Reserve code blocks and terminals for actual code products. Technical, finance and editorial briefs retain their domain-specific artifacts.
@@ -106,7 +108,7 @@ args = ["-y", "@levanbuachidze/art-director@latest"]
 
 ## MCP tools
 
-Eight tools return text over MCP stdio. The package includes 15 presets, 14 layouts, 9 TSX primitives and 10 complete sections.
+Eight tools return text over MCP stdio. The package includes 17 presets, 16 layouts, 9 TSX primitives and 13 complete sections.
 
 | Tool | What you get |
 | --- | --- |
@@ -118,6 +120,22 @@ Eight tools return text over MCP stdio. The package includes 15 presets, 14 layo
 | `extract_style` | Reference tokens, layout signals, optional section anatomy, brand palette and DESIGN.md |
 | `get_section_block` | One complete React/Tailwind section with files, dependencies, token bindings, HTML/CSS guidance and a shadcn command |
 | `check_ui` | Playwright findings, metrics, optional reference deltas, local viewport tiles and an in-session comparison |
+
+### Choose a signature
+
+Start with the `heroArtifact` returned by `get_creative_brief`. Name the subject, identify the source, and implement the specified action, visible result and fallback. For example, let a buyer inspect a named bot and see how it responds to a command. A latency map belongs beside a demonstrated workflow.
+
+`pick_style` accepts a `styleId` override. `avatar-studio` pairs a porcelain stage with a vermilion action. `field-catalogue` pairs warm paper and pine ink with asymmetric photography. Use the recommended layout ID as `get_layout.pageType`.
+
+Pass the same options to `get_creative_brief`, `pick_style`, `get_layout`, `get_craft_kit` and `check_ui`.
+
+- `accentMode` defaults to `brand`. Choose `ink` for a solid ink action. Opt into `prismatic` for one primary CTA marked `data-primary` or a single 1px border. Mark the accent with `data-prismatic="cta"` or `data-prismatic="hairline"` and consume `--prismatic-accent` locally. Keep page, section and card fills solid.
+- `motionMode` defaults to `tactile`. Choose `click-only` for still surfaces, activation feedback, tab changes, dialogs and user-directed 3D inspection. This disables the ambient budget and removes the hover requirement.
+
+```bash
+art-director --brief "Managed Discord bot hosting" --motion-mode click-only --accent-mode prismatic --json
+art-director --check http://localhost:5173 --motion-mode click-only --accent-mode prismatic --compact
+```
 
 ### Source assets
 
@@ -141,11 +159,13 @@ Pass a `name` from [registry.json](./registry.json) to `get_section_block`. The 
 | Purpose | Names |
 | --- | --- |
 | Navigation and footer | `platform-mega-nav`, `fat-directory-footer` |
-| Hero | `photo-prompt-hero`, `split-product-hero` |
+| Hero | `photo-prompt-hero`, `split-product-hero`, `avatar-inspector`, `editorial-contact-sheet` |
 | Product | `micro-ui-steps`, `photo-overlay-feature`, `dark-gallery-band` |
-| Buying decision | `evidence-trust-strip`, `tiered-pricing-matrix`, `two-col-faq` |
+| Buying decision | `prismatic-pricing-band`, `evidence-trust-strip`, `tiered-pricing-matrix`, `two-col-faq` |
 
 ### Audit and lint
+
+The checker warns on region latency maps without visible proof, repeated uniform feature grids and misplaced spectrum gradients. A visible result under `data-product-proof` can identify a real task. In click-only mode it also checks for running loops, scroll timelines and autoplay. These heuristics cannot verify the truth of a claim or detect every script-driven animation.
 
 `check_ui` measures viewport space outside text, controls and media (`whitespaceOccupancy`), `mediaAreaRatio`, `textAreaRatio`, `haslerColorfulness`, `quadtreeBalance` and `jpegCompressionComplexity`. These are descriptive metrics. They do not change the hygiene score. `referenceUrl` adds `referenceDeltas` (target minus reference).
 
